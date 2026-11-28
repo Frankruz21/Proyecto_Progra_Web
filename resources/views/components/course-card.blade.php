@@ -16,6 +16,7 @@
     'mostrarEstado' => false,
     'mostrarProgreso' => false,
     'mostrarInstructor' => false,
+    'icono' => '<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />',
 ])
 
 @php
@@ -52,8 +53,8 @@
             @endif
 
             <div class="{{ $mostrarCategoria ? 'mt-4' : '' }} text-white/90">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+                <svg style="width: 32px; height: 32px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    {!! $icono !!}
                 </svg>
             </div>
         </div>

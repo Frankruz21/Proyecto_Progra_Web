@@ -15,3 +15,7 @@ Route::apiResource('lecciones', LeccionController::class)
 Route::get('/lecciones/{leccion_id}/recursos', [RecursoApiController::class, 'index']);
 Route::post('/recursos', [RecursoApiController::class, 'store']);
 Route::delete('/recursos/{id}', [RecursoApiController::class, 'destroy']);
+
+use App\Http\Controllers\Api\CursoEstudianteController;
+
+Route::get('/estudiante/cursos', [CursoEstudianteController::class, 'index']);
