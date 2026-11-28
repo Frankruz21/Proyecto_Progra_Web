@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+//para mostrar curos matriculados
+use App\Models\Matricula;
+
 class CursoController extends Controller
 {
     private function obtenerPerfilInstructorId(): ?int
@@ -76,5 +79,12 @@ class CursoController extends Controller
         Curso::create($validated);
 
         return redirect()->back()->with('success', '¡Curso creado exitosamente!');
+    }
+
+    public function misCursosEstudiante()
+    {
+        $matriculas = Matricula::with(['curso.categoria', 'curso.instructor.user'])
+            ->where('user_id', Auth::id())->latest()->paginate(15);
+        return view('student.cursos.index', compact('matriculas'));
     }
 }

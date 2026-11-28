@@ -56,4 +56,9 @@ class Curso extends Model
     {
         return $this->belongsTo(Perfil_Instructor::class, 'instructor_id');
     }
+
+    public function categoria()
+    {
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
 }

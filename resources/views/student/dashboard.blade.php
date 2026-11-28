@@ -17,7 +17,7 @@
         </span>
 
         <h2>
-            ¡Hola, {{ auth()->user()->name ?? 'Estudiante' }}! 👋
+            ¡Hola, {{ auth()->user()->primer_nombre ?? 'Estudiante' }}! 👋
         </h2>
 
         <p>
