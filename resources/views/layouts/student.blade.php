@@ -457,26 +457,26 @@
                 <span>Mis cursos</span>
             </a>
 
-            <a href="#" class="student-nav-link @yield('active-recursos')">
+            <a href="{{ route('student.recursos') }}" class="student-nav-link @yield('active-recursos')">
                 <i class="bi bi-folder2-open"></i>
                 <span>Recursos</span>
             </a>
 
             <div class="sidebar-section-title mt-4">Mi cuenta</div>
 
-            <a href="#" class="student-nav-link @yield('active-certificados')">
+            <a href="{{ route('student.certificados') }}" class="student-nav-link @yield('active-certificados')">
                 <i class="bi bi-award"></i>
                 <span>Certificados</span>
             </a>
 
-            <a href="#" class="student-nav-link @yield('active-facturas')">
+            <a href="{{ route('student.facturas') }}" class="student-nav-link @yield('active-facturas')">
                 <i class="bi bi-receipt"></i>
                 <span>Facturas</span>
             </a>
 
-            <a href="#" class="student-nav-link @yield('active-perfil')">
-                <i class="bi bi-person-circle"></i>
-                <span>Mi perfil</span>
+            <a href="{{ route('student.perfil') }}" class="student-nav-link @yield('active-perfil')">
+                <i class="bi bi-person"></i>
+                <span>Perfil</span>
             </a>
 
         </div>
