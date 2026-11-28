@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Panel del estudiante') | UniLearning</title>
 
+    <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
@@ -545,12 +547,12 @@
                 <div class="student-profile">
 
                     <div class="student-avatar">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'ES', 0, 1)) }}
+                        {{ strtoupper(substr(auth()->user()->primer_nombre ?? 'E', 0, 1)) }}
                     </div>
 
                     <div class="profile-info">
                         <div class="profile-name">
-                            {{ auth()->user()->name ?? 'Estudiante' }}
+                            {{ auth()->user()->primer_nombre ?? 'Estudiante' }} {{ auth()->user()->primer_apellido ?? '' }}
                         </div>
 
                         <div class="profile-role">

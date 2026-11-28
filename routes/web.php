@@ -7,8 +7,7 @@ use App\Http\Controllers\Cursos\CursoController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\Aula\AulaController;
-
-
+use App\Models\Curso;
 
 Route::prefix('admin')->name('admin.')->group(function () {
     
@@ -23,6 +22,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     //MODULOS
     Route::resource('modulos', ModuloController::class)->except(['create']);
     Route::get('modulos/{modulo}/contenido', [ModuloController::class, 'contenido'])->name('modulos.contenido');
+
+    Route::patch('modulos/{modulo}/toggle', [ModuloController::class, 'toggle'])->name('modulos.toggle');
 
     // LECCIONES
     Route::resource('lecciones', LeccionController::class)
@@ -44,10 +45,10 @@ Route::get('/dashboard-estudiante', function () {
     return view('student.dashboard');
 })->name('student.dashboard');
 
-// Mis cursos del estudiante
-Route::get('/mis-cursos-estudiante', function () {
-    return view('student.cursos.index');
-})->name('student.cursos');
+
+Route::get('/mis-cursos-estudiante', [CursoController::class, 'misCursosEstudiante'])
+    ->name('student.cursos')
+    ->middleware('auth');
 
 // Recursos del estudiante
 Route::get('/recursos-estudiante', function () {
@@ -84,3 +85,6 @@ Route::post('/registro', [RegisterController::class, 'register'])->name('registe
 
 // Logout
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+
+Route::redirect('/', '/login');
+
