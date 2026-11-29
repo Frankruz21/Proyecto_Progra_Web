@@ -3,130 +3,269 @@
     'descripcion' => null,
     'categoria' => 'General',
     'colorFondo' => '#143D60',
-    'cursoId' => null,
-    'curso' => null,
     'imagen' => null,
     'instructor' => null,
     'estado' => 'En progreso',
+    'estadoClave' => 'progress',   // progress | completed | pending (define el ícono de la etiqueta)
     'progreso' => 0,
     'duracionHoras' => null,
-    'ruta' => null,
+    'ruta' => '#',
     'textoBoton' => 'Continuar aprendiendo',
     'mostrarCategoria' => false,
     'mostrarEstado' => false,
     'mostrarProgreso' => false,
     'mostrarInstructor' => false,
-    'icono' => '<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />',
+    'icono' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />',
 ])
 
 @php
-    $idCurso = $cursoId ?? $curso?->id;
-    $imagenCurso = $imagen ?? (!empty($curso?->portada) ? asset('storage/' . $curso->portada) : null);
-    $nombreInstructor = $instructor
-        ?? $curso?->instructor?->user?->name
-        ?? $curso?->instructor?->nombre
-        ?? 'Instructor del curso';
-    $horasCurso = $duracionHoras ?? $curso?->duracion_horas ?? 0;
-    $urlDestino = $ruta ?? route('admin.modulos.index', ['curso_id' => $idCurso]);
+    $nombreInstructor = $instructor ?: 'Instructor del curso';
     $porcentaje = max(0, min(100, (int) $progreso));
+
+    // 14.50 => "14.5", 10.00 => "10"
+    $horasTexto = rtrim(rtrim(number_format((float) ($duracionHoras ?? 0), 2, '.', ''), '0'), '.');
+
+    $iconoEstado = match ($estadoClave) {
+        'completed' => 'bi-check-circle-fill',
+        'pending' => 'bi-hourglass-split',
+        default => 'bi-play-circle-fill',
+    };
 @endphp
 
-<div class="group flex flex-col rounded-2xl bg-white overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-100">
+{{-- Estilos de la tarjeta: se cargan una sola vez por página y no dependen de Tailwind --}}
+@once
+    @push('styles')
+    <style>
+        .ucc {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #fff;
+            border: 1px solid #f1f5f9;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,.05);
+            transition: transform .3s, box-shadow .3s;
+        }
+        .ucc:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+        }
+        .ucc-head {
+            position: relative;
+            padding: 1.5rem;
+            color: #fff;
+            overflow: hidden;
+            min-height: 195px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .ucc-head > img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: .25;
+            transition: transform .5s;
+        }
+        .ucc:hover .ucc-head > img { transform: scale(1.05); }
+        .ucc-circle-1, .ucc-circle-2 {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .ucc-circle-1 { top: -2.5rem; right: -2.5rem; width: 11rem; height: 11rem; background: rgba(255,255,255,.1); }
+        .ucc-circle-2 { bottom: -3rem; right: 6rem; width: 8rem; height: 8rem; background: rgba(255,255,255,.05); }
+        .ucc-top, .ucc-bottom { position: relative; z-index: 1; }
+        .ucc-category {
+            display: block;
+            font-size: .75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: #e2e8f0;
+        }
+        .ucc-icon { color: rgba(255,255,255,.9); }
+        .ucc-category + .ucc-icon { margin-top: 1rem; }
+        .ucc-icon svg { width: 32px; height: 32px; }
+        .ucc-bottom {
+            margin-top: .75rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .ucc-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .ucc-title.con-estado { max-width: 65%; }
+        .ucc-status {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: .375rem;
+            padding: .375rem .75rem;
+            border-radius: .75rem;
+            background: #fff;
+            color: #0F385A;
+            font-size: .75rem;
+            font-weight: 600;
+            box-shadow: 0 1px 2px rgba(0,0,0,.1);
+        }
+        .ucc-status i { color: #1E5673; font-size: 1rem; }
+        .ucc-body {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 1.5rem;
+            background: #fff;
+        }
+        .ucc-instructor { display: flex; align-items: center; gap: .75rem; }
+        .ucc-avatar {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #EEF3F7;
+            color: #1E5673;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ucc-instructor span { font-size: .875rem; font-weight: 500; color: #475569; }
+        .ucc-desc {
+            margin: .75rem 0 0;
+            font-size: .75rem;
+            color: #64748b;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .ucc-progress { margin-top: 1.25rem; }
+        .ucc-progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: .875rem;
+            margin-bottom: .5rem;
+        }
+        .ucc-progress-info span { color: #64748b; }
+        .ucc-progress-info strong { color: #1e293b; }
+        .ucc-bar { width: 100%; height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+        .ucc-bar > div { height: 100%; border-radius: 999px; background: #1E5B74; transition: width .5s; }
+        .ucc-meta {
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: .375rem;
+            font-size: .75rem;
+            color: #64748b;
+        }
+        .ucc-meta i { font-size: 1rem; color: #94a3b8; }
+        .ucc-action { margin-top: auto; padding-top: 1.5rem; }
+        .ucc-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: .875rem 1.25rem;
+            border-radius: .75rem;
+            background: #0D3559;
+            color: #fff;
+            font-size: .875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color .15s;
+        }
+        .ucc-btn:hover { background: #134673; color: #fff; text-decoration: none; }
+        .ucc-btn i { transition: transform .15s; }
+        .ucc:hover .ucc-btn i { transform: translateX(4px); }
+    </style>
+    @endpush
+@endonce
 
-    {{-- Cabecera superior con degradado / imagen opcional --}}
-    <div class="relative p-6 text-white overflow-hidden min-h-[195px] flex flex-col justify-between"
-         style="background: linear-gradient(135deg, {{ $colorFondo }} 0%, #245B7A 100%);">
+<div class="ucc">
 
-        @if(!empty($imagenCurso))
-            <img src="{{ $imagenCurso }}" alt="{{ $titulo }}"
-                 class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:scale-105 transition-transform duration-500">
+    {{-- Cabecera con degradado (y portada opcional) --}}
+    <div class="ucc-head" style="background: linear-gradient(135deg, {{ $colorFondo }} 0%, #245B7A 100%);">
+
+        @if (! empty($imagen))
+            <img src="{{ $imagen }}" alt="{{ $titulo }}">
         @endif
 
-        <div class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10"></div>
-        <div class="pointer-events-none absolute -bottom-12 right-24 w-32 h-32 rounded-full bg-white/5"></div>
+        <div class="ucc-circle-1"></div>
+        <div class="ucc-circle-2"></div>
 
-        <div class="relative z-10">
-            @if($mostrarCategoria)
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
-                    {{ $categoria }}
-                </span>
+        <div class="ucc-top">
+            @if ($mostrarCategoria)
+                <span class="ucc-category">{{ $categoria }}</span>
             @endif
 
-            <div class="{{ $mostrarCategoria ? 'mt-4' : '' }} text-white/90">
-                <svg style="width: 32px; height: 32px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="ucc-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     {!! $icono !!}
                 </svg>
             </div>
         </div>
 
-        <div class="relative z-10 mt-3 flex items-end justify-between gap-4">
-            <h4 class="text-xl font-bold leading-snug line-clamp-2 {{ $mostrarEstado ? 'max-w-[65%]' : 'w-full' }}">
-                {{ $titulo }}
-            </h4>
+        <div class="ucc-bottom">
+            <h4 class="ucc-title {{ $mostrarEstado ? 'con-estado' : '' }}">{{ $titulo }}</h4>
 
-            @if($mostrarEstado)
-                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#0F385A] text-xs font-semibold shadow-sm">
-                    <svg class="w-4 h-4 text-[#1E5673]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="9" />
-                        <path fill="currentColor" stroke="none" d="M10.5 8.5v7l5.5-3.5-5.5-3.5z" />
-                    </svg>
+            @if ($mostrarEstado)
+                <span class="ucc-status">
+                    <i class="bi {{ $iconoEstado }}"></i>
                     {{ $estado }}
                 </span>
             @endif
         </div>
     </div>
 
-    {{-- Cuerpo inferior blanco --}}
-    <div class="flex flex-col flex-1 p-6 bg-white">
+    {{-- Cuerpo blanco --}}
+    <div class="ucc-body">
 
-        @if($mostrarInstructor)
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-[#EEF3F7] flex items-center justify-center text-[#1E5673] shrink-0">
-                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
-                    </svg>
-                </div>
-                <span class="text-sm text-slate-600 font-medium">
-                    {{ $nombreInstructor }}
-                </span>
+        @if ($mostrarInstructor)
+            <div class="ucc-instructor">
+                <div class="ucc-avatar"><i class="bi bi-person-fill"></i></div>
+                <span>{{ $nombreInstructor }}</span>
             </div>
         @endif
 
-        @if(!empty($descripcion))
-            <p class="mt-3 text-xs text-slate-500 line-clamp-2">
-                {{ $descripcion }}
-            </p>
+        @if (! empty($descripcion))
+            <p class="ucc-desc">{{ $descripcion }}</p>
         @endif
 
-        @if($mostrarProgreso)
-            <div class="mt-5">
-                <div class="flex items-center justify-between text-sm mb-2">
-                    <span class="text-slate-500">Progreso del curso</span>
-                    <span class="font-bold text-slate-800">{{ $porcentaje }}%</span>
+        @if ($mostrarProgreso)
+            <div class="ucc-progress">
+                <div class="ucc-progress-info">
+                    <span>Progreso del curso</span>
+                    <strong>{{ $porcentaje }}%</strong>
                 </div>
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full bg-[#1E5B74] transition-all duration-500"
-                         style="width: {{ $porcentaje }}%;"></div>
+                <div class="ucc-bar">
+                    <div style="width: {{ $porcentaje }}%;"></div>
                 </div>
             </div>
         @endif
 
-        <div class="mt-4 flex items-center justify-end text-xs text-slate-500">
-            <div class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                <span>{{ $horasCurso }} {{ $horasCurso == 1 ? 'hora' : 'horas' }}</span>
-            </div>
+        <div class="ucc-meta">
+            <i class="bi bi-clock"></i>
+            <span>{{ $horasTexto }} {{ $horasTexto == 1 ? 'hora' : 'horas' }}</span>
         </div>
 
-        <a href="{{ $urlDestino }}"
-           style="text-decoration: none;"
-           class="mt-6 w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-[#0D3559] hover:bg-[#134673] text-white no-underline hover:no-underline text-sm font-semibold transition-colors">
-            <span>{{ $textoBoton }}</span>
-            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-            </svg>
-        </a>
+        <div class="ucc-action">
+            <a href="{{ $ruta }}" class="ucc-btn">
+                <span>{{ $textoBoton }}</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
     </div>
 </div>

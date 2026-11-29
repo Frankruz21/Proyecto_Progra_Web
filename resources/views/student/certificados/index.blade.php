@@ -308,7 +308,7 @@
                 <div class="certificate-stat-icon" style="background:#e9f7ed;color:#65a35a;">
                     <i class="bi bi-award"></i>
                 </div>
-                <h3>3</h3>
+                <h3>{{ $stats['obtenidos'] }}</h3>
                 <p>Certificados obtenidos</p>
             </div>
         </div>
@@ -318,7 +318,7 @@
                 <div class="certificate-stat-icon" style="background:#eaf2f8;color:#27667B;">
                     <i class="bi bi-book"></i>
                 </div>
-                <h3>3</h3>
+                <h3>{{ $stats['completados'] }}</h3>
                 <p>Cursos completados</p>
             </div>
         </div>
@@ -328,7 +328,7 @@
                 <div class="certificate-stat-icon" style="background:#fff4df;color:#d69b35;">
                     <i class="bi bi-download"></i>
                 </div>
-                <h3>3</h3>
+                <h3>{{ $stats['disponibles'] }}</h3>
                 <p>Certificados disponibles</p>
             </div>
         </div>
@@ -364,11 +364,10 @@
 
     {{-- CERTIFICADOS --}}
     <div class="row g-4" id="certificatesContainer">
-
-        {{-- CERTIFICADO 1 --}}
+        @foreach ($certificados as $c)
         <div class="col-lg-4 col-md-6 certificate-item"
-             data-course="fundamentos de programación"
-             data-date="2026-11-10">
+             data-course="{{ mb_strtolower($c['curso']) }}"
+             data-date="{{ $c['fecha_iso'] }}">
 
             <div class="certificate-card">
 
@@ -377,19 +376,19 @@
                         <i class="bi bi-award-fill"></i>
                     </div>
                     <small>Certificado de finalización</small>
-                    <h5>Fundamentos de Programación</h5>
+                    <h5>{{ $c['curso'] }}</h5>
                 </div>
 
                 <div class="certificate-card-body">
 
                     <div class="certificate-info">
                         <i class="bi bi-person"></i>
-                        <span>Estudiante Demo</span>
+                        <span>{{ $estudiante }}</span>
                     </div>
 
                     <div class="certificate-info">
                         <i class="bi bi-calendar-check"></i>
-                        <span>10 de noviembre de 2026</span>
+                        <span>{{ $c['fecha'] }}</span>
                     </div>
 
                     <div class="certificate-info">
@@ -398,148 +397,51 @@
                     </div>
 
                     <div class="certificate-code">
-                        Código: UNI-2026-001
+                        Código: {{ $c['codigo'] }}
                     </div>
 
-                    <span class="certificate-status">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Disponible
-                    </span>
+                    @if ($c['disponible'])
+                        <span class="certificate-status">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Disponible
+                        </span>
+                    @else
+                        <span class="certificate-status" style="background:#fff4df;color:#b7791f;">
+                            <i class="bi bi-hourglass-split"></i>
+                            En preparación
+                        </span>
+                    @endif
 
                     <div class="certificate-actions">
-                        <button class="btn btn-certificate-primary"
-                                onclick="showCertificateDemo('Fundamentos de Programación')">
-                            <i class="bi bi-eye me-1"></i> Ver
-                        </button>
-
-                        <button class="btn btn-certificate-outline"
-                                onclick="showCertificateDemo('Fundamentos de Programación')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
+                        @if ($c['disponible'])
+                            <a href="{{ route('student.certificados.ver', $c['id']) }}" target="_blank"
+                               class="btn btn-certificate-primary">
+                                <i class="bi bi-eye me-1"></i> Ver
+                            </a>
+                            <a href="{{ route('student.certificados.descargar', $c['id']) }}"
+                               class="btn btn-certificate-outline">
+                                <i class="bi bi-download me-1"></i> Descargar
+                            </a>
+                        @else
+                            <button type="button" class="btn btn-certificate-primary" disabled>
+                                <i class="bi bi-eye me-1"></i> Ver
+                            </button>
+                            <button type="button" class="btn btn-certificate-outline" disabled>
+                                <i class="bi bi-download me-1"></i> Descargar
+                            </button>
+                        @endif
                     </div>
 
                 </div>
             </div>
         </div>
-
-        {{-- CERTIFICADO 2 --}}
-        <div class="col-lg-4 col-md-6 certificate-item"
-             data-course="diseño web"
-             data-date="2026-10-25">
-
-            <div class="certificate-card">
-
-                <div class="certificate-card-header">
-                    <div class="certificate-medal">
-                        <i class="bi bi-award-fill"></i>
-                    </div>
-                    <small>Certificado de finalización</small>
-                    <h5>Diseño Web</h5>
-                </div>
-
-                <div class="certificate-card-body">
-
-                    <div class="certificate-info">
-                        <i class="bi bi-person"></i>
-                        <span>Estudiante Demo</span>
-                    </div>
-
-                    <div class="certificate-info">
-                        <i class="bi bi-calendar-check"></i>
-                        <span>25 de octubre de 2026</span>
-                    </div>
-
-                    <div class="certificate-info">
-                        <i class="bi bi-check-circle"></i>
-                        <span>Curso completado</span>
-                    </div>
-
-                    <div class="certificate-code">
-                        Código: UNI-2026-002
-                    </div>
-
-                    <span class="certificate-status">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Disponible
-                    </span>
-
-                    <div class="certificate-actions">
-                        <button class="btn btn-certificate-primary"
-                                onclick="showCertificateDemo('Diseño Web')">
-                            <i class="bi bi-eye me-1"></i> Ver
-                        </button>
-
-                        <button class="btn btn-certificate-outline"
-                                onclick="showCertificateDemo('Diseño Web')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        {{-- CERTIFICADO 3 --}}
-        <div class="col-lg-4 col-md-6 certificate-item"
-             data-course="bases de datos"
-             data-date="2026-09-15">
-
-            <div class="certificate-card">
-
-                <div class="certificate-card-header">
-                    <div class="certificate-medal">
-                        <i class="bi bi-award-fill"></i>
-                    </div>
-                    <small>Certificado de finalización</small>
-                    <h5>Bases de Datos</h5>
-                </div>
-
-                <div class="certificate-card-body">
-
-                    <div class="certificate-info">
-                        <i class="bi bi-person"></i>
-                        <span>Estudiante Demo</span>
-                    </div>
-
-                    <div class="certificate-info">
-                        <i class="bi bi-calendar-check"></i>
-                        <span>15 de septiembre de 2026</span>
-                    </div>
-
-                    <div class="certificate-info">
-                        <i class="bi bi-check-circle"></i>
-                        <span>Curso completado</span>
-                    </div>
-
-                    <div class="certificate-code">
-                        Código: UNI-2026-003
-                    </div>
-
-                    <span class="certificate-status">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Disponible
-                    </span>
-
-                    <div class="certificate-actions">
-                        <button class="btn btn-certificate-primary"
-                                onclick="showCertificateDemo('Bases de Datos')">
-                            <i class="bi bi-eye me-1"></i> Ver
-                        </button>
-
-                        <button class="btn btn-certificate-outline"
-                                onclick="showCertificateDemo('Bases de Datos')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+        @endforeach
+    
 
     </div>
 
     {{-- ESTADO VACÍO --}}
-    <div class="certificate-empty-state" id="certificateEmpty">
+    <div class="certificate-empty-state" id="certificateEmpty"@if ($certificados->isEmpty()) style="display:block"@endif>
         <i class="bi bi-search"></i>
         <h4>No encontramos certificados</h4>
         <p class="text-muted">
@@ -602,10 +504,5 @@
     certificateSearch.addEventListener('input', filterCertificates);
     certificateFilter.addEventListener('change', filterCertificates);
 
-    function showCertificateDemo(courseName) {
-        alert(
-            'El certificado de "' + courseName + '" estará disponible para visualizar y descargar cuando conectemos esta vista con el backend.'
-        );
-    }
-</script>
+    </script>
 @endpush
