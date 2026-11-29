@@ -143,9 +143,3 @@ Route::get('/checkout', function () {
 Route::get('/confirmacion', function () {
     return view('public.checkout.confirmation');
 })->name('checkout.confirmation');
-
-
-// Confirmación de compra
-Route::get('/confirmacion', function () {
-    return view('public.checkout.confirmation');
-})->name('checkout.confirmation');
