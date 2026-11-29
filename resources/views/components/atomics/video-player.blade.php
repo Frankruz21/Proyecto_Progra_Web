@@ -1,60 +1,107 @@
-<div class="relative rounded-3xl overflow-hidden shadow-2xl h-[400px] w-full group bg-black">
-    
+@props([
+    'tituloCurso' => 'Curso',
+    'descripcion' => null,
+    'categoria'   => null,
+    'titulo'      => 'Selecciona una lección',
+    'imagenFondo' => null,
+    'urlVideo'    => null,
+    'instructor'  => 'Instructor',
+    'iniciales'   => null,
+])
+
+@php
+    $iniciales = $iniciales ?: strtoupper(substr($instructor, 0, 2));
+@endphp
+
+{{-- Un solo escenario: video (o portada) al fondo y todo lo demás encima --}}
+<div class="relative w-full h-[440px] md:h-[500px] overflow-hidden rounded-3xl shadow-xl bg-gradient-to-br from-[#1a4a6e] via-[#206080] to-[#2f7a94] text-white">
+
     @if($urlVideo)
-        {{-- Si hay video, mostramos el iframe --}}
-        <iframe 
-            class="absolute inset-0 w-full h-full" 
-            src="{{ $urlVideo }}" 
-            title="Reproductor de video" 
-            frameborder="0" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        <iframe
+            class="absolute inset-0 w-full h-full"
+            src="{{ $urlVideo }}"
+            title="Reproductor de video"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowfullscreen>
         </iframe>
+        {{-- Degradado superior para que el título se lea sobre cualquier video --}}
+        <div class="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0f2b3c]/80 to-transparent pointer-events-none"></div>
     @else
-        {{-- Si no hay video, mostramos la imagen de fondo --}}
-        <img src="{{ $imagenFondo }}" alt="Video Background" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-700">
-        
-        <!-- Degradado para legibilidad -->
-        <div class="absolute inset-0 bg-gradient-to-t from-gray-900/90 via-gray-900/40 to-transparent"></div>
+        {{-- Portada solo si existe; si la imagen falla se quita y queda el degradado azul --}}
+        @if($imagenFondo)
+            <img src="{{ $imagenFondo }}" alt="" aria-hidden="true" onerror="this.remove()"
+                 class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+        @endif
+        <div class="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-white/5 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0f2b3c]/75 via-[#0f2b3c]/10 to-[#0f2b3c]/50 pointer-events-none"></div>
+    @endif
 
-        <!-- Contenido (Titulo, descripcion y botones) -->
-        <div class="absolute inset-0 p-8 flex flex-col justify-end text-white">
-            
-            <!-- Badges superiores -->
-            <div class="absolute top-6 left-6 flex gap-2">
-                <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold border border-white/10">Trending Course</span>
-                <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold border border-white/10">{{ $categoria }}</span>
+    {{-- Capa de contenido encima del video; solo los botones reciben clics --}}
+    <div class="absolute inset-0 z-10 flex flex-col p-4 md:p-6 pointer-events-none {{ $urlVideo ? 'pb-16' : '' }}">
+
+        {{-- Arriba: título del curso (izq) + descripción y volver (der) --}}
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div class="max-w-2xl">
+                @if($categoria)
+                    <p class="text-xs font-semibold text-[#a3d977] drop-shadow">{{ $categoria }}</p>
+                @endif
+                <h1 class="text-2xl md:text-4xl font-bold leading-tight drop-shadow-lg">{{ $tituloCurso }}</h1>
             </div>
 
-            <!-- Título y descripción -->
-            <div class="max-w-xl mb-6">
-                <h1 class="text-4xl font-bold mb-2 leading-tight">{{ $titulo }}</h1>
-                <p class="text-sm text-gray-300 line-clamp-2">{{ $descripcion }}</p>
-            </div>
-
-            <!-- Botones -->
-            <div class="flex items-center gap-4">
-                <button class="flex items-center gap-2 bg-white text-gray-900 px-6 py-2.5 rounded-full font-semibold hover:bg-gray-100 transition">
-                    <i class="bi bi-play-fill text-xl"></i> Start
-                </button>
-                <button class="flex items-center gap-2 bg-transparent border border-white/30 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-white/10 transition">
-                    <i class="bi bi-journal-text"></i> Guidebook
-                </button>
-                <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition">
-                    <i class="bi bi-bookmark-fill"></i>
-                </button>
-
-                <!-- Flechas de navegación -->
-                <div class="ml-auto flex gap-2">
-                    <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
-                        <i class="bi bi-chevron-left"></i>
-                    </button>
-                    <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
-                        <i class="bi bi-chevron-right"></i>
-                    </button>
+            <div class="md:w-80 flex flex-col items-start md:items-end gap-3">
+                @if($descripcion)
+                    <p class="text-xs leading-relaxed text-white bg-[#0f2b3c]/60 backdrop-blur-md border border-white/20 rounded-xl p-3">
+                        {{ $descripcion }}
+                    </p>
+                @endif
+                <div class="pointer-events-auto">
+                    <x-atomics.expand-button
+                        texto="Volver" icono="bi-arrow-left" onclick="window.history.back()"
+                    />
                 </div>
             </div>
         </div>
-    @endif
 
+        {{-- Abajo: lección + botones (sin video) y franja del instructor --}}
+        <div class="mt-auto flex flex-col gap-4">
+            @unless($urlVideo)
+                <div>
+                    <h2 class="text-2xl md:text-4xl font-bold mb-4 leading-tight max-w-xl drop-shadow-lg">{{ $titulo }}</h2>
+
+                    <div class="flex items-center gap-3 md:gap-4 pointer-events-auto">
+                        <button class="flex items-center gap-2 bg-white text-[#0f2b3c] px-6 py-2.5 rounded-full font-semibold hover:bg-slate-100 transition">
+                            <i class="bi bi-play-fill text-xl"></i> Start
+                        </button>
+                        <button class="flex items-center gap-2 bg-transparent border border-white/50 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-white/10 transition">
+                            <i class="bi bi-journal-text"></i> Guidebook
+                        </button>
+                        <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition">
+                            <i class="bi bi-bookmark-fill"></i>
+                        </button>
+
+                        <div class="ml-auto flex gap-2">
+                            <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 transition">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                            <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/15 hover:bg-white/25 transition">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            @endunless
+
+            <div class="flex items-center gap-3 w-full md:w-fit md:min-w-[280px] bg-[#0f2b3c]/60 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3">
+                <div class="w-11 h-11 rounded-full bg-[#a3d977]/25 border border-[#a3d977] flex items-center justify-center text-[#a3d977] font-bold text-sm shrink-0">
+                    {{ $iniciales }}
+                </div>
+                <div class="leading-tight">
+                    <p class="text-[11px] font-medium text-[#a3d977]">Instructor</p>
+                    <h3 class="text-white font-bold text-sm">{{ $instructor }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

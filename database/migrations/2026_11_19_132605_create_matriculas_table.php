@@ -24,7 +24,9 @@ return new class extends Migration
                 ->constrained('cursos')
                 ->cascadeOnDelete();
 
-            $table->foreignId('orden_id')->constrained('ordenes')->restrcitOnDelete();
+            $table->foreignId('orden_id')
+            ->constrained('ordenes')
+            ->restrictOnDelete();
 
             // Fecha en que se realizó la matrícula
             $table->dateTime('fecha_matricula')->useCurrent();
