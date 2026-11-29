@@ -100,3 +100,12 @@ Route::get('/catalogo/demo', function () {
     return view('public.catalogo.show');
 })->name('catalogo.show.demo');
 
+// Carrito de compras
+Route::get('/carrito', function () {
+    return view('public.carrito.index');
+})->name('carrito.index');
+
+// Checkout
+Route::get('/checkout', function () {
+    return view('public.checkout.index');
+})->name('checkout.index');
