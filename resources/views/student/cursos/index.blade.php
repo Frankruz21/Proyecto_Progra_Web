@@ -33,7 +33,7 @@
             </div>
             <div>
                 <span class="stat-label">Total de cursos</span>
-                <h3>{{ $matriculas->count() }}</h3>
+                <h3>{{ $stats['total'] }}</h3>
             </div>
         </div>
 
@@ -43,7 +43,7 @@
             </div>
             <div>
                 <span class="stat-label">En progreso</span>
-                <h3>{{ $matriculas->where('progreso_porcentaje', '>', 0)->where('progreso_porcentaje', '<', 100)->count() }}</h3>
+                <h3>{{ $stats['progress'] }}</h3>
             </div>
         </div>
 
@@ -53,7 +53,7 @@
             </div>
             <div>
                 <span class="stat-label">Completados</span>
-                <h3>{{ $matriculas->where('progreso_porcentaje', 100)->count() }}</h3>
+                <h3>{{ $stats['completed'] }}</h3>
             </div>
         </div>
 
@@ -63,7 +63,7 @@
             </div>
             <div>
                 <span class="stat-label">Pendientes</span>
-                <h3>{{ $matriculas->where('progreso_porcentaje', 0)->count() }}</h3>
+                <h3>{{ $stats['pending'] }}</h3>
             </div>
         </div>
 
@@ -106,35 +106,41 @@
 
     {{-- Grid de Cursos Dinámico --}}
     <div class="row g-4" id="coursesGrid">
-        @forelse($matriculas as $matricula)
-            @php
-                $curso = $matricula->curso; // curso asociado a la matrícula
-                
-                $progreso = $matricula->progreso_porcentaje ?? 0;
-                $status = $progreso == 100 ? 'completed' : ($progreso > 0 ? 'progress' : 'pending');
-                $iconoDefault = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />';
-            @endphp
+        @php
+            // Color de la tarjeta por categoría (si el curso trae color_fondo, ese tiene prioridad)
+            $colores = [
+                'blue'   => '#143D60',
+                'green'  => '#27667B',
+                'purple' => '#4A3F7A',
+                'orange' => '#9A5A1F',
+            ];
+            $iconoDefault = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />';
+        @endphp
 
-            <div class="col-lg-4 col-md-6 course-item" 
-                data-status="{{ $status }}" 
-                data-name="{{ strtolower($curso->titulo) }}">
-                
+        @forelse($cursos as $c)
+            <div class="col-lg-4 col-md-6 course-item"
+                data-status="{{ $c['estado'] }}"
+                data-name="{{ mb_strtolower($c['titulo']) }}">
+
                 <x-course-card
-                    :titulo="$curso->titulo"
-                    :descripcion="$curso->descripcion_corta ?? 'Sin descripción'"
-                    :categoria="$curso->categoria?->nombre ?? 'General'"
-                    :colorFondo="$curso->color_fondo ?? '#10293f'" 
-                    :icono="$curso->icono_svg ?? $iconoDefault"
-                    :cursoId="$curso->id"
-                    :ruta="route('admin.aula.show', $curso->id)"
-                    :duracionHoras="$curso->duracion_horas ?? 0"
-                    :progreso="$progreso" 
+                    :titulo="$c['titulo']"
+                    :descripcion="$c['descripcion'] ?: 'Sin descripción'"
+                    :categoria="$c['categoria']"
+                    :colorFondo="$c['color_fondo'] ?: $colores[$c['color']]"
+                    :icono="$c['icono_svg'] ?: $iconoDefault"
+                    :cursoId="$c['id']"
+                    :ruta="route('student.aula', $c['id'])"
+                    :duracionHoras="$c['horas'] ?? 0"
+                    :progreso="$c['porcentaje']"
+                    :imagen="$c['imagen']"
+                    :estado="$c['estado'] === 'completed' ? 'Completado' : ($c['estado'] === 'progress' ? 'En progreso' : 'Pendiente')"
+                    :estadoClave="$c['estado']"
                     :mostrarCategoria="true"
                     :mostrarEstado="true"
                     :mostrarProgreso="true"
                     :mostrarInstructor="true"
-                    :instructor="$curso->instructor?->user ? ($curso->instructor->user->primer_nombre . ' ' . $curso->instructor->user->primer_apellido) : 'Instructor'"
-                    :textoBoton="$progreso == 100 ? 'Ver curso' : ($progreso > 0 ? 'Continuar aprendiendo' : 'Iniciar curso')"
+                    :instructor="$c['instructor']"
+                    :textoBoton="$c['estado'] === 'completed' ? 'Ver curso' : ($c['estado'] === 'progress' ? 'Continuar aprendiendo' : 'Iniciar curso')"
                 />
             </div>
         @empty
@@ -405,7 +411,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (shouldShow) visibleCourses++;
         });
-        coursesCount.textContent = visibleCourses + (visibleCourses === 1 ? ' curso' : ' cursos');
+        if (coursesCount) {
+            coursesCount.textContent = visibleCourses + (visibleCourses === 1 ? ' curso' : ' cursos');
+        }
         emptyState.style.display = visibleCourses === 0 ? 'block' : 'none';
     }
     searchInput.addEventListener('input', filterCourses);

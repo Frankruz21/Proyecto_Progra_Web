@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Progreso extends Model
 {
+    // La migración crea "progresos"; se declara por claridad
+    protected $table = 'progresos';
+
     protected $fillable = [
         'user_id',
         'curso_id',
+        'matricula_id',
         'lecciones_completadas',
         'total_lecciones',
         'porcentaje',
@@ -38,5 +42,10 @@ class Progreso extends Model
     public function curso(): BelongsTo
     {
         return $this->belongsTo(Curso::class);
+    }
+
+    public function matricula(): BelongsTo
+    {
+        return $this->belongsTo(Matricula::class);
     }
 }

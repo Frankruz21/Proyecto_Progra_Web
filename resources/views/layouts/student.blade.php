@@ -3,16 +3,15 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="only light">
     <title>@yield('title', 'Panel del estudiante') | UniLearning</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         :root {
@@ -429,7 +428,7 @@
     @stack('styles')
 </head>
 
-<body>
+<body style="color-scheme: light;">
 
     <!-- SIDEBAR -->
     <aside class="student-sidebar" id="studentSidebar">
@@ -547,16 +546,23 @@
                 <div class="student-profile">
 
                     <div class="student-avatar">
-                        {{ strtoupper(substr(auth()->user()->primer_nombre ?? 'E', 0, 1)) }}
+                        {{ mb_strtoupper(mb_substr(auth()->user()->primer_nombre ?? 'E', 0, 1) . mb_substr(auth()->user()->primer_apellido ?? 'S', 0, 1)) }}
                     </div>
 
                     <div class="profile-info">
                         <div class="profile-name">
-                            {{ auth()->user()->primer_nombre ?? 'Estudiante' }} {{ auth()->user()->primer_apellido ?? '' }}
+                            {{ //Nombre Completo
+                                collect([
+                                    auth()->user()->primer_nombre,
+                                    auth()->user()->segundo_nombre,
+                                    auth()->user()->primer_apellido,
+                                    auth()->user()->segundo_apellido,
+                                ])->filter()->implode(' ') 
+                            }}
                         </div>
 
                         <div class="profile-role">
-                            Estudiante
+                            {{ auth()->user()->rol?->nombre ?? 'Usuario' }}
                         </div>
                     </div>
 
@@ -569,6 +575,13 @@
         <!-- PAGE CONTENT -->
         <main class="student-content">
             <div class="content-container">
+                @if (session('success'))
+                    <div class="alert alert-success mb-3" role="alert">{{ session('success') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="alert alert-danger mb-3" role="alert">{{ session('error') }}</div>
+                @endif
+
                 @yield('content')
             </div>
         </main>

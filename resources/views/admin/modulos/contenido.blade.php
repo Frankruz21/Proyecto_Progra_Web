@@ -6,9 +6,6 @@
                 <i class="bi bi-journal-text text-primary me-2"></i>Lecciones del Módulo
             </h6>
             <div class="d-flex gap-2">
-                <a href="{{ route('admin.lecciones.index', ['modulo_id' => $modulo->id]) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                    <i class="bi bi-list-ul me-1"></i> Gestionar Lecciones
-                </a>
                 <x-atomics.expand-button
                     texto="Nueva Lección"
                     class="btn-sm btn-abrir-leccion"
@@ -101,9 +98,3 @@
         </div>
     </div>
 </div>
-
-{{-- @once: los modales se renderizan una sola vez por página, aunque este parcial se incluya por cada módulo --}}
-@once
-    <x-modales.create-leccion-modal :moduloId="$modulo->id" />
-    <x-modales.create-recurso-modal />
-@endonce

@@ -2,7 +2,7 @@
     'titulo' => 'Sin título',
     'descripcion' => null,
     'categoria' => 'General',
-    'colorFondo' => '#143D60',
+    'colorFondo' => null,
     'cursoId' => null,
     'curso' => null,
     'imagen' => null,
@@ -29,21 +29,39 @@
     $horasCurso = $duracionHoras ?? $curso?->duracion_horas ?? 0;
     $urlDestino = $ruta ?? route('admin.modulos.index', ['curso_id' => $idCurso]);
     $porcentaje = max(0, min(100, (int) $progreso));
+
+    // Paletas para cursos sin imagen: el color depende del id, así no cambia al recargar
+    $paletas = [
+        ['#143D60', '#245B7A'], // azul
+        ['#0F5132', '#2E8B6E'], // verde
+        ['#4A1D6B', '#7B3FA0'], // morado
+        ['#7A2E0E', '#C2571A'], // naranja
+        ['#5B1A32', '#A63D5E'], // vino
+        ['#0B4F5C', '#1B8A9A'], // turquesa
+    ];
+    $paleta = $paletas[((int) $idCurso) % count($paletas)];
+    $desde = $colorFondo ?? $paleta[0];
+    $hasta = $colorFondo ? '#245B7A' : $paleta[1];
+    $tieneImagen = !empty($imagenCurso);
 @endphp
 
 <div class="group flex flex-col rounded-2xl bg-white overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-100">
 
     {{-- Cabecera superior con degradado / imagen opcional --}}
     <div class="relative p-6 text-white overflow-hidden min-h-[195px] flex flex-col justify-between"
-         style="background: linear-gradient(135deg, {{ $colorFondo }} 0%, #245B7A 100%);">
+         style="background: linear-gradient(135deg, {{ $desde }} 0%, {{ $hasta }} 100%);">
 
-        @if(!empty($imagenCurso))
-            <img src="{{ $imagenCurso }}" alt="{{ $titulo }}"
-                 class="absolute inset-0 w-full h-full object-cover opacity-25 group-hover:scale-105 transition-transform duration-500">
-        @endif
-
+        {{-- Círculos decorativos: siempre van primero, la imagen los tapa si carga --}}
         <div class="pointer-events-none absolute -top-10 -right-10 w-44 h-44 rounded-full bg-white/10"></div>
         <div class="pointer-events-none absolute -bottom-12 right-24 w-32 h-32 rounded-full bg-white/5"></div>
+
+        @if($tieneImagen)
+            {{-- Si la imagen falla, se quitan ella y su oscurecido (el hermano siguiente) --}}
+            <img src="{{ $imagenCurso }}" alt="{{ $titulo }}" loading="lazy"
+                 onerror="this.nextElementSibling?.remove(); this.remove()"
+                 class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+        @endif
 
         <div class="relative z-10">
             @if($mostrarCategoria)

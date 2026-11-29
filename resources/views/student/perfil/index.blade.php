@@ -169,18 +169,18 @@
         <div class="d-flex align-items-center gap-4 profile-header-content">
 
             <div class="profile-avatar">
-                JP
+                {{ $iniciales }}
             </div>
 
             <div class="flex-grow-1">
-                <h2 class="fw-bold mb-2">¡Hola, Juan Pérez!</h2>
+                <h2 class="fw-bold mb-2">¡Hola, {{ $nombre_completo }}!</h2>
                 <p class="mb-3 opacity-75">
                     Este es tu espacio personal dentro de UniLearning.
                 </p>
 
                 <span class="profile-badge">
                     <i class="bi bi-mortarboard-fill me-1"></i>
-                    Estudiante
+                    {{ $usuario->rol->nombre ?? 'Usuario' }}
                 </span>
             </div>
 
@@ -200,21 +200,21 @@
 
         <div class="col-md-4">
             <div class="profile-stat">
-                <div class="profile-stat-number">4</div>
+                <div class="profile-stat-number">{{ $inscritos }}</div>
                 <div class="profile-stat-label">Cursos inscritos</div>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="profile-stat">
-                <div class="profile-stat-number">2</div>
+                <div class="profile-stat-number">{{ $completados }}</div>
                 <div class="profile-stat-label">Cursos completados</div>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="profile-stat">
-                <div class="profile-stat-number">85%</div>
+                <div class="profile-stat-number">{{ $promedio }}%</div>
                 <div class="profile-stat-label">Promedio de progreso</div>
             </div>
         </div>
@@ -240,7 +240,7 @@
 
                     <div>
                         <div class="profile-label">Nombre completo</div>
-                        <div class="profile-value">Juan Pérez</div>
+                        <div class="profile-value">{{ $nombre_completo }}</div>
                     </div>
                 </div>
 
@@ -251,7 +251,7 @@
 
                     <div>
                         <div class="profile-label">Correo electrónico</div>
-                        <div class="profile-value">juan.perez@email.com</div>
+                        <div class="profile-value">{{ $usuario->email }}</div>
                     </div>
                 </div>
 
@@ -262,7 +262,7 @@
 
                     <div>
                         <div class="profile-label">Teléfono</div>
-                        <div class="profile-value">9999-9999</div>
+                        <div class="profile-value">{{ $usuario->telefono ?: 'No registrado' }}</div>
                     </div>
                 </div>
 
@@ -273,7 +273,7 @@
 
                     <div>
                         <div class="profile-label">Fecha de nacimiento</div>
-                        <div class="profile-value">15 de mayo de 2005</div>
+                        <div class="profile-value">{{ $usuario->fecha_nacimiento ? \Carbon\Carbon::parse($usuario->fecha_nacimiento)->locale('es')->translatedFormat('j \d\e F \d\e Y') : 'No registrada' }}</div>
                     </div>
                 </div>
 
@@ -284,7 +284,7 @@
 
                     <div>
                         <div class="profile-label">Ubicación</div>
-                        <div class="profile-value">Tegucigalpa, Honduras</div>
+                        <div class="profile-value">{{ $usuario->ubicacion ?: 'No registrada' }}</div>
                     </div>
                 </div>
 
@@ -304,27 +304,34 @@
 
                 <div class="profile-info-item">
                     <div class="profile-label">Tipo de usuario</div>
-                    <div class="profile-value">Estudiante</div>
+                    <div class="profile-value">{{ $usuario->rol->nombre ?? 'Usuario' }}</div>
                 </div>
 
                 <div class="profile-info-item">
                     <div class="profile-label">Estado de la cuenta</div>
                     <div class="profile-value">
-                        <span class="badge bg-success-subtle text-success">
-                            <i class="bi bi-check-circle me-1"></i>
-                            Activa
-                        </span>
+                        @if ($usuario->activo)
+                            <span class="badge bg-success-subtle text-success">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Activa
+                            </span>
+                        @else
+                            <span class="badge bg-danger-subtle text-danger">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Inactiva
+                            </span>
+                        @endif
                     </div>
                 </div>
 
                 <div class="profile-info-item">
                     <div class="profile-label">Fecha de registro</div>
-                    <div class="profile-value">10 de septiembre de 2026</div>
+                    <div class="profile-value">{{ \Carbon\Carbon::parse($usuario->created_at)->locale('es')->translatedFormat('j \d\e F \d\e Y') }}</div>
                 </div>
 
                 <div class="profile-info-item">
                     <div class="profile-label">Nivel de aprendizaje</div>
-                    <div class="profile-value">Nivel intermedio</div>
+                    <div class="profile-value">{{ $usuario->nivel_aprendizaje ?: 'No definido' }}</div>
                 </div>
 
             </div>

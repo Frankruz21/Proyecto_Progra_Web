@@ -309,7 +309,7 @@
                 <div class="invoice-stat-icon" style="background:#eaf2f8;color:#27667B;">
                     <i class="bi bi-receipt"></i>
                 </div>
-                <h3>3</h3>
+                <h3>{{ $stats['total'] }}</h3>
                 <p>Total de facturas</p>
             </div>
         </div>
@@ -319,18 +319,18 @@
                 <div class="invoice-stat-icon" style="background:#e9f7ed;color:#65a35a;">
                     <i class="bi bi-check-circle"></i>
                 </div>
-                <h3>2</h3>
+                <h3>{{ $stats['pagadas'] }}</h3>
                 <p>Facturas pagadas</p>
             </div>
         </div>
 
         <div class="col-md-4">
             <div class="invoice-stat-card">
-                <div class="invoice-stat-icon" style="background:#fff4df;color:#d69b35;">
-                    <i class="bi bi-clock-history"></i>
+                <div class="invoice-stat-icon" style="background:#feecec;color:#c0392b;">
+                    <i class="bi bi-x-circle"></i>
                 </div>
-                <h3>1</h3>
-                <p>Pago pendiente</p>
+                <h3>{{ $stats['canceladas'] }}</h3>
+                <p>Facturas canceladas</p>
             </div>
         </div>
 
@@ -356,7 +356,6 @@
                 <select class="form-select" id="invoiceFilter">
                     <option value="todos">Todos los estados</option>
                     <option value="pagada">Pagadas</option>
-                    <option value="pendiente">Pendientes</option>
                     <option value="cancelada">Canceladas</option>
                 </select>
             </div>
@@ -366,11 +365,10 @@
 
     {{-- FACTURAS --}}
     <div class="row g-4" id="invoicesContainer">
-
-        {{-- FACTURA 1 --}}
+        @foreach ($facturas as $f)
         <div class="col-lg-4 col-md-6 invoice-item"
-             data-concept="fundamentos de programación"
-             data-status="pagada">
+             data-concept="{{ mb_strtolower($f['numero'] . ' ' . $f['concepto']) }}"
+             data-status="{{ $f['estado'] }}">
 
             <div class="invoice-card">
 
@@ -381,7 +379,7 @@
                         </div>
 
                         <div>
-                            <div class="invoice-number">FAC-2026-001</div>
+                            <div class="invoice-number">{{ $f['numero'] }}</div>
                             <small class="text-muted">Factura de compra</small>
                         </div>
                     </div>
@@ -390,173 +388,66 @@
                 <div class="invoice-card-body">
 
                     <div class="invoice-concept">
-                        Fundamentos de Programación
+                        {{ $f['concepto'] }}
                     </div>
 
                     <div class="invoice-info">
                         <i class="bi bi-calendar"></i>
-                        <span>10 de noviembre de 2026</span>
+                        <span>{{ $f['fecha'] }}</span>
                     </div>
 
                     <div class="invoice-info">
                         <i class="bi bi-credit-card"></i>
-                        <span>Pago con tarjeta</span>
+                        <span>{{ $f['metodo'] }}</span>
                     </div>
 
                     <div class="invoice-amount">
                         <small>Total de la factura</small>
-                        <h3>L 1,500.00</h3>
+                        <h3>L {{ $f['total'] }}</h3>
                     </div>
 
-                    <span class="invoice-status invoice-status-paid">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Pagada
-                    </span>
+                    @if ($f['estado'] === 'pagada')
+                        <span class="invoice-status invoice-status-paid">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Pagada
+                        </span>
+                    @else
+                        <span class="invoice-status invoice-status-cancelled">
+                            <i class="bi bi-x-circle-fill"></i>
+                            Cancelada
+                        </span>
+                    @endif
 
                     <div class="invoice-actions">
-                        <button class="btn btn-invoice-primary"
-                                onclick="showInvoiceDemo('FAC-2026-001')">
+                        <button type="button" class="btn btn-invoice-primary"
+                                data-factura="{{ json_encode($f['detalle'], JSON_UNESCAPED_UNICODE) }}"
+                                onclick="mostrarFactura(this)">
                             <i class="bi bi-eye me-1"></i> Ver detalle
                         </button>
 
-                        <button class="btn btn-invoice-outline"
-                                onclick="showInvoiceDemo('FAC-2026-001')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
+                        @if ($f['tiene_pdf'])
+                            <a href="{{ route('student.facturas.descargar', $f['id']) }}"
+                               class="btn btn-invoice-outline">
+                                <i class="bi bi-download me-1"></i> Descargar
+                            </a>
+                        @else
+                            <button type="button" class="btn btn-invoice-outline" disabled
+                                    title="El PDF de esta factura aún no está disponible">
+                                <i class="bi bi-download me-1"></i> Descargar
+                            </button>
+                        @endif
                     </div>
 
                 </div>
             </div>
         </div>
-
-        {{-- FACTURA 2 --}}
-        <div class="col-lg-4 col-md-6 invoice-item"
-             data-concept="diseño web"
-             data-status="pagada">
-
-            <div class="invoice-card">
-
-                <div class="invoice-card-header">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="invoice-icon">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-
-                        <div>
-                            <div class="invoice-number">FAC-2026-002</div>
-                            <small class="text-muted">Factura de compra</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="invoice-card-body">
-
-                    <div class="invoice-concept">
-                        Diseño Web
-                    </div>
-
-                    <div class="invoice-info">
-                        <i class="bi bi-calendar"></i>
-                        <span>25 de octubre de 2026</span>
-                    </div>
-
-                    <div class="invoice-info">
-                        <i class="bi bi-credit-card"></i>
-                        <span>Pago con tarjeta</span>
-                    </div>
-
-                    <div class="invoice-amount">
-                        <small>Total de la factura</small>
-                        <h3>L 1,200.00</h3>
-                    </div>
-
-                    <span class="invoice-status invoice-status-paid">
-                        <i class="bi bi-check-circle-fill"></i>
-                        Pagada
-                    </span>
-
-                    <div class="invoice-actions">
-                        <button class="btn btn-invoice-primary"
-                                onclick="showInvoiceDemo('FAC-2026-002')">
-                            <i class="bi bi-eye me-1"></i> Ver detalle
-                        </button>
-
-                        <button class="btn btn-invoice-outline"
-                                onclick="showInvoiceDemo('FAC-2026-002')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        {{-- FACTURA 3 --}}
-        <div class="col-lg-4 col-md-6 invoice-item"
-             data-concept="bases de datos"
-             data-status="pendiente">
-
-            <div class="invoice-card">
-
-                <div class="invoice-card-header">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="invoice-icon">
-                            <i class="bi bi-receipt"></i>
-                        </div>
-
-                        <div>
-                            <div class="invoice-number">FAC-2026-003</div>
-                            <small class="text-muted">Factura de compra</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="invoice-card-body">
-
-                    <div class="invoice-concept">
-                        Bases de Datos
-                    </div>
-
-                    <div class="invoice-info">
-                        <i class="bi bi-calendar"></i>
-                        <span>15 de noviembre de 2026</span>
-                    </div>
-
-                    <div class="invoice-info">
-                        <i class="bi bi-credit-card"></i>
-                        <span>Pago pendiente</span>
-                    </div>
-
-                    <div class="invoice-amount">
-                        <small>Total de la factura</small>
-                        <h3>L 1,800.00</h3>
-                    </div>
-
-                    <span class="invoice-status invoice-status-pending">
-                        <i class="bi bi-clock-fill"></i>
-                        Pendiente
-                    </span>
-
-                    <div class="invoice-actions">
-                        <button class="btn btn-invoice-primary"
-                                onclick="showInvoiceDemo('FAC-2026-003')">
-                            <i class="bi bi-eye me-1"></i> Ver detalle
-                        </button>
-
-                        <button class="btn btn-invoice-outline"
-                                onclick="showInvoiceDemo('FAC-2026-003')">
-                            <i class="bi bi-download me-1"></i> Descargar
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+        @endforeach
+    
 
     </div>
 
     {{-- ESTADO VACÍO --}}
-    <div class="invoice-empty-state" id="invoiceEmpty">
+    <div class="invoice-empty-state" id="invoiceEmpty"@if ($facturas->isEmpty()) style="display:block"@endif>
         <i class="bi bi-search"></i>
         <h4>No encontramos facturas</h4>
         <p class="text-muted">
@@ -565,10 +456,65 @@
     </div>
 
 </div>
+    {{-- DETALLE DE FACTURA --}}
+    <div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Factura <span id="invNumero"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block">Cliente</small>
+                            <strong id="invCliente"></strong>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">RTN</small>
+                            <strong id="invRtn"></strong>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Fecha de emisión</small>
+                            <strong id="invFecha"></strong>
+                        </div>
+                    </div>
 
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Descripción</th>
+                                    <th class="text-end">Cant.</th>
+                                    <th class="text-end">Precio</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invLineas"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="ms-auto" style="max-width: 320px;">
+                        <div class="d-flex justify-content-between"><span>Importe exento</span><span id="invExento"></span></div>
+                        <div class="d-flex justify-content-between"><span>Importe gravado 15%</span><span id="invGravado"></span></div>
+                        <div class="d-flex justify-content-between"><span>ISV 15%</span><span id="invIsv"></span></div>
+                        <div class="d-flex justify-content-between"><span>Descuento</span><span id="invDescuento"></span></div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between fw-bold"><span>Total</span><span id="invTotal"></span></div>
+                    </div>
+
+                    <p class="small text-muted mt-3 mb-0" id="invLetras"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     const invoiceSearch = document.getElementById('invoiceSearch');
     const invoiceFilter = document.getElementById('invoiceFilter');
@@ -602,11 +548,40 @@
     invoiceSearch.addEventListener('input', filterInvoices);
     invoiceFilter.addEventListener('change', filterInvoices);
 
-    function showInvoiceDemo(invoiceNumber) {
-        alert(
-            'La factura ' + invoiceNumber +
-            ' estará disponible para visualizar y descargar cuando conectemos esta vista con el backend.'
-        );
+    function mostrarFactura(boton) {
+        const d = JSON.parse(boton.dataset.factura);
+        const poner = function (id, texto) {
+            document.getElementById(id).textContent = texto;
+        };
+
+        poner('invNumero', d.numero);
+        poner('invFecha', d.fecha);
+        poner('invCliente', d.cliente);
+        poner('invRtn', d.rtn);
+        poner('invExento', 'L ' + d.exento);
+        poner('invGravado', 'L ' + d.gravado);
+        poner('invIsv', 'L ' + d.isv);
+        poner('invDescuento', 'L ' + d.descuento);
+        poner('invTotal', 'L ' + d.total);
+        poner('invLetras', d.total_letras || '');
+
+        const cuerpo = document.getElementById('invLineas');
+        cuerpo.replaceChildren();
+
+        d.lineas.forEach(function (linea) {
+            const fila = document.createElement('tr');
+            [linea.descripcion, linea.cantidad, 'L ' + linea.precio, 'L ' + linea.subtotal].forEach(function (valor, i) {
+                const celda = document.createElement('td');
+                if (i > 0) {
+                    celda.className = 'text-end';
+                }
+                celda.textContent = valor;
+                fila.appendChild(celda);
+            });
+            cuerpo.appendChild(fila);
+        });
+
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('invoiceModal')).show();
     }
 </script>
 @endpush

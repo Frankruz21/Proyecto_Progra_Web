@@ -3,25 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Carrito extends Model
 {
     protected $fillable = [
         'user_id',
-        'cupon_id'
+        'cupon_id',
     ];
 
-    // Un carrito pertenece a un usuario
-    public function usuario(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
-    // Un carrito puede tener varios cursos
     public function items(): HasMany
     {
         return $this->hasMany(Carrito_Items::class, 'carrito_id');
+    }
+
+    public function ordenes(): HasMany
+    {
+        return $this->hasMany(Ordenes::class, 'carrito_id');
     }
 }

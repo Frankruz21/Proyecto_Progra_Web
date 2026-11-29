@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Cursos;
 
 use App\Http\Controllers\Controller;
 use App\Models\Curso;
+use App\Models\Matricula;
 use App\Models\Perfil_Instructor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-
-//para mostrar curos matriculados
-use App\Models\Matricula;
 
 class CursoController extends Controller
 {
@@ -22,19 +20,33 @@ class CursoController extends Controller
             return null;
         }
 
-        // return $user->perfilInstructor?->id;
         return Perfil_Instructor::where('user_id', $user->id)->value('id');
     }
 
     public function index()
     {
-        $instructorId = $this->obtenerPerfilInstructorId();
+        // Si no hay perfil, el id 0 devuelve un paginador vacío
+        $instructorId = $this->obtenerPerfilInstructorId() ?? 0;
 
-        $cursos = $instructorId
-            ? Curso::where('instructor_id', $instructorId)->paginate(15)
-            : collect();
+        // KPIs sobre TODOS los cursos del instructor, en una sola consulta
+        $resumen = Curso::where('instructor_id', $instructorId)
+            ->selectRaw("COUNT(*) as total,
+                         SUM(fecha_publicacion IS NOT NULL AND fecha_publicacion <= NOW()) as publicados,
+                         SUM(es_destacado = 1) as destacados")
+            ->first();
 
-        return view('admin.cursos.index', compact('cursos'));
+        $stats = [
+            'total' => (int) $resumen->total,
+            'publicados' => (int) $resumen->publicados,
+            'destacados' => (int) $resumen->destacados,
+        ];
+
+        $cursos = Curso::with('categoria')
+            ->where('instructor_id', $instructorId)
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.cursos.index', compact('cursos', 'stats'));
     }
 
     public function store(Request $request)
@@ -64,13 +76,10 @@ class CursoController extends Controller
                 ->withErrors(['instructor_id' => 'Tu usuario no tiene un perfil de instructor registrado']);
         }
 
-        // Generar el Slug
         $validated['slug'] = Str::slug($request->titulo) . '-' . Str::random(5);
 
-        // Guarda foto en storage/app/public/portadas
         if ($request->hasFile('portada')) {
-            $rutaPortada = $request->file('portada')->store('portadas', 'public');
-            $validated['portada'] = $rutaPortada;
+            $validated['portada'] = $request->file('portada')->store('portadas', 'public');
         }
 
         $validated['instructor_id'] = $instructorId;
@@ -84,7 +93,10 @@ class CursoController extends Controller
     public function misCursosEstudiante()
     {
         $matriculas = Matricula::with(['curso.categoria', 'curso.instructor.user'])
-            ->where('user_id', Auth::id())->latest()->paginate(15);
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->paginate(15);
+
         return view('student.cursos.index', compact('matriculas'));
     }
 }
