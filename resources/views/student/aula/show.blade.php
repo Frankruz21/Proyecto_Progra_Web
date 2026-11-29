@@ -336,7 +336,10 @@
                                 @if ($ejercicio)
                                     <div class="border rounded p-3 mb-3">
                                         <div class="fw-bold mb-1">
-                                            <i class="bi bi-code-slash me-2"></i>Ejercicio de código@if ($ejercicio->lenguaje) ({{ $ejercicio->lenguaje }})@endif
+                                            <i class="bi bi-code-slash me-2"></i>Ejercicio de código
+                                                @if ($ejercicio->lenguaje) 
+                                                    ({{ $ejercicio->lenguaje }})
+                                                @endif
                                         </div>
                                         <div class="small text-muted" style="white-space: pre-line;">{{ $ejercicio->enunciado }}</div>
                                     </div>
