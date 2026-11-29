@@ -27,7 +27,6 @@ class CursoEstController extends Controller
             ->with([
                 'categoria',
                 'instructor',
-                // Solo la matrícula del estudiante autenticado
                 'matriculas' => fn ($q) => $q->where('user_id', $uid)->with('progreso'),
             ])
             ->withCount(['lecciones as lecciones_count' => fn ($q) => $q->where('modulos.activo', true)])
@@ -79,12 +78,10 @@ class CursoEstController extends Controller
             'porcentaje' => $porcentaje,
             'lecciones' => (int) $curso->lecciones_count,
             'horas' => $curso->duracion_horas,
-            // El color es estable por categoría
             'color' => self::PALETA[((int) $curso->categoria_id) % count(self::PALETA)],
             'icono' => $icono,
             'descripcion' => $curso->descripcion_corta,
             'imagen' => $curso->portada ? asset('storage/' . $curso->portada) : null,
-            // Opcionales: solo existen si la tabla cursos tiene estas columnas
             'color_fondo' => $curso->getAttributes()['color_fondo'] ?? null,
             'icono_svg' => $curso->getAttributes()['icono_svg'] ?? null,
         ];

@@ -38,7 +38,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 Route::middleware('auth')->prefix('estudiante')->name('student.')->group(function () {
 
-    Route::get('/dashboard', fn () => view('student.dashboard'))->name('dashboard');
+    Route::get('/dashboard', [Student\DashboardEstController::class, 'index'])->name('dashboard');
 
     // Mis cursos
     Route::get('/mis-cursos', [Student\CursoEstController::class, 'index'])->name('cursos');
