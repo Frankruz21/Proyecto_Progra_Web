@@ -39,7 +39,7 @@
 
             <div>
                 <span class="summary-label">Total de recursos</span>
-                <h3>12</h3>
+                <h3>{{ $stats['total'] }}</h3>
                 <small>Materiales disponibles</small>
             </div>
         </div>
@@ -51,7 +51,7 @@
 
             <div>
                 <span class="summary-label">Documentos</span>
-                <h3>7</h3>
+                <h3>{{ $stats['documentos'] }}</h3>
                 <small>PDF y documentos</small>
             </div>
         </div>
@@ -63,7 +63,7 @@
 
             <div>
                 <span class="summary-label">Multimedia</span>
-                <h3>3</h3>
+                <h3>{{ $stats['multimedia'] }}</h3>
                 <small>Videos y enlaces</small>
             </div>
         </div>
@@ -75,7 +75,7 @@
 
             <div>
                 <span class="summary-label">Ejercicios</span>
-                <h3>2</h3>
+                <h3>{{ $stats['ejercicios'] }}</h3>
                 <small>Prácticas adicionales</small>
             </div>
         </div>
@@ -106,9 +106,10 @@
 
         <select id="resourceCourseFilter">
             <option value="">Todos los cursos</option>
-            <option value="programacion">Fundamentos de Programación</option>
-            <option value="web">Diseño Web Básico</option>
-            <option value="herramientas">Herramientas Digitales</option>
+            @foreach ($cursos as $cursoFiltro)
+                <option value="{{ $cursoFiltro->id }}">{{ $cursoFiltro->titulo }}</option>
+            @endforeach
+        
         </select>
 
     </div>
@@ -156,340 +157,74 @@
         </div>
 
         <span id="resourceCount" class="resource-count">
-            8 recursos
+            {{ $stats['total'] }} {{ $stats['total'] === 1 ? 'recurso' : 'recursos' }}
         </span>
     </div>
 
     {{-- Recursos --}}
     <div class="resources-grid" id="resourcesGrid">
-
-        {{-- Recurso 1 --}}
+        @foreach ($recursos as $r)
+        @php $f = \App\Models\Recurso::FORMATOS[$r->formato] ?? \App\Models\Recurso::FORMATOS['documento']; @endphp
         <div
             class="resource-card"
-            data-type="pdf"
-            data-category="pdf"
-            data-course="programacion"
-            data-search="guía introducción programación fundamentos programación"
+            data-type="{{ $r->formato }}"
+            data-category="{{ $r->formato }}"
+            data-course="{{ $r->curso_id }}"
+            data-search="{{ mb_strtolower($r->titulo . ' ' . $r->descripcion . ' ' . $r->curso?->titulo) }}"
         >
             <div class="resource-card-top">
-                <div class="resource-file-icon pdf-icon">
-                    <i class="bi bi-file-earmark-pdf"></i>
+                <div class="resource-file-icon {{ $f['clase'] }}">
+                    <i class="bi bi-{{ $f['icono'] }}"></i>
                 </div>
 
-                <span class="resource-badge badge-pdf">PDF</span>
+                <span class="resource-badge {{ $f['badge'] }}">{{ $f['etiqueta'] }}</span>
             </div>
 
-            <h3>Guía de introducción a la programación</h3>
+            <h3>{{ $r->titulo }}</h3>
 
-            <p>
-                Conceptos básicos, algoritmos y fundamentos
-                para comenzar a programar.
-            </p>
+            <p>{{ \Illuminate\Support\Str::limit($r->descripcion ?: 'Material complementario del curso.', 120) }}</p>
 
             <div class="resource-course">
                 <i class="bi bi-book"></i>
-                Fundamentos de Programación
+                {{ $r->curso?->titulo }}
             </div>
 
             <div class="resource-card-footer">
                 <span>
-                    <i class="bi bi-file-earmark"></i>
-                    2.4 MB
+                    @if ($r->formato === 'video' && $r->duracion_min)
+                        <i class="bi bi-clock"></i>
+                        {{ $r->duracion_min }} minutos
+                    @elseif ($r->url_segura)
+                        <i class="bi bi-globe"></i>
+                        Recurso externo
+                    @elseif ($r->tamano_bytes)
+                        <i class="bi bi-file-earmark"></i>
+                        {{ $r->tamano_legible }}
+                    @else
+                        <i class="bi bi-file-earmark-code"></i>
+                        {{ $f['etiqueta'] }}
+                    @endif
                 </span>
 
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
+                @if ($r->url_segura)
+                    <a href="{{ $r->url_segura }}" target="_blank" rel="noopener noreferrer"
+                       class="resource-action" style="text-decoration: none;">
+                        <i class="bi bi-{{ $r->formato === 'video' ? 'play-fill' : 'box-arrow-up-right' }}"></i>
+                        {{ $r->formato === 'video' ? 'Ver recurso' : 'Abrir' }}
+                    </a>
+                @elseif ($r->ruta)
+                    <a href="{{ route('student.recursos.descargar', $r) }}"
+                       class="resource-action" style="text-decoration: none;">
+                        <i class="bi bi-download"></i>
+                        Descargar
+                    </a>
+                @else
+                    <span class="text-muted small">No disponible</span>
+                @endif
             </div>
         </div>
-
-        {{-- Recurso 2 --}}
-        <div
-            class="resource-card"
-            data-type="documento"
-            data-category="documento"
-            data-course="programacion"
-            data-search="pseudocódigo ejercicios algoritmos programación"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon document-icon">
-                    <i class="bi bi-file-earmark-text"></i>
-                </div>
-
-                <span class="resource-badge badge-document">Documento</span>
-            </div>
-
-            <h3>Ejercicios de pseudocódigo</h3>
-
-            <p>
-                Actividades prácticas para desarrollar la lógica
-                de programación.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Fundamentos de Programación
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-file-earmark"></i>
-                    850 KB
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 3 --}}
-        <div
-            class="resource-card"
-            data-type="video"
-            data-category="video"
-            data-course="programacion"
-            data-search="video algoritmos variables programación"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon video-icon">
-                    <i class="bi bi-play-circle"></i>
-                </div>
-
-                <span class="resource-badge badge-video">Video</span>
-            </div>
-
-            <h3>Variables y tipos de datos</h3>
-
-            <p>
-                Repaso audiovisual sobre variables,
-                constantes y tipos de datos.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Fundamentos de Programación
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-clock"></i>
-                    18 minutos
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-play-fill"></i>
-                    Ver recurso
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 4 --}}
-        <div
-            class="resource-card"
-            data-type="pdf"
-            data-category="pdf"
-            data-course="web"
-            data-search="guía html estructura páginas web diseño web"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon pdf-icon">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                </div>
-
-                <span class="resource-badge badge-pdf">PDF</span>
-            </div>
-
-            <h3>Guía de HTML</h3>
-
-            <p>
-                Elementos, etiquetas y estructura básica
-                para crear páginas web.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Diseño Web Básico
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-file-earmark"></i>
-                    1.8 MB
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 5 --}}
-        <div
-            class="resource-card"
-            data-type="enlace"
-            data-category="enlace"
-            data-course="web"
-            data-search="enlace recursos html css documentación web"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon link-icon">
-                    <i class="bi bi-link-45deg"></i>
-                </div>
-
-                <span class="resource-badge badge-link">Enlace</span>
-            </div>
-
-            <h3>Documentación HTML y CSS</h3>
-
-            <p>
-                Consulta documentación y referencias
-                para el desarrollo web.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Diseño Web Básico
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-globe"></i>
-                    Recurso externo
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-box-arrow-up-right"></i>
-                    Abrir
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 6 --}}
-        <div
-            class="resource-card"
-            data-type="ejercicio"
-            data-category="ejercicio"
-            data-course="web"
-            data-search="práctica ejercicios html formulario diseño web"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon exercise-icon">
-                    <i class="bi bi-code-slash"></i>
-                </div>
-
-                <span class="resource-badge badge-exercise">Ejercicio</span>
-            </div>
-
-            <h3>Práctica: crear un formulario</h3>
-
-            <p>
-                Desarrolla un formulario utilizando
-                diferentes elementos HTML.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Diseño Web Básico
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-file-earmark-code"></i>
-                    Práctica
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 7 --}}
-        <div
-            class="resource-card"
-            data-type="pdf"
-            data-category="pdf"
-            data-course="herramientas"
-            data-search="atajos teclado herramientas digitales productividad"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon pdf-icon">
-                    <i class="bi bi-file-earmark-pdf"></i>
-                </div>
-
-                <span class="resource-badge badge-pdf">PDF</span>
-            </div>
-
-            <h3>Guía de atajos de teclado</h3>
-
-            <p>
-                Atajos útiles para mejorar tu productividad
-                en herramientas digitales.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Herramientas Digitales
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-file-earmark"></i>
-                    620 KB
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
-            </div>
-        </div>
-
-        {{-- Recurso 8 --}}
-        <div
-            class="resource-card"
-            data-type="documento"
-            data-category="documento"
-            data-course="herramientas"
-            data-search="organización trabajo digital productividad documento"
-        >
-            <div class="resource-card-top">
-                <div class="resource-file-icon document-icon">
-                    <i class="bi bi-file-earmark-text"></i>
-                </div>
-
-                <span class="resource-badge badge-document">Documento</span>
-            </div>
-
-            <h3>Organización del trabajo digital</h3>
-
-            <p>
-                Consejos para organizar archivos,
-                carpetas y documentos.
-            </p>
-
-            <div class="resource-course">
-                <i class="bi bi-book"></i>
-                Herramientas Digitales
-            </div>
-
-            <div class="resource-card-footer">
-                <span>
-                    <i class="bi bi-file-earmark"></i>
-                    950 KB
-                </span>
-
-                <button type="button" class="resource-action">
-                    <i class="bi bi-download"></i>
-                    Descargar
-                </button>
-            </div>
-        </div>
+        @endforeach
+    
 
     </div>
 
@@ -1134,21 +869,6 @@ document.addEventListener('DOMContentLoaded', function () {
             selectedCategory = this.dataset.category;
 
             filterResources();
-        });
-
-    });
-
-    // Botones demostrativos
-    document.querySelectorAll('.resource-action').forEach(button => {
-
-        button.addEventListener('click', function () {
-
-            alert(
-                'Este recurso es una demostración de la interfaz. ' +
-                'La descarga o apertura del recurso se conectará ' +
-                'cuando esté disponible el backend.'
-            );
-
         });
 
     });

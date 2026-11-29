@@ -19,7 +19,7 @@ return new class extends Migration
             // Curso que completó el estudiante
             $table->foreignId('curso_id')
                 ->constrained('cursos')
-                ->retrictOnDelete();
+                ->restrictOnDelete();
 
             $table->foreignId('matricula_id')->constrained('matriculas')->restrictOnDelete();
 

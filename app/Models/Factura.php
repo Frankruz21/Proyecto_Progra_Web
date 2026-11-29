@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Factura extends Model
 {
@@ -28,12 +30,17 @@ class Factura extends Model
         'fecha_emision' => 'datetime',
     ];
 
-    public function caiRango()
+    public function caiRango(): BelongsTo
     {
         return $this->belongsTo(CaiRango::class, 'cai_id');
     }
 
-    public function detalles()
+    public function orden(): BelongsTo
+    {
+        return $this->belongsTo(Ordenes::class, 'orden_id');
+    }
+
+    public function detalles(): HasMany
     {
         return $this->hasMany(FacturaDetalle::class, 'factura_id');
     }
