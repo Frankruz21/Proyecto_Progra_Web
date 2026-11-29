@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aula Virtual - UniLearning</title>
+    <title>{{ $curso->titulo }} - Aula Virtual | UniLearning</title>
     <!-- Bootstrap 5 y Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
@@ -145,6 +145,8 @@
             background: transparent;
             font-weight: 600;
         }
+            .video-player iframe { width: 100%; height: 100%; border: 0; }
+        .lesson-item i.bi-circle { color: #b6c2cf; }
     </style>
 </head>
 <body>
@@ -156,129 +158,221 @@
     </div>
 
     <div class="container-fluid px-4 pb-5">
+
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        @endif
+
         <div class="row g-4">
-            
+
             <!-- Columna Izquierda: Sidebar del Curso -->
             <div class="col-lg-3 col-md-4">
                 <div class="sidebar-aula">
-                    <a href="#" class="text-muted text-decoration-none small mb-3 d-block">
+                    <a href="{{ route('student.cursos') }}" class="text-muted text-decoration-none small mb-3 d-block">
                         <i class="bi bi-arrow-left"></i> Volver a Mis Cursos
                     </a>
-                    
-                    <h5 class="course-title mb-2">Desarrollo Web con Laravel</h5>
-                    
-                    <div class="d-flex justify-content-between text-muted small mb-1">
-                        <span>Progreso del curso</span>
-                        <span class="fw-bold">75%</span>
-                    </div>
-                    <div class="progress mb-4">
-                        <div class="progress-bar" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
 
-                    <!-- Módulo 1 -->
-                    <div class="module-title">
-                        Módulo 1: Fundamentos <i class="bi bi-chevron-up"></i>
-                    </div>
-                    <a href="#" class="lesson-item">
-                        <i class="bi bi-check-circle-fill"></i> 1. Introducción
-                    </a>
-                    <a href="#" class="lesson-item">
-                        <i class="bi bi-check-circle-fill"></i> 2. Instalación de Laravel
-                    </a>
-                    <a href="#" class="lesson-item active">
-                        <i class="bi bi-check-circle-fill"></i> 3. Estructura del proyecto
-                    </a>
+                    <h5 class="course-title mb-2">{{ $curso->titulo }}</h5>
 
-                    <!-- Módulo 2 -->
-                    <div class="module-title">
-                        Módulo 2: Rutas y Controladores <i class="bi bi-chevron-down"></i>
-                    </div>
-                    
-                    <!-- Módulo 3 -->
-                    <div class="module-title">
-                        Módulo 3: Vistas Blade <i class="bi bi-chevron-down"></i>
-                    </div>
+                    @if ($matricula)
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Progreso del curso</span>
+                            <span class="fw-bold">{{ $porcentaje }}%</span>
+                        </div>
+                        <div class="progress mb-4">
+                            <div class="progress-bar" role="progressbar" style="width: {{ $porcentaje }}%;"
+                                 aria-valuenow="{{ $porcentaje }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    @else
+                        <div class="small text-muted mb-4">Vista previa del curso</div>
+                    @endif
 
-                    <!-- Módulo 4 -->
-                    <div class="module-title">
-                        Módulo 4: Base de Datos <i class="bi bi-chevron-down"></i>
-                    </div>
+                    @forelse ($modulos as $modulo)
+                        @php $abierto = $actual && $modulo->lecciones->contains('id', $actual->id); @endphp
+
+                        <div class="module-title" data-bs-toggle="collapse"
+                             data-bs-target="#modulo-{{ $modulo->id }}"
+                             aria-expanded="{{ $abierto ? 'true' : 'false' }}">
+                            {{ $modulo->titulo }} <i class="bi bi-chevron-down"></i>
+                        </div>
+
+                        <div class="collapse {{ $abierto ? 'show' : '' }}" id="modulo-{{ $modulo->id }}">
+                            @foreach ($modulo->lecciones as $item)
+                                @if (! $matricula && ! $item->es_preview)
+                                    <span class="lesson-item text-muted">
+                                        <i class="bi bi-lock-fill"></i> {{ $loop->iteration }}. {{ $item->titulo }}
+                                    </span>
+                                @else
+                                    <a href="{{ route('student.aula', [$curso, $item]) }}"
+                                       class="lesson-item {{ $actual && $actual->id == $item->id ? 'active' : '' }}">
+                                        <i class="bi {{ in_array($item->id, $completadas) ? 'bi-check-circle-fill' : 'bi-circle' }}"></i>
+                                        {{ $loop->iteration }}. {{ $item->titulo }}
+                                    </a>
+                                @endif
+                            @endforeach
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">Este curso aún no tiene contenido publicado.</p>
+                    @endforelse
                 </div>
             </div>
 
             <!-- Columna Derecha: Contenido de la Lección -->
             <div class="col-lg-9 col-md-8">
                 <div class="video-container">
-                    
-                    <!-- Breadcrumb -->
-                    <div class="text-muted small mb-3">
-                        <span class="fw-bold text-dark">Módulo 1: Fundamentos</span> <br>
-                        <span class="fs-5 text-dark fw-bold">3. Estructura del proyecto</span>
-                    </div>
 
-                    <!-- Reproductor de Video (Simulado) -->
-                    <div class="video-player">
-                        <!-- Imagen de fondo simulando el video -->
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Laravel.svg/1200px-Laravel.svg.png" alt="Video" style="object-fit: contain; width: 40%; opacity: 1; background: #0f172a;">
-                        
-                        <!-- Controles del video -->
-                        <div class="video-controls">
-                            <i class="bi bi-play-fill fs-4 cursor-pointer"></i>
-                            <i class="bi bi-skip-forward-fill cursor-pointer"></i>
-                            <span class="small ms-2">0:00 / 10:24</span>
-                            <div class="ms-auto d-flex gap-3">
-                                <i class="bi bi-volume-up-fill cursor-pointer"></i>
-                                <i class="bi bi-gear-fill cursor-pointer"></i>
-                                <i class="bi bi-fullscreen cursor-pointer"></i>
+                    @if ($actual)
+
+                        <!-- Breadcrumb -->
+                        <div class="text-muted small mb-3">
+                            <span class="fw-bold text-dark">{{ $moduloActual?->titulo }}</span> <br>
+                            <span class="fs-5 text-dark fw-bold">{{ $actual->titulo }}</span>
+                        </div>
+
+                        <!-- Contenido principal de la lección -->
+                        @if ($embed)
+                            <div class="video-player">
+                                <iframe src="{{ $embed }}" title="{{ $actual->titulo }}"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Pestañas (Tabs) -->
-                    <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="descripcion-tab" data-bs-toggle="tab" data-bs-target="#descripcion" type="button" role="tab">Descripción</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="recursos-tab" data-bs-toggle="tab" data-bs-target="#recursos" type="button" role="tab">Recursos</button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tareas-tab" data-bs-toggle="tab" data-bs-target="#tareas" type="button" role="tab">Tareas</button>
-                        </li>
-                    </ul>
-
-                    <!-- Contenido de las Pestañas -->
-                    <div class="tab-content" id="myTabContent">
-                        <!-- Descripción -->
-                        <div class="tab-pane fade show active" id="descripcion" role="tabpanel">
-                            <p class="text-muted">
-                                En esta lección conocerás la estructura de carpetas de un proyecto Laravel y la función de cada una. 
-                                Aprenderás dónde van los controladores, las vistas, los modelos y cómo se organiza el código.
-                            </p>
-                        </div>
-                        
-                        <!-- Recursos -->
-                        <div class="tab-pane fade" id="recursos" role="tabpanel">
-                            <div class="list-group list-group-flush">
-                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    <span><i class="bi bi-file-earmark-pdf text-danger me-2"></i> Guía de Estructura de Laravel.pdf</span>
-                                    <i class="bi bi-download"></i>
+                        @elseif ($enlace)
+                            <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
+                                <span><i class="bi bi-link-45deg me-2"></i>Esta lección tiene contenido externo.</span>
+                                <a href="{{ $enlace }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                                    Abrir contenido <i class="bi bi-box-arrow-up-right ms-1"></i>
                                 </a>
                             </div>
-                        </div>
-                        
-                        <!-- Tareas -->
-                        <div class="tab-pane fade" id="tareas" role="tabpanel">
-                            <p class="text-muted small">No hay tareas asignadas para esta lección.</p>
-                        </div>
-                    </div>
+                        @elseif ($actual->tipo === 'video')
+                            <div class="alert alert-secondary mb-3">Esta lección aún no tiene video disponible.</div>
+                        @endif
 
-                    <!-- Botón de Completar -->
-                    <div class="d-flex justify-content-end mt-4 border-top pt-4">
-                        <button class="btn-completar">
-                            <i class="bi bi-check2-circle"></i> Marcar como completada
-                        </button>
-                    </div>
+                        <!-- Pestañas (Tabs) -->
+                        <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="descripcion-tab" data-bs-toggle="tab" data-bs-target="#descripcion" type="button" role="tab">Descripción</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="recursos-tab" data-bs-toggle="tab" data-bs-target="#recursos" type="button" role="tab">Recursos</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="tareas-tab" data-bs-toggle="tab" data-bs-target="#tareas" type="button" role="tab">Tareas</button>
+                            </li>
+                        </ul>
+
+                        <!-- Contenido de las Pestañas -->
+                        <div class="tab-content" id="myTabContent">
+
+                            <!-- Descripción -->
+                            <div class="tab-pane fade show active" id="descripcion" role="tabpanel">
+                                @if ($actual->contenido)
+                                    <div class="text-muted" style="white-space: pre-line;">{{ $actual->contenido }}</div>
+                                @else
+                                    <p class="text-muted">Esta lección no tiene descripción.</p>
+                                @endif
+                            </div>
+
+                            <!-- Recursos -->
+                            <div class="tab-pane fade" id="recursos" role="tabpanel">
+                                <div class="list-group list-group-flush">
+                                    @forelse ($actual->recursos as $r)
+                                        @php $fmt = \App\Models\Recurso::FORMATOS[$r->formato] ?? \App\Models\Recurso::FORMATOS['documento']; @endphp
+
+                                        @if ($r->url_segura)
+                                            <a href="{{ $r->url_segura }}" target="_blank" rel="noopener noreferrer"
+                                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                                <span><i class="bi bi-{{ $fmt['icono'] }} me-2"></i> {{ $r->titulo }}</span>
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                        @elseif ($r->ruta && $matricula)
+                                            <a href="{{ route('student.recursos.descargar', $r) }}"
+                                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                                <span>
+                                                    <i class="bi bi-{{ $fmt['icono'] }} me-2"></i> {{ $r->titulo }}
+                                                    <small class="text-muted">({{ $r->tamano_legible }})</small>
+                                                </span>
+                                                <i class="bi bi-download"></i>
+                                            </a>
+                                        @else
+                                            <div class="list-group-item text-muted">
+                                                <i class="bi bi-lock me-2"></i> {{ $r->titulo }}
+                                            </div>
+                                        @endif
+                                    @empty
+                                        <p class="text-muted small mb-0">No hay recursos para esta lección.</p>
+                                    @endforelse
+                                </div>
+                            </div>
+
+                            <!-- Tareas -->
+                            <div class="tab-pane fade" id="tareas" role="tabpanel">
+                                @php
+                                    $examen = $actual->examen;
+                                    $ejercicio = $actual->ejercicioCodigo;
+                                @endphp
+
+                                @if ($examen)
+                                    <div class="border rounded p-3 mb-3">
+                                        <div class="fw-bold mb-1">
+                                            <i class="bi bi-ui-checks-grid me-2"></i>Examen: {{ $examen->titulo }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            Puntaje mínimo: {{ $examen->puntaje_minimo }}
+                                            &middot; Intentos permitidos: {{ $examen->intentos_max }}
+                                            &middot; Duración: {{ $examen->duracion_min }} min
+                                        </div>
+                                    </div>
+                                @endif
+
+                                @if ($ejercicio)
+                                    <div class="border rounded p-3 mb-3">
+                                        <div class="fw-bold mb-1">
+                                            <i class="bi bi-code-slash me-2"></i>Ejercicio de código@if ($ejercicio->lenguaje) ({{ $ejercicio->lenguaje }})@endif
+                                        </div>
+                                        <div class="small text-muted" style="white-space: pre-line;">{{ $ejercicio->enunciado }}</div>
+                                    </div>
+                                @endif
+
+                                @if (! $examen && ! $ejercicio)
+                                    <p class="text-muted small">No hay tareas asignadas para esta lección.</p>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Botón de Completar -->
+                        @if ($matricula)
+                            <div class="d-flex justify-content-end mt-4 border-top pt-4">
+                                @if (in_array($actual->id, $completadas))
+                                    <button type="button" class="btn-completar" disabled style="opacity: .7; cursor: default;">
+                                        <i class="bi bi-check2-circle"></i> Lección completada
+                                    </button>
+                                @else
+                                    <form action="{{ route('student.aula.completar', [$curso, $actual]) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn-completar">
+                                            <i class="bi bi-check2-circle"></i> Marcar como completada
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        @else
+                            <div class="alert alert-info mt-4 mb-0">
+                                Estás viendo una vista previa. Matricúlate en el curso para registrar tu progreso.
+                            </div>
+                        @endif
+
+                    @else
+                        <p class="text-muted mb-0">Este curso todavía no tiene lecciones publicadas.</p>
+                    @endif
 
                 </div>
             </div>

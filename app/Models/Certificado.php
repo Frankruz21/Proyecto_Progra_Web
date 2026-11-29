@@ -12,6 +12,7 @@ class Certificado extends Model
     protected $fillable = [
         'user_id',
         'curso_id',
+        'matricula_id',
         'codigo',
         'fecha_emision',
         'url_certificado',
@@ -33,5 +34,10 @@ class Certificado extends Model
     public function curso(): BelongsTo
     {
         return $this->belongsTo(Curso::class);
+    }
+
+    public function matricula(): BelongsTo
+    {
+        return $this->belongsTo(Matricula::class);
     }
 }

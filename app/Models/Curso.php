@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Curso extends Model
 {
@@ -25,7 +27,17 @@ class Curso extends Model
         'categoria_id',
         'nivel_id',
         'idioma_id',
-    ]; 
+    ];
+
+    public function instructor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    public function categoria(): BelongsTo
+    {
+        return $this->belongsTo(Categoria::class);
+    }
 
     public function matriculas(): HasMany
     {
@@ -42,23 +54,19 @@ class Curso extends Model
         return $this->hasMany(Certificado::class);
     }
 
-    public function modulos()
+    public function modulos(): HasMany
     {
         return $this->hasMany(Modulo::class);
     }
 
-    public function lecciones()
+    // Las lecciones no tienen curso_id: se llega a ellas a través de los módulos
+    public function lecciones(): HasManyThrough
     {
-        return $this->hasMany(Leccion::class);
+        return $this->hasManyThrough(Leccion::class, Modulo::class);
     }
 
-        public function instructor()
+    public function recursos(): HasMany
     {
-        return $this->belongsTo(Perfil_Instructor::class, 'instructor_id');
-    }
-
-    public function categoria()
-    {
-        return $this->belongsTo(Categoria::class, 'categoria_id');
+        return $this->hasMany(Recurso::class);
     }
 }
