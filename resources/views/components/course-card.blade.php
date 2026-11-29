@@ -8,20 +8,26 @@
     'imagen' => null,
     'instructor' => null,
     'estado' => 'En progreso',
-    'estadoClave' => 'progress',   // progress | completed | pending (define el ícono de la etiqueta)
     'progreso' => 0,
     'duracionHoras' => null,
-    'ruta' => '#',
+    'ruta' => null,
     'textoBoton' => 'Continuar aprendiendo',
     'mostrarCategoria' => false,
     'mostrarEstado' => false,
     'mostrarProgreso' => false,
     'mostrarInstructor' => false,
-    'icono' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />',
+    'icono' => '<path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />',
 ])
 
 @php
-    $nombreInstructor = $instructor ?: 'Instructor del curso';
+    $idCurso = $cursoId ?? $curso?->id;
+    $imagenCurso = $imagen ?? (!empty($curso?->portada) ? asset('storage/' . $curso->portada) : null);
+    $nombreInstructor = $instructor
+        ?? $curso?->instructor?->user?->name
+        ?? $curso?->instructor?->nombre
+        ?? 'Instructor del curso';
+    $horasCurso = $duracionHoras ?? $curso?->duracion_horas ?? 0;
+    $urlDestino = $ruta ?? route('admin.modulos.index', ['curso_id' => $idCurso]);
     $porcentaje = max(0, min(100, (int) $progreso));
 
     // Paletas para cursos sin imagen: el color depende del id, así no cambia al recargar
@@ -57,66 +63,88 @@
             <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
         @endif
 
-        <div class="ucc-top">
-            @if ($mostrarCategoria)
-                <span class="ucc-category">{{ $categoria }}</span>
+        <div class="relative z-10">
+            @if($mostrarCategoria)
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                    {{ $categoria }}
+                </span>
             @endif
 
-            <div class="ucc-icon">
-                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="{{ $mostrarCategoria ? 'mt-4' : '' }} text-white/90">
+                <svg style="width: 32px; height: 32px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     {!! $icono !!}
                 </svg>
             </div>
         </div>
 
-        <div class="ucc-bottom">
-            <h4 class="ucc-title {{ $mostrarEstado ? 'con-estado' : '' }}">{{ $titulo }}</h4>
+        <div class="relative z-10 mt-3 flex items-end justify-between gap-4">
+            <h4 class="text-xl font-bold leading-snug line-clamp-2 {{ $mostrarEstado ? 'max-w-[65%]' : 'w-full' }}">
+                {{ $titulo }}
+            </h4>
 
-            @if ($mostrarEstado)
-                <span class="ucc-status">
-                    <i class="bi {{ $iconoEstado }}"></i>
+            @if($mostrarEstado)
+                <span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-[#0F385A] text-xs font-semibold shadow-sm">
+                    <svg class="w-4 h-4 text-[#1E5673]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9" />
+                        <path fill="currentColor" stroke="none" d="M10.5 8.5v7l5.5-3.5-5.5-3.5z" />
+                    </svg>
                     {{ $estado }}
                 </span>
             @endif
         </div>
     </div>
 
-    {{-- Cuerpo blanco --}}
-    <div class="ucc-body">
+    {{-- Cuerpo inferior blanco --}}
+    <div class="flex flex-col flex-1 p-6 bg-white">
 
-        @if ($mostrarInstructor)
-            <div class="ucc-instructor">
-                <div class="ucc-avatar"><i class="bi bi-person-fill"></i></div>
-                <span>{{ $nombreInstructor }}</span>
+        @if($mostrarInstructor)
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#EEF3F7] flex items-center justify-center text-[#1E5673] shrink-0">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                </div>
+                <span class="text-sm text-slate-600 font-medium">
+                    {{ $nombreInstructor }}
+                </span>
             </div>
         @endif
 
-        @if (! empty($descripcion))
-            <p class="ucc-desc">{{ $descripcion }}</p>
+        @if(!empty($descripcion))
+            <p class="mt-3 text-xs text-slate-500 line-clamp-2">
+                {{ $descripcion }}
+            </p>
         @endif
 
-        @if ($mostrarProgreso)
-            <div class="ucc-progress">
-                <div class="ucc-progress-info">
-                    <span>Progreso del curso</span>
-                    <strong>{{ $porcentaje }}%</strong>
+        @if($mostrarProgreso)
+            <div class="mt-5">
+                <div class="flex items-center justify-between text-sm mb-2">
+                    <span class="text-slate-500">Progreso del curso</span>
+                    <span class="font-bold text-slate-800">{{ $porcentaje }}%</span>
                 </div>
-                <div class="ucc-bar">
-                    <div style="width: {{ $porcentaje }}%;"></div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full rounded-full bg-[#1E5B74] transition-all duration-500"
+                         style="width: {{ $porcentaje }}%;"></div>
                 </div>
             </div>
         @endif
 
-        <div class="ucc-meta">
-            <i class="bi bi-clock"></i>
-            <span>{{ $horasTexto }} {{ $horasTexto == 1 ? 'hora' : 'horas' }}</span>
+        <div class="mt-4 flex items-center justify-end text-xs text-slate-500">
+            <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+                <span>{{ $horasCurso }} {{ $horasCurso == 1 ? 'hora' : 'horas' }}</span>
+            </div>
         </div>
 
-        <div class="ucc-action">
-            <a href="{{ $ruta }}" class="ucc-btn">
-                <span>{{ $textoBoton }}</span>
-                <i class="bi bi-arrow-right"></i>
-            </a>
-        </div>
+        <a href="{{ $urlDestino }}"
+           style="text-decoration: none;"
+           class="mt-6 w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-[#0D3559] hover:bg-[#134673] text-white no-underline hover:no-underline text-sm font-semibold transition-colors">
+            <span>{{ $textoBoton }}</span>
+            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+        </a>
     </div>
 </div>

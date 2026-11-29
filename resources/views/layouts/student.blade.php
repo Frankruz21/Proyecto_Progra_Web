@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="only light">
     <title>@yield('title', 'Panel del estudiante') | UniLearning</title>
 
     <!-- Bootstrap -->
@@ -11,6 +11,7 @@
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
         :root {
@@ -427,7 +428,7 @@
     @stack('styles')
 </head>
 
-<body>
+<body style="color-scheme: light;">
 
     <!-- SIDEBAR -->
     <aside class="student-sidebar" id="studentSidebar">
