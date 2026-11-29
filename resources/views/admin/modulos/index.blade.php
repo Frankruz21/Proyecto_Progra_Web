@@ -10,7 +10,7 @@
         <div class="col-md-4">
             <x-atomics.kpi-card
                 titulo="TOTAL MÓDULOS"
-                :valor="$modulos->count()"
+                :valor="$modulos->total()"
                 colorFondo="#143D60"
                 textoInferior="Módulos en este curso"
             />
@@ -45,7 +45,7 @@
                         <span class="text-[#0f3d5e]">Lista de Módulos</span>
                     @endif
                 </h4>
-                <small class="text-muted">{{ $modulos->count() }} módulos</small>
+                <small class="text-muted">{{ $modulos->total() }} módulos</small>
             </div>
 
             <div class="d-flex gap-2">
@@ -89,15 +89,26 @@
                 :botones="['ver', 'editar', 'eliminar']"
                 vacio="No hay módulos registrados todavía."
             />
+
+            {{-- PAGINACIÓN (quítala si x-tabla-dinamica ya la muestra) --}}
+            @if ($modulos->hasPages())
+                <div class="d-flex justify-content-center mt-4">
+                    {{ $modulos->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </div>
 
+{{-- Modales: una sola vez por página --}}
 @if($cursoSeleccionado)
     <x-modales.create-modulo-modal :cursoId="$cursoSeleccionado->id" />
 @else
     <x-modales.create-modulo-modal />
 @endif
+
+<x-modales.create-leccion-modal />
+<x-modales.create-recurso-modal />
 
 @if ($errors->any())
     <script>
