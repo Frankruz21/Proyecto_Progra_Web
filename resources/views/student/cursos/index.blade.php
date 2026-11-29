@@ -126,6 +126,7 @@
                     :colorFondo="$curso->color_fondo ?? '#10293f'" 
                     :icono="$curso->icono_svg ?? $iconoDefault"
                     :cursoId="$curso->id"
+                    :ruta="route('admin.aula.show', $curso->id)"
                     :duracionHoras="$curso->duracion_horas ?? 0"
                     :progreso="$progreso" 
                     :mostrarCategoria="true"
