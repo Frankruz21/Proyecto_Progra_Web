@@ -9,7 +9,7 @@
     
 
     {{-- ================= HERO ================= --}}
-    <section class="home-hero py-5">
+    <section class="home-hero py-5" id="inicio">
         <div class="container py-lg-5">
             <div class="row align-items-center">
 
@@ -433,7 +433,7 @@
 
             <div class="text-center mt-3">
 
-                <a href="#" class="btn btn-unilearning-outline">
+                <a href="{{ route('catalogo.demo') }}" class="btn btn-unilearning-outline">
                     Ver todos los cursos
                     <i class="bi bi-arrow-right ms-2"></i>
                 </a>
