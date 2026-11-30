@@ -8,6 +8,7 @@ use App\Models\Curso;
 use App\Models\Leccion;
 use App\Models\Progreso;
 use App\Models\ProgresoLeccion;
+use App\Models\Certificado;
 use Illuminate\Support\Facades\DB;
 
 class AulaEstController extends Controller
@@ -62,7 +63,7 @@ class AulaEstController extends Controller
         ));
     }
 
-    public function completar(Curso $curso, Leccion $leccion)
+    public function marcar(Curso $curso, Leccion $leccion)
     {
         $matricula = $this->matriculaActiva($curso->id);
         abort_unless($matricula, 403, 'Debes estar matriculado en este curso.');
@@ -108,6 +109,61 @@ class AulaEstController extends Controller
         return redirect()
             ->route('student.aula', [$curso, $siguiente])
             ->with('success', 'Lección completada. ¡Sigue así!');
+    }
+
+    public function desmarcar(Curso $curso, Leccion $leccion)
+    {
+        $matricula = $this->matriculaActiva($curso->id);
+        abort_unless($matricula, 403, 'Debes estar matriculado en este curso.');
+
+        $lecciones = $this->modulosConLecciones($curso)->flatMap(fn ($m) => $m->lecciones)->values();
+        abort_unless($lecciones->contains('id', $leccion->id), 404);
+
+        // Con un certificado emitido el curso ya quedó acreditado y no se puede desmarcar lecciones
+        $tieneCertificado = Certificado::where('matricula_id', $matricula->id)
+            ->where('estado', 'emitido')
+            ->exists();
+
+        if ($tieneCertificado) {
+            return redirect()
+                ->route('student.aula', [$curso, $leccion])
+                ->with('error', 'Este curso ya tiene un certificado emitido, por eso no se pueden desmarcar lecciones.');
+        }
+
+        DB::transaction(function () use ($matricula, $curso, $leccion, $lecciones) {
+            // Solo se actualiza si la lección estaba registrada; no se crea ninguna fila nueva
+            ProgresoLeccion::where('matricula_id', $matricula->id)
+                ->where('leccion_id', $leccion->id)
+                ->update(['completada' => false, 'fecha_completada' => null]);
+
+            $total = $lecciones->count();
+            $hechas = ProgresoLeccion::where('matricula_id', $matricula->id)
+                ->where('completada', true)
+                ->whereIn('leccion_id', $lecciones->pluck('id'))
+                ->count();
+
+            $terminado = $total > 0 && $hechas >= $total;
+
+            $progreso = Progreso::firstOrNew(['user_id' => $matricula->user_id, 'curso_id' => $curso->id]);
+            $progreso->fill([
+                'matricula_id' => $matricula->id,
+                'lecciones_completadas' => $hechas,
+                'total_lecciones' => $total,
+                'porcentaje' => $total > 0 ? round($hechas / $total * 100, 2) : 0,
+            ]);
+            $progreso->fecha_completado = $terminado ? ($progreso->fecha_completado ?? now()) : null;
+            $progreso->save();
+
+            // Si el curso estaba finalizado y ya no está completo, vuelve a estar activo
+            if (! $terminado && $matricula->estado === 'finalizado') {
+                $matricula->update(['estado' => 'activo', 'fecha_finalizacion' => null]);
+            }
+        });
+
+        // Se queda en la misma lección
+        return redirect()
+            ->route('student.aula', [$curso, $leccion])
+            ->with('success', 'La lección volvió a quedar pendiente.');
     }
 
     private function modulosConLecciones(Curso $curso)
