@@ -114,7 +114,7 @@
                 <div class="flex items-center">
                     @if ($matricula)
                         @if ($leccionActual && in_array($leccionActual->id, $completadasArr))
-                            <form action="{{ route('student.aula.completar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
+                            <form action="{{ route('student.aula.desmarcar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
                                 @csrf
                                 <button type="submit"
                                         class="w-full h-[52px] rounded-2xl bg-[#d9ebbf] hover:bg-[#c8e0a4] text-[#5a7a3a] text-xs font-bold flex items-center justify-center gap-2 transition">
@@ -122,7 +122,7 @@
                                 </button>
                             </form>
                         @elseif ($leccionActual)
-                            <form action="{{ route('student.aula.completar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
+                            <form action="{{ route('student.aula.marcar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
                                 @csrf
                                 <button type="submit"
                                         class="w-full h-[52px] rounded-2xl bg-[#a3d977] hover:bg-[#8fc45f] text-[#0f2b3c] text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">

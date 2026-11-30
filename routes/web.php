@@ -44,7 +44,8 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
 
     // Aula virtual
     Route::get('/aula/{curso}/{leccion?}', [Student\AulaEstController::class, 'show'])->name('aula');
-    Route::post('/aula/{curso}/{leccion}/completar', [Student\AulaEstController::class, 'completar'])->name('aula.completar');
+    Route::post('/aula/{curso}/{leccion}/marcar', [Student\AulaEstController::class, 'marcar'])->name('aula.marcar');
+    Route::post('/aula/{curso}/{leccion}/desmarcar', [Student\AulaEstController::class, 'desmarcar'])->name('aula.desmarcar');
 
     // Recursos
     Route::get('/recursos', [Student\RecursoEstController::class, 'index'])->name('recursos');
