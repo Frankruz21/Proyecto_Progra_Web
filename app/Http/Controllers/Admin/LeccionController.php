@@ -9,76 +9,78 @@ use Illuminate\Http\Request;
 
 class LeccionController extends Controller
 {
+    private function reglas(): array
+    {
+        return [
+            'modulo_id' => ['required', 'exists:modulos,id'],
+            'titulo' => ['required', 'string', 'max:255'],
+            'tipo' => ['required', 'string', 'in:video,lectura,examen,taller,codigo'],
+            'url_contenido' => ['nullable', 'string', 'max:2048'],
+            'contenido' => ['nullable', 'string'],
+            'duracion_min' => ['nullable', 'integer', 'min:0'],
+            'orden' => ['required', 'integer', 'min:1'],
+            'es_preview' => ['nullable', 'boolean'],
+        ];
+    }
+
+    private function redirigirAModulos(int $moduloId, string $mensaje)
+    {
+        // Una sola consulta, una sola columna
+        $cursoId = Modulo::whereKey($moduloId)->value('curso_id');
+
+        return redirect()
+            ->route('admin.modulos.index', ['curso_id' => $cursoId])
+            ->with('success', $mensaje);
+    }
+
     public function index(Request $request)
     {
-        $query = Leccion::with('modulo.curso')->orderBy('orden');
+        $lecciones = Leccion::select('id', 'modulo_id', 'titulo', 'tipo', 'duracion_min', 'orden', 'es_preview')
+            ->with(['modulo:id,titulo,curso_id', 'modulo.curso:id,titulo'])
+            ->when($request->filled('modulo_id'), fn ($q) => $q->where('modulo_id', $request->modulo_id))
+            ->orderBy('orden')
+            ->paginate(20)
+            ->withQueryString();
 
-        if ($request->filled('modulo_id')) {
-            $query->where('modulo_id', $request->modulo_id);
-        }
-
-        $lecciones = $query->get();
-        $modulos = Modulo::with('curso')->paginate(15); 
+        // Para el select: todos los módulos, solo columnas necesarias
+        $modulos = Modulo::with('curso:id,titulo')
+            ->orderBy('curso_id')
+            ->orderBy('orden')
+            ->get(['id', 'curso_id', 'titulo']);
 
         return view('admin.lecciones.index', compact('lecciones', 'modulos'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'modulo_id' => ['required', 'exists:modulos,id'],
-            'titulo' => ['required', 'string', 'max:255'],
-            'tipo' => ['required', 'string', 'in:video,lectura,examen,taller,codigo'],
-            'url_contenido' => ['nullable', 'string', 'max:2048'],
-            'contenido' => ['nullable', 'string'],
-            'duracion_min' => ['nullable', 'integer', 'min:0'],
-            'orden' => ['required', 'integer', 'min:1'],
-            'es_preview' => ['nullable', 'boolean'],
-        ]);
-
-        $validated['es_preview'] = $request->has('es_preview') ? true : false;
+        $validated = $request->validate($this->reglas());
+        $validated['es_preview'] = $request->boolean('es_preview');
 
         Leccion::create($validated);
 
-        $modulo = Modulo::find($validated['modulo_id']);
-        return redirect()->route('admin.modulos.index', ['curso_id' => $modulo->curso_id])
-            ->with('success', 'Lección creada correctamente.');
+        return $this->redirigirAModulos($validated['modulo_id'], 'Lección creada correctamente.');
     }
 
     public function edit(Leccion $leccion)
     {
-        $modulos = Modulo::all();
         return redirect()->route('admin.lecciones.index', ['editar_leccion' => $leccion->id]);
     }
 
     public function update(Request $request, Leccion $leccion)
     {
-        $validated = $request->validate([
-            'modulo_id' => ['required', 'exists:modulos,id'],
-            'titulo' => ['required', 'string', 'max:255'],
-            'tipo' => ['required', 'string', 'in:video,lectura,examen,taller,codigo'],
-            'url_contenido' => ['nullable', 'string', 'max:2048'],
-            'contenido' => ['nullable', 'string'],
-            'duracion_min' => ['nullable', 'integer', 'min:0'],
-            'orden' => ['required', 'integer', 'min:1'],
-            'es_preview' => ['nullable', 'boolean'],
-        ]);
-
-        $validated['es_preview'] = $request->has('es_preview') ? true : false;
+        $validated = $request->validate($this->reglas());
+        $validated['es_preview'] = $request->boolean('es_preview');
 
         $leccion->update($validated);
 
-        $modulo = Modulo::find($validated['modulo_id']);
-        return redirect()->route('admin.modulos.index', ['curso_id' => $modulo->curso_id])
-            ->with('success', 'Lección actualizada correctamente.');
+        return $this->redirigirAModulos($validated['modulo_id'], 'Lección actualizada correctamente.');
     }
 
-    public function destroy(Leccion $leccion)
+    public function destroy(Request $request, Leccion $leccion)
     {
         $leccion->delete();
 
-        // Si la petición viene de AJAX, devolvemos JSON. Si es normal, redirigimos.
-        if (request()->expectsJson()) {
+        if ($request->expectsJson()) {
             return response()->json(['success' => true]);
         }
 

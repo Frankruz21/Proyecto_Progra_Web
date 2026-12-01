@@ -1,4 +1,3 @@
-
 @extends('layouts.student')
 
 @section('title', 'Inicio')
@@ -25,7 +24,7 @@
             ¿Listo para continuar aprendiendo?
         </p>
 
-        <a href="#" class="btn welcome-button">
+        <a href="{{ route('student.cursos') }}" class="btn welcome-button">
             Explorar mis cursos
             <i class="bi bi-arrow-right ms-2"></i>
         </a>
@@ -49,7 +48,7 @@
             </div>
 
             <div class="stat-label">Cursos inscritos</div>
-            <div class="stat-number">4</div>
+            <div class="stat-number">{{ $resumen['inscritos'] }}</div>
 
             <div class="stat-footer">
                 <i class="bi bi-book me-1"></i>
@@ -65,7 +64,7 @@
             </div>
 
             <div class="stat-label">En progreso</div>
-            <div class="stat-number">2</div>
+            <div class="stat-number">{{ $resumen['en_progreso'] }}</div>
 
             <div class="stat-footer">
                 <i class="bi bi-lightning-charge me-1"></i>
@@ -81,7 +80,7 @@
             </div>
 
             <div class="stat-label">Completados</div>
-            <div class="stat-number">1</div>
+            <div class="stat-number">{{ $resumen['completados'] }}</div>
 
             <div class="stat-footer">
                 <i class="bi bi-trophy me-1"></i>
@@ -97,7 +96,7 @@
             </div>
 
             <div class="stat-label">Certificados</div>
-            <div class="stat-number">1</div>
+            <div class="stat-number">{{ $resumen['certificados'] }}</div>
 
             <div class="stat-footer">
                 <i class="bi bi-stars me-1"></i>
@@ -124,7 +123,7 @@
                     </p>
                 </div>
 
-                <a href="#" class="view-all-link">
+                <a href="{{ route('student.cursos') }}" class="view-all-link">
                     Ver todos
                     <i class="bi bi-arrow-right ms-1"></i>
                 </a>
@@ -132,123 +131,59 @@
 
             <div class="student-card-body">
 
-                <!-- CURSO 1 -->
+                @forelse ($cursosActivos as $curso)
                 <div class="course-progress-item">
 
-                    <div class="course-thumbnail course-thumbnail-blue">
-                        <i class="bi bi-code-slash"></i>
+                    <div class="course-thumbnail course-thumbnail-{{ $curso['color'] }}">
+                        <i class="bi bi-{{ $curso['icono'] }}"></i>
                     </div>
 
                     <div class="course-information">
-                        <div class="course-category">Tecnología</div>
+                        <div class="course-category">{{ $curso['categoria'] }}</div>
 
                         <h5 class="course-name">
-                            Fundamentos de programación
+                            {{ $curso['titulo'] }}
                         </h5>
 
                         <div class="course-progress-info">
                             <span>Progreso del curso</span>
-                            <strong>65%</strong>
+                            <strong>{{ $curso['porcentaje'] }}%</strong>
                         </div>
 
                         <div class="progress course-progress-bar">
-                            <div class="progress-bar progress-blue" style="width: 65%"></div>
+                            <div class="progress-bar progress-{{ $curso['color'] }}"
+                                 style="width: {{ $curso['porcentaje'] }}%"></div>
                         </div>
 
                         <div class="course-bottom-info">
                             <span>
-                                <i class="bi bi-play-circle me-1"></i>
-                                8 de 12 lecciones
+                                @if ($curso['estado'] === 'completed')
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Curso completado
+                                @else
+                                    <i class="bi bi-play-circle me-1"></i>
+                                    {{ $curso['lecciones_hechas'] }} de {{ $curso['lecciones_total'] }} lecciones
+                                @endif
                             </span>
 
-                            <a href="#" class="continue-course-link">
-                                Continuar
+                            <a href="{{ $curso['url'] }}" class="continue-course-link">
+                                {{ $curso['texto_enlace'] }}
                                 <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                     </div>
-
                 </div>
 
-                <hr class="course-divider">
-
-                <!-- CURSO 2 -->
-                <div class="course-progress-item">
-
-                    <div class="course-thumbnail course-thumbnail-green">
-                        <i class="bi bi-palette-fill"></i>
-                    </div>
-
-                    <div class="course-information">
-                        <div class="course-category">Diseño</div>
-
-                        <h5 class="course-name">
-                            Diseño web básico
-                        </h5>
-
-                        <div class="course-progress-info">
-                            <span>Progreso del curso</span>
-                            <strong>30%</strong>
-                        </div>
-
-                        <div class="progress course-progress-bar">
-                            <div class="progress-bar progress-green" style="width: 30%"></div>
-                        </div>
-
-                        <div class="course-bottom-info">
-                            <span>
-                                <i class="bi bi-play-circle me-1"></i>
-                                3 de 10 lecciones
-                            </span>
-
-                            <a href="#" class="continue-course-link">
-                                Continuar
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
+                @if (! $loop->last)
+                    <hr class="course-divider">
+                @endif
+                @empty
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-journal-x" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Aún no tienes cursos</h5>
+                    <p class="mb-0">Cuando te matricules en un curso, aparecerá aquí.</p>
                 </div>
-
-                <hr class="course-divider">
-
-                <!-- CURSO 3 -->
-                <div class="course-progress-item">
-
-                    <div class="course-thumbnail course-thumbnail-petroleum">
-                        <i class="bi bi-graph-up-arrow"></i>
-                    </div>
-
-                    <div class="course-information">
-                        <div class="course-category">Productividad</div>
-
-                        <h5 class="course-name">
-                            Herramientas digitales
-                        </h5>
-
-                        <div class="course-progress-info">
-                            <span>Progreso del curso</span>
-                            <strong>100%</strong>
-                        </div>
-
-                        <div class="progress course-progress-bar">
-                            <div class="progress-bar progress-petroleum" style="width: 100%"></div>
-                        </div>
-
-                        <div class="course-bottom-info">
-                            <span>
-                                <i class="bi bi-check-circle me-1"></i>
-                                Curso completado
-                            </span>
-
-                            <a href="{{ route('student.cursos') }}" class="continue-course-link">
-                                Ver mis cursos
-                                <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 
@@ -273,9 +208,10 @@
 
                 <div class="overall-progress-container">
 
-                    <div class="progress-circle">
+                    <div class="progress-circle"
+                         style="background: conic-gradient(var(--ul-green) 0% {{ $progresoGeneral['porcentaje'] }}%, #edf0f3 {{ $progresoGeneral['porcentaje'] }}% 100%);">
                         <div class="progress-circle-inner">
-                            <span class="progress-percentage">58%</span>
+                            <span class="progress-percentage">{{ $progresoGeneral['porcentaje'] }}%</span>
                             <span class="progress-caption">Completado</span>
                         </div>
                     </div>
@@ -289,7 +225,7 @@
 
                         <div>
                             <div class="summary-label">Lecciones completadas</div>
-                            <div class="summary-value">18 lecciones</div>
+                            <div class="summary-value">{{ $progresoGeneral['lecciones'] }} {{ $progresoGeneral['lecciones'] === 1 ? 'lección' : 'lecciones' }}</div>
                         </div>
                     </div>
 
@@ -298,7 +234,7 @@
 
                         <div>
                             <div class="summary-label">Tiempo de aprendizaje</div>
-                            <div class="summary-value">12 horas</div>
+                            <div class="summary-value">{{ $progresoGeneral['tiempo'] }}</div>
                         </div>
                     </div>
 
@@ -307,7 +243,7 @@
 
                         <div>
                             <div class="summary-label">Actividades realizadas</div>
-                            <div class="summary-value">24 actividades</div>
+                            <div class="summary-value">{{ $progresoGeneral['actividades'] }} {{ $progresoGeneral['actividades'] === 1 ? 'actividad' : 'actividades' }}</div>
                         </div>
                     </div>
 
@@ -317,11 +253,9 @@
                     <i class="bi bi-lightbulb-fill"></i>
 
                     <div>
-                        <strong>¡Vas por buen camino!</strong>
-
+                        <strong>{{ $motivacion['titulo'] }}</strong>
                         <p>
-                            Mantén tu ritmo de aprendizaje.
-                            Cada lección cuenta.
+                            {{ $motivacion['texto'] }}
                         </p>
                     </div>
                 </div>
@@ -355,73 +289,36 @@
 
             <div class="student-card-body">
 
+                @forelse ($actividad as $a)
                 <div class="activity-item">
 
-                    <div class="activity-icon activity-completed">
-                        <i class="bi bi-check-lg"></i>
+                    <div class="activity-icon {{ $a['clase_icono'] }}">
+                        <i class="bi bi-{{ $a['icono'] }}"></i>
                     </div>
 
                     <div class="activity-information">
-                        <h6>Lección completada</h6>
+                        <h6>{{ $a['titulo'] }}</h6>
 
                         <p>
-                            Fundamentos de programación ·
-                            Introducción
+                            {{ $a['detalle'] }}
                         </p>
 
-                        <span>Hoy</span>
+                        <span>{{ $a['cuando'] }}</span>
                     </div>
 
-                    <div class="activity-status status-completed">
-                        Completado
+                    <div class="activity-status {{ $a['clase_estado'] }}">
+                        {{ $a['estado'] }}
                     </div>
 
                 </div>
-
-                <div class="activity-item">
-
-                    <div class="activity-icon activity-exam">
-                        <i class="bi bi-pencil-square"></i>
-                    </div>
-
-                    <div class="activity-information">
-                        <h6>Actividad realizada</h6>
-
-                        <p>
-                            Diseño web básico ·
-                            HTML y estructura
-                        </p>
-
-                        <span>Ayer</span>
-                    </div>
-
-                    <div class="activity-status status-score">
-                        90 puntos
-                    </div>
-
+                @empty
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-clock-history" style="font-size: 3rem;"></i>
+                    <p class="mt-3 mb-0">
+                        Todavía no hay actividad. Completa tu primera lección y aparecerá aquí.
+                    </p>
                 </div>
-
-                <div class="activity-item">
-
-                    <div class="activity-icon activity-course">
-                        <i class="bi bi-play-fill"></i>
-                    </div>
-
-                    <div class="activity-information">
-                        <h6>Curso iniciado</h6>
-
-                        <p>
-                            Herramientas digitales
-                        </p>
-
-                        <span>Hace 3 días</span>
-                    </div>
-
-                    <div class="activity-status status-started">
-                        Iniciado
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 
@@ -444,7 +341,7 @@
 
             <div class="student-card-body quick-actions">
 
-                <a href="#" class="quick-action-item">
+                <a href="{{ route('student.cursos') }}" class="quick-action-item">
                     <div class="quick-action-icon quick-blue">
                         <i class="bi bi-journal-bookmark"></i>
                     </div>
@@ -457,7 +354,7 @@
                     <i class="bi bi-chevron-right quick-action-arrow"></i>
                 </a>
 
-                <a href="#" class="quick-action-item">
+                <a href="{{ route('student.recursos') }}" class="quick-action-item">
                     <div class="quick-action-icon quick-green">
                         <i class="bi bi-folder2-open"></i>
                     </div>
@@ -470,7 +367,7 @@
                     <i class="bi bi-chevron-right quick-action-arrow"></i>
                 </a>
 
-                <a href="#" class="quick-action-item">
+                <a href="{{ route('student.certificados') }}" class="quick-action-item">
                     <div class="quick-action-icon quick-yellow">
                         <i class="bi bi-award"></i>
                     </div>

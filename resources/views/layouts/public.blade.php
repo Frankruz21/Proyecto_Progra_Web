@@ -29,7 +29,7 @@
         <div class="container">
 
             {{-- Logo y nombre --}}
-            <a class="navbar-brand" href="/">
+            <a class="navbar-brand" href="{{ route('public.home') }}#inicio">
                 <i class="bi bi-mortarboard-fill me-2"></i>
                 UniLearning
             </a>
@@ -52,19 +52,19 @@
                 <ul class="navbar-nav mx-auto">
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/">Inicio</a>
+                        <a class="nav-link" href="{{ route('public.home') }}#inicio">Inicio</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#cursos">Cursos</a>
+                        <a class="nav-link" href="{{ route('public.home') }}#cursos">Cursos</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#beneficios">Beneficios</a>
+                        <a class="nav-link" href="{{ route('public.home') }}#beneficios">Beneficios</a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="#nosotros">Nosotros</a>
+                        <a class="nav-link" href="{{ route('public.home') }}#nosotros">Nosotros</a>
                     </li>
 
                     <li class="nav-item">
@@ -76,11 +76,11 @@
                 {{-- Botones de acceso --}}
                 <div class="d-flex flex-column flex-lg-row gap-2">
 
-                    <a href="#" class="btn btn-unilearning-outline">
+                    <a href="{{ route('login') }}" class="btn btn-unilearning-outline">
                         Iniciar sesión
                     </a>
 
-                    <a href="#" class="btn btn-unilearning">
+                    <a href="{{ route('register') }}" class="btn btn-unilearning">
                         Registrarse
                     </a>
 

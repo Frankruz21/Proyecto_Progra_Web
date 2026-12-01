@@ -9,7 +9,6 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\Aula\AulaController;
 use App\Models\Curso;
 use App\Http\Controllers\Student;
-
 Route::prefix('admin')->name('admin.')->group(function () {
     
     Route::get('/dashboard', function () {
@@ -38,14 +37,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 Route::middleware('auth')->prefix('estudiante')->name('student.')->group(function () {
 
-    Route::get('/dashboard', fn () => view('student.dashboard'))->name('dashboard');
+    Route::get('/dashboard', [Student\DashboardEstController::class, 'index'])->name('dashboard');
 
     // Mis cursos
     Route::get('/mis-cursos', [Student\CursoEstController::class, 'index'])->name('cursos');
 
     // Aula virtual
     Route::get('/aula/{curso}/{leccion?}', [Student\AulaEstController::class, 'show'])->name('aula');
-    Route::post('/aula/{curso}/{leccion}/completar', [Student\AulaEstController::class, 'completar'])->name('aula.completar');
+    Route::post('/aula/{curso}/{leccion}/marcar', [Student\AulaEstController::class, 'marcar'])->name('aula.marcar');
+    Route::post('/aula/{curso}/{leccion}/desmarcar', [Student\AulaEstController::class, 'desmarcar'])->name('aula.desmarcar');
 
     // Recursos
     Route::get('/recursos', [Student\RecursoEstController::class, 'index'])->name('recursos');
@@ -64,45 +64,10 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
     Route::get('/perfil', [Student\PerfilEstController::class, 'index'])->name('perfil');
 });
 
-/* // Rutas de prueba o públicas
-Route::get('/aula-prueba', function () {
-    return view('student.aula.show');
-})->name('aula.prueba');
-
-// Dashboard de estudiante
-Route::get('/dashboard-estudiante', function () {
-    return view('student.dashboard');
-})->name('student.dashboard');
-
-
-Route::get('/mis-cursos-estudiante', [CursoController::class, 'misCursosEstudiante'])
-    ->name('student.cursos')
-    ->middleware('auth');
-
-// Recursos del estudiante
-Route::get('/recursos-estudiante', function () {
-    return view('student.recursos.index');
-})->name('student.recursos');
-
-// Certificados del estudiante
-Route::get('/certificados-estudiante', function () {
-    return view('student.certificados.index');
-})->name('student.certificados');
-
-// Facturas del estudiante
-Route::get('/facturas-estudiante', function () {
-    return view('student.facturas.index');
-})->name('student.facturas');
-
-// Perfil del estudiante
-Route::get('/perfil-estudiante', function () {
-    return view('student.perfil.index');
-})->name('student.perfil');
-
-// Vista de prueba de lección administrativa
-Route::get('/ver-leccion-admin', function () {
-    return view('admin.lecciones.ver_estatica');
-}); */
+//Home Publico
+Route::get('/', function () {
+    return view('public.home');
+})->name('public.home');
 
 // Login
 Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
@@ -115,7 +80,6 @@ Route::post('/registro', [RegisterController::class, 'register'])->name('registe
 // Logout
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
 
-Route::redirect('/', '/login');
 
 // ========================================
 // VISTAS DE PRUEBA DEL CATÁLOGO PÚBLICO

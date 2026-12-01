@@ -6,7 +6,7 @@
 @section('content')
 
 <div class="container-fluid py-4">
-    
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold text-dark mb-1">Mis Cursos</h2>
@@ -22,42 +22,41 @@
     {{-- SECCIÓN DE KPIs --}}
     <div class="row g-4 mb-4">
         <div class="col-md-4">
-            <x-atomics.kpi-card 
-                titulo="TOTAL CURSOS" 
-                :valor="$cursos->count()" 
-                colorFondo="#143D60" 
+            <x-atomics.kpi-card
+                titulo="TOTAL CURSOS"
+                :valor="$stats['total']"
+                colorFondo="#143D60"
                 textoInferior="Cursos creados en la plataforma"
             />
         </div>
         <div class="col-md-4">
-            <x-atomics.kpi-card 
-                titulo="PUBLICADOS" 
-                :valor="$cursos->where('estado', 'publicado')->count()" 
-                colorFondo="#27667B" 
+            <x-atomics.kpi-card
+                titulo="PUBLICADOS"
+                :valor="$stats['publicados']"
+                colorFondo="#27667B"
                 textoInferior="Cursos visibles a los estudiantes"
             />
         </div>
         <div class="col-md-4">
-            <x-atomics.kpi-card 
-                titulo="DESTACADOS" 
-                :valor="$cursos->where('es_destacado', true)->count()" 
-                colorFondo="#A0C878" 
+            <x-atomics.kpi-card
+                titulo="DESTACADOS"
+                :valor="$stats['destacados']"
+                colorFondo="#A0C878"
                 textoInferior="Cursos en la sección principal"
             />
         </div>
     </div>
-    
 
     {{-- LISTA DE TARJETAS --}}
     <div class="row g-4">
         @forelse($cursos as $curso)
             <div class="col-lg-4 col-md-6">
-                <x-course-card 
+                <x-course-card
                     titulo="{{ $curso->titulo }}"
                     descripcion="{{ $curso->descripcion_corta }}"
                     categoria="{{ $curso->categoria->nombre ?? 'General' }}"
-                    colorFondo="#143D60"
                     :cursoId="$curso->id"
+                    :imagen="$curso->portada ? asset('storage/' . $curso->portada) : null"
                     :duracionHoras="$curso->duracion_horas"
                     :mostrarCategoria="false"
                     :mostrarEstado="false"
@@ -72,6 +71,13 @@
             </div>
         @endforelse
     </div>
+
+    {{-- PAGINACIÓN --}}
+    @if ($cursos->hasPages())
+        <div class="d-flex justify-content-center mt-4">
+            {{ $cursos->links() }}
+        </div>
+    @endif
 
 </div>
 

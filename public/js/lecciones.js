@@ -1,4 +1,3 @@
-
 (function () {
     if (window.__leccionesInit) return;
     window.__leccionesInit = true;
@@ -7,13 +6,12 @@
     const MODAL_ID = 'modalCrearLeccion';
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-    let moduloActualId = null; 
-    let tbodyActual = null;     
-    let leccionEditando = null;  
+    let moduloActualId = null;
+    let tbodyActual = null;
+    let leccionEditando = null;
 
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
+    const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
     const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
     // Id del módulo a partir de cualquier elemento dentro la tarjeta
@@ -88,7 +86,48 @@
             });
     }
 
-    // Recordar módulo 
+    // ---------- Actualización local de la tabla (sin volver a pedir todo) ----------
+
+    // Quita la lección y su fila de recursos; si no queda ninguna, muestra el mensaje vacío
+    function quitarLeccion(btn) {
+        const fila = btn.closest('tr');
+        const tbody = fila.parentElement;
+        if (fila.nextElementSibling?.matches('.fila-recursos')) fila.nextElementSibling.remove();
+        fila.remove();
+        if (!tbody.querySelector(':scope > tr')) tbody.innerHTML = VACIO;
+    }
+
+    // Orden de una fila, leído de su botón de editar (existe en filas de Blade y de JS)
+    const ordenDe = (tr) => {
+        try {
+            return Number(JSON.parse(tr.querySelector('.btn-editar-leccion').dataset.leccion).orden);
+        } catch (_) {
+            return Infinity;
+        }
+    };
+
+    // Inserta o reemplaza una lección y la deja en su posición según `orden`
+    function guardarEnTabla(tbody, l, esEdicion) {
+        if (esEdicion) {
+            const vieja = tbody.querySelector(`:scope > tr .btn-eliminar-leccion[data-id="${l.id}"]`)?.closest('tr');
+            if (vieja) {
+                if (vieja.nextElementSibling?.matches('.fila-recursos')) vieja.nextElementSibling.remove();
+                vieja.remove();
+            }
+        }
+
+        // Quitar el mensaje de "vacío" si era lo único que había
+        if (!tbody.querySelector(':scope > tr .btn-eliminar-leccion')) tbody.innerHTML = '';
+
+        const plantilla = document.createElement('template');
+        plantilla.innerHTML = filaHTML(l);
+
+        const filas = tbody.querySelectorAll(':scope > tr:not(.fila-recursos)');
+        const siguiente = [...filas].find(tr => ordenDe(tr) > Number(l.orden));
+        tbody.insertBefore(plantilla.content, siguiente ?? null);
+    }
+
+    // Recordar módulo
     document.addEventListener('click', function (e) {
         const nueva = e.target.closest('.btn-abrir-leccion');
         if (nueva) {
@@ -114,7 +153,7 @@
         if (e.target.id === MODAL_ID) leccionEditando = null;
     });
 
-    // ELIMINAR 
+    // ELIMINAR
     document.addEventListener('click', async function (e) {
         const btn = e.target.closest('.btn-eliminar-leccion');
         if (!btn) return;
@@ -124,8 +163,6 @@
 
         if (!confirm('¿Eliminar esta lección?')) return;
 
-        const moduloId = moduloDe(btn);
-        const tbody = btn.closest('tbody');
         btn.disabled = true;
 
         try {
@@ -134,7 +171,7 @@
                 headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            await cargarLecciones(moduloId, tbody);
+            quitarLeccion(btn);
         } catch (err) {
             console.error('Error eliminando lección:', err);
             alert('No se pudo eliminar la lección.');
@@ -142,7 +179,7 @@
         }
     }, true);
 
-    // CREAR / EDITAR 
+    // CREAR / EDITAR
     document.addEventListener('submit', async function (e) {
         const form = e.target;
         if (!form.matches(`#${MODAL_ID} form`)) return;
@@ -151,8 +188,9 @@
         e.stopImmediatePropagation();
 
         const formData = new FormData(form);
+        const esEdicion = !!leccionEditando;
         let url = API;
-        if (leccionEditando) {
+        if (esEdicion) {
             url = `${API}/${leccionEditando.id}`;
             formData.set('_method', 'PUT');
         }
@@ -175,9 +213,19 @@
             }
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
+            const datos = await res.json().catch(() => null);
+            const leccion = datos?.data ?? datos;
+
             bootstrap.Modal.getInstance(document.getElementById(MODAL_ID))?.hide();
             form.reset();
-            await cargarLecciones(moduloId, tbodyActual);
+
+            // Camino rápido: la API devolvió la lección de este mismo módulo
+            if (leccion?.id && tbodyActual && String(leccion.modulo_id) === String(moduloId)) {
+                guardarEnTabla(tbodyActual, leccion, esEdicion);
+            } else {
+                // Respaldo: repintar desde el servidor, como antes
+                await cargarLecciones(moduloId, tbodyActual);
+            }
         } catch (err) {
             console.error('Error guardando lección:', err);
             alert('No se pudo guardar la lección.');

@@ -1,387 +1,303 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $curso->titulo }} - Aula Virtual | UniLearning</title>
-    <!-- Bootstrap 5 y Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    
-    <style>
-        :root {
-            --unilearning-primary: #143D60;
-            --unilearning-accent: #A0C878;
-            --unilearning-light: #DDEB9D;
-            --bg-body: #f4f6f9;
-        }
-        body {
-            background-color: var(--bg-body);
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        .header-aula {
-            background-color: var(--unilearning-primary);
-            color: white;
-            padding: 15px 30px;
-            border-radius: 0 0 20px 20px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-        }
-        .sidebar-aula {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-            height: fit-content;
-        }
-        .sidebar-aula .course-title {
-            font-weight: bold;
-            color: var(--unilearning-primary);
-            font-size: 1.1rem;
-        }
-        .progress {
-            height: 8px;
-            background-color: #e9ecef;
-        }
-        .progress-bar {
-            background-color: var(--unilearning-accent);
-        }
-        .module-title {
-            background-color: #f8f9fa;
-            padding: 10px;
-            border-radius: 8px;
-            font-weight: 600;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-size: 0.9rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-        .lesson-item {
-            padding: 8px 10px;
-            border-radius: 5px;
-            font-size: 0.9rem;
-            color: #555;
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-            margin-bottom: 2px;
-        }
-        .lesson-item:hover {
-            background-color: #f1f1f1;
-        }
-        .lesson-item.active {
-            background-color: var(--unilearning-light);
-            color: var(--unilearning-primary);
-            font-weight: 600;
-        }
-        .lesson-item i {
-            margin-right: 10px;
-            color: var(--unilearning-accent);
-        }
-        .video-container {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
-        .video-player {
-            background-color: #000;
-            border-radius: 10px;
-            aspect-ratio: 16/9;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 15px;
-        }
-        .video-player img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            opacity: 0.7;
-        }
-        .video-controls {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(transparent, rgba(0,0,0,0.8));
-            padding: 15px;
-            display: flex;
-            align-items: center;
-            color: white;
-            gap: 15px;
-        }
-        .btn-completar {
-            background-color: var(--unilearning-accent);
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .btn-completar:hover {
-            background-color: #8cb366;
-            color: white;
-        }
-        .nav-tabs .nav-link {
-            color: #666;
-            border: none;
-            border-bottom: 2px solid transparent;
-        }
-        .nav-tabs .nav-link.active {
-            color: var(--unilearning-primary);
-            border-bottom: 2px solid var(--unilearning-primary);
-            background: transparent;
-            font-weight: 600;
-        }
-            .video-player iframe { width: 100%; height: 100%; border: 0; }
-        .lesson-item i.bi-circle { color: #b6c2cf; }
-    </style>
-</head>
-<body>
+@extends('layouts.aula')
 
-    <!-- Header Superior -->
-    <div class="header-aula">
-        <i class="bi bi-play-circle fs-3 me-3"></i>
-        <h4 class="mb-0 fw-bold">Aula Virtual - Visor de Lecciones</h4>
-    </div>
+@section('title', ($actual->titulo ?? $curso->titulo) . ' - Aula Virtual')
 
-    <div class="container-fluid px-4 pb-5">
+@section('content')
+@php
+    $modulosActivos  = $modulos->filter(fn ($m) => (bool) $m->activo);
+    $totalLecciones  = $modulosActivos->flatMap->lecciones->count();
+    $completadasArr  = $completadas ?? [];
+    $hechas          = count(array_intersect($modulosActivos->flatMap->lecciones->pluck('id')->all(), $completadasArr));
+    $leccionActual   = $actual ?? null;
+    $moduloActual    = $moduloActual ?? ($leccionActual ? $leccionActual->modulo : $modulosActivos->first());
+@endphp
 
-        @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        @endif
+{{-- Paleta: azul #173e63 / #0f2b3c, lima #a3d977, fondo blanco y gris #f5f7fb --}}
+<div class="min-h-screen bg-white text-slate-700 p-4 md:p-6 rounded-3xl border border-slate-200 space-y-5" style="font-family: 'Poppins', sans-serif;">
 
-        <div class="row g-4">
+    {{--video --}}
+    <x-atomics.video-player
+        :tituloCurso="$curso->titulo ?? 'Curso'"
+        :descripcion="$curso->descripcion_corta"
+        :categoria="$curso->categoria->nombre ?? 'Curso'"
+        :titulo="$leccionActual->titulo ?? 'Selecciona una lección'"
+        :imagenFondo="$curso->portada ? asset('storage/' . $curso->portada) : null"
+        :urlVideo="$embed ?? ($enlace ?? null)"
+        :instructor="$curso->instructor?->user ? ($curso->instructor->user->primer_nombre . ' ' . $curso->instructor->user->primer_apellido) : 'Instructor'"
+    />
 
-            <!-- Columna Izquierda: Sidebar del Curso -->
-            <div class="col-lg-3 col-md-4">
-                <div class="sidebar-aula">
-                    <a href="{{ route('student.cursos') }}" class="text-muted text-decoration-none small mb-3 d-block">
-                        <i class="bi bi-arrow-left"></i> Volver a Mis Cursos
-                    </a>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-                    <h5 class="course-title mb-2">{{ $curso->titulo }}</h5>
+        <aside class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden h-fit">
 
-                    @if ($matricula)
-                        <div class="d-flex justify-content-between text-muted small mb-1">
+            {{-- modulos y lecciones --}}
+            <div class="px-5 pt-4 pb-3 border-b border-slate-200">
+                <a href="{{ route('student.cursos') }}" class="text-xs text-slate-400 hover:text-[#173e63] transition inline-flex items-center gap-1 mb-2">
+                    <i class="bi bi-arrow-left"></i> Volver a Mis Cursos
+                </a>
+                <h2 class="text-[#0f2b3c] font-bold text-base leading-snug">{{ $curso->titulo }}</h2>
+
+                @if ($matricula)
+                    <div class="mt-3">
+                        <div class="flex justify-between text-xs text-slate-500 mb-1">
                             <span>Progreso del curso</span>
-                            <span class="fw-bold">{{ $porcentaje }}%</span>
+                            <span class="font-bold text-[#0f2b3c]">{{ $porcentaje }}%</span>
                         </div>
-                        <div class="progress mb-4">
-                            <div class="progress-bar" role="progressbar" style="width: {{ $porcentaje }}%;"
-                                 aria-valuenow="{{ $porcentaje }}" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div class="h-full rounded-full bg-[#a3d977] transition-all duration-500"
+                                 style="width: {{ $porcentaje }}%;"></div>
                         </div>
-                    @else
-                        <div class="small text-muted mb-4">Vista previa del curso</div>
-                    @endif
+                    </div>
+                @else
+                    <p class="mt-2 text-xs text-slate-400">Vista previa del curso</p>
+                @endif
+            </div>
 
-                    @forelse ($modulos as $modulo)
-                        @php $abierto = $actual && $modulo->lecciones->contains('id', $actual->id); @endphp
+            {{-- modulos --}}
+            <div class="overflow-y-auto max-h-[520px] custom-scrollbar px-3 py-3 space-y-1">
+                @forelse ($modulos as $modulo)
+                    @php $abierto = $leccionActual && $modulo->lecciones->contains('id', $leccionActual->id); @endphp
 
-                        <div class="module-title" data-bs-toggle="collapse"
-                             data-bs-target="#modulo-{{ $modulo->id }}"
-                             aria-expanded="{{ $abierto ? 'true' : 'false' }}">
-                            {{ $modulo->titulo }} <i class="bi bi-chevron-down"></i>
-                        </div>
+                    <details class="group" {{ $abierto ? 'open' : '' }}>
+                        {{-- Título del módulo (colapsable, funciona sin JS) --}}
+                        <summary class="list-none cursor-pointer select-none flex items-center justify-between gap-2 text-sm font-semibold text-[#0f2b3c] bg-[#f5f7fb] hover:bg-[#eef1f6] rounded-xl px-4 py-3 transition [&::-webkit-details-marker]:hidden">
+                            <span class="truncate">{{ $modulo->titulo }}</span>
+                            <i class="bi bi-chevron-down text-xs text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
+                        </summary>
 
-                        <div class="collapse {{ $abierto ? 'show' : '' }}" id="modulo-{{ $modulo->id }}">
+                        {{-- Lecciones del módulo --}}
+                        <div class="py-1">
                             @foreach ($modulo->lecciones as $item)
                                 @if (! $matricula && ! $item->es_preview)
-                                    <span class="lesson-item text-muted">
-                                        <i class="bi bi-lock-fill"></i> {{ $loop->iteration }}. {{ $item->titulo }}
+                                    <span class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm text-slate-400 cursor-not-allowed">
+                                        <i class="bi bi-lock-fill text-xs"></i>
+                                        <span class="truncate">{{ $loop->iteration }}. {{ $item->titulo }}</span>
                                     </span>
                                 @else
+                                    @php $activa   = $leccionActual && $leccionActual->id == $item->id; @endphp
+                                    @php $completa = in_array($item->id, $completadasArr); @endphp
                                     <a href="{{ route('student.aula', [$curso, $item]) }}"
-                                       class="lesson-item {{ $actual && $actual->id == $item->id ? 'active' : '' }}">
-                                        <i class="bi {{ in_array($item->id, $completadas) ? 'bi-check-circle-fill' : 'bi-circle' }}"></i>
-                                        {{ $loop->iteration }}. {{ $item->titulo }}
+                                       class="flex items-center gap-2.5 px-4 py-2.5 rounded-lg text-sm transition
+                                              {{ $activa ? 'bg-[#eef6e3] font-bold text-[#0f2b3c] border-l-4 border-[#a3d977]' : 'text-slate-600 hover:bg-[#f5f7fb]' }}">
+                                        <i class="bi {{ $completa ? 'bi-check-circle-fill text-[#a3d977]' : ($activa ? 'bi-play-circle-fill text-[#173e63]' : 'bi-circle text-slate-300') }} text-sm"></i>
+                                        <span class="truncate">{{ $loop->iteration }}. {{ $item->titulo }}</span>
                                     </a>
                                 @endif
                             @endforeach
                         </div>
-                    @empty
-                        <p class="text-muted small mb-0">Este curso aún no tiene contenido publicado.</p>
-                    @endforelse
+                    </details>
+                @empty
+                    <p class="px-4 py-6 text-center text-sm text-slate-400">Este curso aún no tiene contenido publicado.</p>
+                @endforelse
+            </div>
+        </aside>
+
+        {{-- contenido + KPIs  --}}
+        <section class="lg:col-span-8 space-y-4">
+
+            {{-- KPIs + botón completar --}}
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div class="flex flex-col justify-center bg-[#eaf1f8] border border-[#d5e2ef] rounded-2xl px-4 h-[52px]">
+                    <span class="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Módulos</span>
+                    <span class="text-lg font-bold text-[#0f2b3c] leading-tight">{{ $modulosActivos->count() }}</span>
+                </div>
+                <div class="flex flex-col justify-center bg-[#eef6e3] border border-[#d9ebbf] rounded-2xl px-4 h-[52px]">
+                    <span class="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Lecciones</span>
+                    <span class="text-lg font-bold text-[#0f2b3c] leading-tight">{{ $hechas }}/{{ $totalLecciones }}</span>
+                </div>
+                <div class="flex flex-col justify-center bg-[#eaf1f8] border border-[#d5e2ef] rounded-2xl px-4 h-[52px]">
+                    <span class="text-[10px] font-medium text-slate-500 uppercase tracking-wide">Progreso</span>
+                    <span class="text-lg font-bold text-[#0f2b3c] leading-tight">{{ $porcentaje }}%</span>
+                </div>
+
+                {{-- marcar o desmarcar como completa --}}
+                <div class="flex items-center">
+                    @if ($matricula)
+                        @if ($leccionActual && in_array($leccionActual->id, $completadasArr))
+                            <form action="{{ route('student.aula.desmarcar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full h-[52px] rounded-2xl bg-[#d9ebbf] hover:bg-[#c8e0a4] text-[#5a7a3a] text-xs font-bold flex items-center justify-center gap-2 transition">
+                                    <i class="bi bi-check2-circle"></i> Completada (Desmarcar)
+                                </button>
+                            </form>
+                        @elseif ($leccionActual)
+                            <form action="{{ route('student.aula.marcar', [$curso, $leccionActual]) }}" method="POST" class="w-full">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full h-[52px] rounded-2xl bg-[#a3d977] hover:bg-[#8fc45f] text-[#0f2b3c] text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                                    <i class="bi bi-check2-circle"></i> Marcar como completada
+                                </button>
+                            </form>
+                        @endif
+                    @else
+                        <div class="w-full h-[52px] rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center px-3">
+                            <span class="text-[11px] text-slate-400 text-center leading-tight">Matricúlate para registrar tu progreso</span>
+                        </div>
+                    @endif
                 </div>
             </div>
 
-            <!-- Columna Derecha: Contenido de la Lección -->
-            <div class="col-lg-9 col-md-8">
-                <div class="video-container">
+            {{-- lecciones --}}
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
 
-                    @if ($actual)
+                @if ($leccionActual)
 
-                        <!-- Breadcrumb -->
-                        <div class="text-muted small mb-3">
-                            <span class="fw-bold text-dark">{{ $moduloActual?->titulo }}</span> <br>
-                            <span class="fs-5 text-dark fw-bold">{{ $actual->titulo }}</span>
+                    {{-- Encabezado de la lección --}}
+                    <div class="px-5 pt-4 pb-3 border-b border-slate-200">
+                        <p class="text-xs text-slate-400 mb-0.5">{{ $moduloActual?->titulo }}</p>
+                        <h3 class="text-[#0f2b3c] font-bold text-lg leading-snug">{{ $leccionActual->titulo }}</h3>
+                    </div>
+
+                    <div class="px-5 pt-4" x-data-lesson-tabs>
+                        <div class="flex gap-6 border-b border-slate-200 text-sm font-medium" role="tablist">
+                            <button type="button" data-tab="descripcion" aria-selected="true"
+                                    class="lesson-tab pb-2 -mb-px border-b-2 border-[#173e63] text-[#0f2b3c] font-semibold transition">
+                                Descripción
+                            </button>
+                            <button type="button" data-tab="recursos" aria-selected="false"
+                                    class="lesson-tab pb-2 -mb-px border-b-2 border-transparent text-slate-400 hover:text-[#0f2b3c] transition">
+                                Recursos
+                            </button>
+                            <button type="button" data-tab="tareas" aria-selected="false"
+                                    class="lesson-tab pb-2 -mb-px border-b-2 border-transparent text-slate-400 hover:text-[#0f2b3c] transition">
+                                Tareas
+                            </button>
                         </div>
 
-                        <!-- Contenido principal de la lección -->
-                        @if ($embed)
-                            <div class="video-player">
-                                <iframe src="{{ $embed }}" title="{{ $actual->titulo }}"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen></iframe>
-                            </div>
-                        @elseif ($enlace)
-                            <div class="alert alert-light border d-flex justify-content-between align-items-center mb-3">
-                                <span><i class="bi bi-link-45deg me-2"></i>Esta lección tiene contenido externo.</span>
-                                <a href="{{ $enlace }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
-                                    Abrir contenido <i class="bi bi-box-arrow-up-right ms-1"></i>
-                                </a>
-                            </div>
-                        @elseif ($actual->tipo === 'video')
-                            <div class="alert alert-secondary mb-3">Esta lección aún no tiene video disponible.</div>
-                        @endif
+                        <div class="py-4 text-sm text-slate-600">
 
-                        <!-- Pestañas (Tabs) -->
-                        <ul class="nav nav-tabs mb-3" id="myTab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="descripcion-tab" data-bs-toggle="tab" data-bs-target="#descripcion" type="button" role="tab">Descripción</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="recursos-tab" data-bs-toggle="tab" data-bs-target="#recursos" type="button" role="tab">Recursos</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="tareas-tab" data-bs-toggle="tab" data-bs-target="#tareas" type="button" role="tab">Tareas</button>
-                            </li>
-                        </ul>
-
-                        <!-- Contenido de las Pestañas -->
-                        <div class="tab-content" id="myTabContent">
-
-                            <!-- Descripción -->
-                            <div class="tab-pane fade show active" id="descripcion" role="tabpanel">
-                                @if ($actual->contenido)
-                                    <div class="text-muted" style="white-space: pre-line;">{{ $actual->contenido }}</div>
+                            {{-- Descripcion --}}
+                            <div data-tab-panel="descripcion" role="tabpanel">
+                                @if ($leccionActual->contenido)
+                                    <div style="white-space: pre-line;">{{ $leccionActual->contenido }}</div>
                                 @else
-                                    <p class="text-muted">Esta lección no tiene descripción.</p>
+                                    <p class="text-slate-400">Esta lección no tiene descripción.</p>
                                 @endif
                             </div>
 
-                            <!-- Recursos -->
-                            <div class="tab-pane fade" id="recursos" role="tabpanel">
-                                <div class="list-group list-group-flush">
-                                    @forelse ($actual->recursos as $r)
+                            {{-- Recursos --}}
+                            <div data-tab-panel="recursos" role="tabpanel" class="hidden">
+                                <div class="divide-y divide-slate-100">
+                                    @forelse ($leccionActual->recursos as $r)
                                         @php $fmt = \App\Models\Recurso::FORMATOS[$r->formato] ?? \App\Models\Recurso::FORMATOS['documento']; @endphp
 
                                         @if ($r->url_segura)
                                             <a href="{{ $r->url_segura }}" target="_blank" rel="noopener noreferrer"
-                                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                                <span><i class="bi bi-{{ $fmt['icono'] }} me-2"></i> {{ $r->titulo }}</span>
-                                                <i class="bi bi-box-arrow-up-right"></i>
+                                               class="flex items-center justify-between gap-3 py-3 px-2 rounded-lg hover:bg-[#f5f7fb] transition">
+                                                <span class="truncate"><i class="bi bi-{{ $fmt['icono'] }} me-2 text-[#173e63]"></i>{{ $r->titulo }}</span>
+                                                <i class="bi bi-box-arrow-up-right text-slate-300"></i>
                                             </a>
                                         @elseif ($r->ruta && $matricula)
                                             <a href="{{ route('student.recursos.descargar', $r) }}"
-                                               class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                                <span>
-                                                    <i class="bi bi-{{ $fmt['icono'] }} me-2"></i> {{ $r->titulo }}
-                                                    <small class="text-muted">({{ $r->tamano_legible }})</small>
+                                               class="flex items-center justify-between gap-3 py-3 px-2 rounded-lg hover:bg-[#f5f7fb] transition">
+                                                <span class="truncate">
+                                                    <i class="bi bi-{{ $fmt['icono'] }} me-2 text-[#173e63]"></i>{{ $r->titulo }}
+                                                    <small class="text-slate-400">({{ $r->tamano_legible }})</small>
                                                 </span>
-                                                <i class="bi bi-download"></i>
+                                                <i class="bi bi-download text-slate-300"></i>
                                             </a>
                                         @else
-                                            <div class="list-group-item text-muted">
+                                            <div class="flex items-center gap-3 py-3 px-2 text-slate-400">
                                                 <i class="bi bi-lock me-2"></i> {{ $r->titulo }}
                                             </div>
                                         @endif
                                     @empty
-                                        <p class="text-muted small mb-0">No hay recursos para esta lección.</p>
+                                        <p class="text-slate-400 py-2">No hay recursos para esta lección.</p>
                                     @endforelse
                                 </div>
                             </div>
 
-                            <!-- Tareas -->
-                            <div class="tab-pane fade" id="tareas" role="tabpanel">
+                            {{-- tareas --}}
+                            <div data-tab-panel="tareas" role="tabpanel" class="hidden">
                                 @php
-                                    $examen = $actual->examen;
-                                    $ejercicio = $actual->ejercicioCodigo;
+                                    $examen    = $leccionActual->examen;
+                                    $ejercicio = $leccionActual->ejercicioCodigo;
                                 @endphp
 
                                 @if ($examen)
-                                    <div class="border rounded p-3 mb-3">
-                                        <div class="fw-bold mb-1">
-                                            <i class="bi bi-ui-checks-grid me-2"></i>Examen: {{ $examen->titulo }}
-                                        </div>
-                                        <div class="small text-muted">
+                                    <div class="border border-slate-200 rounded-2xl p-4 mb-3">
+                                        <p class="font-bold text-[#0f2b3c] mb-1">
+                                            <i class="bi bi-ui-checks-grid me-2 text-[#173e63]"></i>Examen: {{ $examen->titulo }}
+                                        </p>
+                                        <p class="text-xs text-slate-400">
                                             Puntaje mínimo: {{ $examen->puntaje_minimo }}
-                                            &middot; Intentos permitidos: {{ $examen->intentos_max }}
+                                            &middot; Intentos: {{ $examen->intentos_max }}
                                             &middot; Duración: {{ $examen->duracion_min }} min
-                                        </div>
+                                        </p>
                                     </div>
                                 @endif
 
                                 @if ($ejercicio)
-                                    <div class="border rounded p-3 mb-3">
-                                        <div class="fw-bold mb-1">
-                                            <i class="bi bi-code-slash me-2"></i>Ejercicio de código
-                                                @if ($ejercicio->lenguaje) 
-                                                    ({{ $ejercicio->lenguaje }})
-                                                @endif
-                                        </div>
-                                        <div class="small text-muted" style="white-space: pre-line;">{{ $ejercicio->enunciado }}</div>
+                                    <div class="border border-slate-200 rounded-2xl p-4 mb-3">
+                                        <p class="font-bold text-[#0f2b3c] mb-1">
+                                            <i class="bi bi-code-slash me-2 text-[#173e63]"></i>Ejercicio de código
+                                            @if ($ejercicio->lenguaje) ({{ $ejercicio->lenguaje }}) @endif
+                                        </p>
+                                        <div class="text-xs text-slate-500" style="white-space: pre-line;">{{ $ejercicio->enunciado }}</div>
                                     </div>
                                 @endif
 
                                 @if (! $examen && ! $ejercicio)
-                                    <p class="text-muted small">No hay tareas asignadas para esta lección.</p>
+                                    <p class="text-slate-400">No hay tareas asignadas para esta lección.</p>
                                 @endif
                             </div>
                         </div>
+                    </div>
 
-                        <!-- Botón de Completar -->
-                        @if ($matricula)
-                            <div class="d-flex justify-content-end mt-4 border-top pt-4">
-                                @if (in_array($actual->id, $completadas))
-                                    <button type="button" class="btn-completar" disabled style="opacity: .7; cursor: default;">
-                                        <i class="bi bi-check2-circle"></i> Lección completada
-                                    </button>
-                                @else
-                                    <form action="{{ route('student.aula.completar', [$curso, $actual]) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn-completar">
-                                            <i class="bi bi-check2-circle"></i> Marcar como completada
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        @else
-                            <div class="alert alert-info mt-4 mb-0">
-                                Estás viendo una vista previa. Matricúlate en el curso para registrar tu progreso.
-                            </div>
-                        @endif
-
-                    @else
-                        <p class="text-muted mb-0">Este curso todavía no tiene lecciones publicadas.</p>
-                    @endif
-
-                </div>
+                @else
+                    <p class="px-5 py-10 text-center text-sm text-slate-400">Este curso todavía no tiene lecciones publicadas.</p>
+                @endif
             </div>
-        </div>
+        </section>
     </div>
+</div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+
+@push('styles')
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #eef2f7;
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #94a3b8;
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: #173e63;
+    }
+</style>
+@endpush
+
+<script>
+    (function () {
+        const tabs = document.querySelectorAll('[x-data-lesson-tabs] .lesson-tab');
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                const target = tab.dataset.tab;
+                const wrapper = tab.closest('[x-data-lesson-tabs]');
+
+                wrapper.querySelectorAll('.lesson-tab').forEach(function (t) {
+                    const activo = t === tab;
+                    t.setAttribute('aria-selected', activo ? 'true' : 'false');
+                    t.classList.toggle('border-[#173e63]', activo);
+                    t.classList.toggle('border-transparent', !activo);
+                    t.classList.toggle('text-[#0f2b3c]', activo);
+                    t.classList.toggle('font-semibold', activo);
+                    t.classList.toggle('text-slate-400', !activo);
+                });
+
+                wrapper.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
+                    panel.classList.toggle('hidden', panel.dataset.tabPanel !== target);
+                });
+            });
+        });
+    })();
+</script>
+@endsection
