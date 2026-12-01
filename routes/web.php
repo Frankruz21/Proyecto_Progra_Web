@@ -110,3 +110,7 @@ Route::get('/confirmacion', function () {
 
 Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
     ->name('admin.cursos.publicar');
+
+Route::get('/perfil', function () {
+    return view('tutor.perfil'); 
+})->name('tutor.perfil');

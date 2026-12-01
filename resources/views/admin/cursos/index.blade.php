@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.tutor')
 
 @section('title', 'Mis Cursos')
 @section('page-title', 'Cursos')
@@ -82,7 +82,6 @@
             {{ $cursos->links() }}
         </div>
     @endif
-
 </div>
 
 {{-- modal --}}

@@ -41,7 +41,7 @@ class CursoController extends Controller
             'destacados' => (int) $resumen->destacados,
         ];
 
-        $cursos = Curso::with('categoria')
+        $cursos = Curso::with('instructor', 'categoria')
             ->where('instructor_id', $instructorId)
             ->latest()
             ->paginate(15);

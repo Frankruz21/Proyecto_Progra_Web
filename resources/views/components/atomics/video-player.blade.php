@@ -5,12 +5,23 @@
     'titulo'      => 'Selecciona una lección',
     'imagenFondo' => null,
     'urlVideo'    => null,
-    'instructor'  => 'Instructor',
+    'curso'       => null,
+    'instructor'  => null,
     'iniciales'   => null,
 ])
 
 @php
-    $iniciales = $iniciales ?: strtoupper(substr($instructor, 0, 2));
+    $nombreInstructor = $instructor
+        ?? $curso?->instructor?->name
+        ?? $curso?->instructor?->nombre
+        ?? 'Instructor';
+
+    $partesNombre = preg_split('/\s+/', trim($nombreInstructor));
+    $inicialesCalculadas = count($partesNombre) >= 2
+        ? mb_strtoupper(mb_substr($partesNombre[0], 0, 1) . mb_substr(end($partesNombre), 0, 1))
+        : mb_strtoupper(mb_substr($nombreInstructor, 0, 2));
+
+    $iniciales = $iniciales ?: $inicialesCalculadas;
 @endphp
 
 {{-- Un solo escenario: video (o portada) al fondo y todo lo demás encima --}}
@@ -99,7 +110,7 @@
                 </div>
                 <div class="leading-tight">
                     <p class="text-[11px] font-medium text-[#a3d977]">Instructor</p>
-                    <h3 class="text-white font-bold text-sm">{{ $instructor }}</h3>
+                    <h3 class="text-white font-bold text-sm">{{ $nombreInstructor }}</h3>
                 </div>
             </div>
         </div>

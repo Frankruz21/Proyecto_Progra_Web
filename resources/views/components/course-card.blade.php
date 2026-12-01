@@ -25,7 +25,7 @@
     $idCurso = $cursoId ?? $curso?->id;
     $imagenCurso = $imagen ?? (!empty($curso?->portada) ? asset('storage/' . $curso->portada) : null);
     $nombreInstructor = $instructor
-        ?? $curso?->instructor?->user?->name
+        ?? $curso?->instructor?->name
         ?? $curso?->instructor?->nombre
         ?? 'Instructor del curso';
     $horasCurso = $duracionHoras ?? $curso?->duracion_horas ?? 0;

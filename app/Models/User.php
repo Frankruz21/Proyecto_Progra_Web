@@ -99,4 +99,9 @@ class User extends Authenticatable
     {
         return $this->hasOne(Perfil_Instructor::class, 'user_id');
     }
+
+    public function getNombreCompletoAttribute()
+    {
+        return trim("{$this->primer_nombre} {$this->primer_apellido}");
+    }
 }
