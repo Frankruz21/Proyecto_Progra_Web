@@ -113,4 +113,21 @@ class CursoController extends Controller
 
         return back()->with('success', '¡Curso publicado!');
     }
+
+    public function destroy(Curso $curso)
+    {
+        abort_unless((int) $curso->instructor_id === $this->obtenerPerfilInstructorId(), 403);
+
+        if (! is_null($curso->fecha_publicacion)) {
+            return response()->json(['message' => 'No puedes eliminar un curso ya publicado.'], 422);
+        }
+
+        if ($curso->portada && ! str_starts_with($curso->portada, 'http')) {
+            Storage::disk('public')->delete($curso->portada);
+        }
+
+        $curso->delete();
+
+        return response()->json(['message' => 'Curso eliminado.']);
+    }
 }

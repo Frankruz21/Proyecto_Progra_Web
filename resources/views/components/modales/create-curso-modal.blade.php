@@ -11,7 +11,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
 
-            <form action="{{ route('admin.cursos.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="formCrearCurso" action="{{ route('admin.cursos.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <!-- Header -->
@@ -131,7 +131,7 @@
                     <button type="button" class="btn btn-light border px-4 rounded-3 fw-semibold" data-bs-dismiss="modal">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-ui-submit" id="formCrearCurso">
+                    <button type="submit" class="btn btn-ui-submit" id="btnGuardarCurso">
                         <i class="bi bi-save me-1"></i> Guardar Curso
                     </button>
                 </div>
