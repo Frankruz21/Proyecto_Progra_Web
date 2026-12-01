@@ -99,4 +99,11 @@ class CursoController extends Controller
 
         return view('student.cursos.index', compact('matriculas'));
     }
+
+    public function publicar(Curso $curso)
+    {
+        $curso->update(['fecha_publicacion' => now()]);
+
+        return back()->with('success', '¡Curso publicado!');
+    }
 }

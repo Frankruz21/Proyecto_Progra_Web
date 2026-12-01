@@ -107,3 +107,6 @@ Route::get('/checkout', function () {
 Route::get('/confirmacion', function () {
     return view('public.checkout.confirmation');
 })->name('checkout.confirmation');
+
+Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
+    ->name('admin.cursos.publicar');

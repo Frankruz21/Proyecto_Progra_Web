@@ -11,6 +11,8 @@
     'progreso' => 0,
     'duracionHoras' => null,
     'ruta' => null,
+    'rutaPublicar' => null,
+    'puedePublicar' => false,
     'textoBoton' => 'Continuar aprendiendo',
     'mostrarCategoria' => false,
     'mostrarEstado' => false,
@@ -29,6 +31,8 @@
     $horasCurso = $duracionHoras ?? $curso?->duracion_horas ?? 0;
     $urlDestino = $ruta ?? route('admin.modulos.index', ['curso_id' => $idCurso]);
     $porcentaje = max(0, min(100, (int) $progreso));
+
+    $mostrarBotonPublicar = (bool) $puedePublicar && !empty($rutaPublicar);
 
     // Paletas para cursos sin imagen: el color depende del id, así no cambia al recargar
     $paletas = [
@@ -138,13 +142,33 @@
             </div>
         </div>
 
-        <a href="{{ $urlDestino }}"
-           style="text-decoration: none;"
-           class="mt-6 w-full flex items-center justify-between px-5 py-3.5 rounded-xl bg-[#0D3559] hover:bg-[#134673] text-white no-underline hover:no-underline text-sm font-semibold transition-colors">
-            <span>{{ $textoBoton }}</span>
-            <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-            </svg>
-        </a>
+        <div class="mt-6 flex items-center gap-2.5">
+            @if($mostrarBotonPublicar)
+                <form action="{{ $rutaPublicar }}"
+                    method="POST"
+                    onsubmit="publicarCursoAjax(event, this)"
+                    class="shrink-0 m-0">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit"
+                            style="background-color: #16a34a; color: #ffffff; border: none; border-radius: 0.75rem; padding: 0.875rem 1.25rem; line-height: 1.25rem;"
+                            class="flex-1 flex items-center justify-between px-5 py-3.5 rounded-xl bg-[#0D3559] hover:bg-[#134673] text-white no-underline hover:no-underline text-sm font-semibold transition-colors">
+                        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+                        </svg>
+                        <span>Publicar</span>
+                    </button>
+                </form>
+            @endif
+
+            <a href="{{ $urlDestino }}"
+               style="text-decoration: none;"
+               class="flex-1 flex items-center justify-between px-5 py-3.5 rounded-xl bg-[#0D3559] hover:bg-[#134673] text-white no-underline hover:no-underline text-sm font-semibold transition-colors">
+                <span>{{ $textoBoton }}</span>
+                <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                </svg>
+            </a>
+        </div>
     </div>
 </div>
