@@ -31,7 +31,7 @@ class CatalogoCursoService
             ->whereNotNull('fecha_publicacion')
             ->where('fecha_publicacion', '<=', now())
             ->with([
-                'instructor',
+                'instructor.user',
                 'categoria:id,nombre',
             ]);
 
@@ -107,7 +107,7 @@ class CatalogoCursoService
         $query = Curso::query()
             ->whereNotNull('fecha_publicacion')
             ->where('fecha_publicacion', '<=', now())
-            ->with(['instructor', 'categoria:id,nombre', 'modulos.lecciones', 'recursos'])
+            ->with(['instructor.user', 'categoria:id,nombre', 'modulos.lecciones', 'recursos'])
             ->where('slug', $slug);
 
         if (method_exists(Curso::class, 'nivel')) {

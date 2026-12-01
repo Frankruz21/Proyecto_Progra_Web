@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Cursos;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categoria;
 use App\Models\Curso;
+use App\Models\Idioma;
 use App\Models\Matricula;
+use App\Models\Nivel;
 use App\Models\Perfil_Instructor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +49,11 @@ class CursoController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('admin.cursos.index', compact('cursos', 'stats'));
+        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+        $niveles = Nivel::orderBy('id')->get();
+        $idiomas = Idioma::orderBy('nombre')->get();
+
+        return view('admin.cursos.index', compact('cursos', 'stats', 'categorias', 'niveles', 'idiomas'));
     }
 
     public function store(Request $request)

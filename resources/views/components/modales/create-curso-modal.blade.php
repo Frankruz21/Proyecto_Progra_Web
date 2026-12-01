@@ -1,6 +1,12 @@
 {{-- resources/views/components/modales/create-curso-modal.blade.php --}}
 @include('components.modales.modal-styles')
 
+@php
+    $categoriasLista = $categorias ?? \App\Models\Categoria::where('activo', true)->orderBy('nombre')->get();
+    $nivelesLista = $niveles ?? \App\Models\Nivel::orderBy('id')->get();
+    $idiomasLista = $idiomas ?? \App\Models\Idioma::orderBy('nombre')->get();
+@endphp
+
 <div class="modal fade ui-curso-modal" id="modalCrearCurso" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content">
@@ -53,8 +59,11 @@
                             <label class="form-label ui-label">Categoría</label>
                             <select name="categoria_id" class="form-select ui-field" required>
                                 <option value="">Seleccione...</option>
-                                <option value="1" @selected(old('categoria_id') == 1)>Programación</option>
-                                <option value="2" @selected(old('categoria_id') == 2)>Diseño</option>
+                                @foreach($categoriasLista as $categoria)
+                                    <option value="{{ $categoria->id }}" @selected(old('categoria_id') == $categoria->id)>
+                                        {{ $categoria->nombre }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -62,9 +71,11 @@
                             <label class="form-label ui-label">Nivel</label>
                             <select name="nivel_id" class="form-select ui-field" required>
                                 <option value="">Seleccione...</option>
-                                <option value="1" @selected(old('nivel_id') == 1)>Básico</option>
-                                <option value="2" @selected(old('nivel_id') == 2)>Intermedio</option>
-                                <option value="3" @selected(old('nivel_id') == 3)>Avanzado</option>
+                                @foreach($nivelesLista as $nivel)
+                                    <option value="{{ $nivel->id }}" @selected(old('nivel_id') == $nivel->id)>
+                                        {{ $nivel->nombre }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -72,8 +83,11 @@
                             <label class="form-label ui-label">Idioma</label>
                             <select name="idioma_id" class="form-select ui-field" required>
                                 <option value="">Seleccione...</option>
-                                <option value="1" @selected(old('idioma_id') == 1)>Español</option>
-                                <option value="2" @selected(old('idioma_id') == 2)>Inglés</option>
+                                @foreach($idiomasLista as $idioma)
+                                    <option value="{{ $idioma->id }}" @selected(old('idioma_id') == $idioma->id)>
+                                        {{ $idioma->nombre }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -117,7 +131,7 @@
                     <button type="button" class="btn btn-light border px-4 rounded-3 fw-semibold" data-bs-dismiss="modal">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-ui-submit">
+                    <button type="submit" class="btn btn-ui-submit" id="formCrearCurso">
                         <i class="bi bi-save me-1"></i> Guardar Curso
                     </button>
                 </div>
@@ -126,3 +140,24 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('formCrearCurso');
+    const btnSubmit = document.getElementById('btnGuardarCurso');
+    if (!form || !btnSubmit) return;
+    let enviando = false;
+    form.addEventListener('submit', (e) => {
+        if (enviando) {
+            e.preventDefault();
+            return;
+        }
+        if (!form.checkValidity()) {
+            return;
+        }
+        enviando = true;
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Guardando...';
+    });
+});
+</script>

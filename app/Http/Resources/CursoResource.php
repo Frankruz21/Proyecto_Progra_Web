@@ -13,14 +13,16 @@ class CursoResource extends JsonResource
 
         $nombreInstructor = 'Instructor';
         if ($this->relationLoaded('instructor') && $this->instructor) {
-            $nombreInstructor = $this->instructor->nombre_completo
+            $persona = $this->instructor->relationLoaded('user') && $this->instructor->user
+                ? $this->instructor->user
+                : ($this->instructor->user ?? $this->instructor);
+
+            $nombreInstructor = $persona->nombre_completo
                 ?: trim(implode(' ', array_filter([
-                    $this->instructor->primer_nombre ?? null,
-                    $this->instructor->segundo_nombre ?? null,
-                    $this->instructor->primer_apellido ?? null,
-                    $this->instructor->segundo_apellido ?? null,
+                    $persona->primer_nombre ?? null,
+                    $persona->primer_apellido ?? null,
                 ])))
-                ?: ($this->instructor->name ?? $this->instructor->nombre ?? 'Instructor');
+                ?: ($persona->name ?? $persona->nombre ?? 'Instructor');
         }
 
         return [
