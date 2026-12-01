@@ -5,6 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\RecursoApiController;
 use App\Http\Controllers\Api\LeccionController;
 
+use App\Http\Controllers\Api\CursoEstudianteController;
+use App\Http\Controllers\Api\CursoCatalogoController;
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -16,6 +19,13 @@ Route::get('/lecciones/{leccion_id}/recursos', [RecursoApiController::class, 'in
 Route::post('/recursos', [RecursoApiController::class, 'store']);
 Route::delete('/recursos/{id}', [RecursoApiController::class, 'destroy']);
 
-use App\Http\Controllers\Api\CursoEstudianteController;
 
 Route::get('/estudiante/cursos', [CursoEstudianteController::class, 'index']);
+
+
+Route::prefix('catalogo')->group(function () {
+    Route::get('/cursos', [CursoCatalogoController::class, 'index'])->name('api.catalogo.cursos.index');
+    Route::get('/cursos/{slug}', [CursoCatalogoController::class, 'show'])->name('api.catalogo.cursos.show');
+    Route::get('/filtros', [CursoCatalogoController::class, 'filtros'])->name('api.catalogo.filtros.index');
+});
+

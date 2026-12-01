@@ -20,6 +20,7 @@
     {{-- Recursos exclusivos del portal público --}}
     {{-- <link rel="stylesheet" href="{{ asset('../resources/css/public.css') }}"> --}}
     @vite(['resources/css/public.css', 'resources/js/public.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body>
