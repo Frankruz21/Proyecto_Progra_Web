@@ -14,6 +14,10 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
     const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
+    // Lecciones de tipo examen: sin recursos, con botón a la página de crear examen
+    const esExamen = (l) => String(l.tipo).toLowerCase() === 'examen';
+    const examenUrl = (id) => `/admin/lecciones/${id}/examen`;
+
     // Id del módulo a partir de cualquier elemento dentro la tarjeta
     const moduloDe = (el) =>
         el.closest('.card-body')?.querySelector('.btn-abrir-leccion')?.dataset.moduloId ?? null;
@@ -23,18 +27,23 @@
     const ERROR = '<tr><td colspan="4" class="text-center text-danger py-3">No se pudieron cargar las lecciones.</td></tr>';
 
     // Misma estructura de filas que el parcial Blade
-    const filaHTML = (l) => `
-        <tr>
-            <td class="ps-3">
+    const filaHTML = (l) => {
+        const examen = esExamen(l);
+
+        const chevron = examen ? '' : `
                 <button type="button" class="btn btn-sm btn-light toggle-recursos" data-leccion-id="${l.id}">
                     <i class="bi bi-chevron-down"></i>
-                </button>
-            </td>
-            <td class="fw-medium text-dark">${esc(l.titulo)}</td>
-            <td>
-                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1">${esc(cap(l.tipo))}</span>
-            </td>
-            <td class="text-end pe-3">
+                </button>`;
+
+        const acciones = examen ? `
+                <div class="btn-group shadow-sm">
+                    <a href="${examenUrl(l.id)}" class="btn btn-sm btn-outline-primary" title="Crear examen">
+                        <i class="bi bi-ui-checks"></i>
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-leccion" data-id="${l.id}">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>` : `
                 <div class="btn-group shadow-sm">
                     <button type="button" class="btn btn-sm btn-outline-success btn-abrir-recurso"
                             data-leccion-id="${l.id}" data-leccion-titulo="${esc(l.titulo)}" title="Añadir Recurso">
@@ -48,9 +57,9 @@
                     <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-leccion" data-id="${l.id}">
                         <i class="bi bi-trash"></i>
                     </button>
-                </div>
-            </td>
-        </tr>
+                </div>`;
+
+        const filaRecursos = examen ? '' : `
         <tr class="d-none fila-recursos" id="recursos-leccion-${l.id}">
             <td></td>
             <td colspan="3">
@@ -65,6 +74,18 @@
             </td>
         </tr>`;
 
+        // data-orden: las filas de examen no tienen botón de editar, así que el orden va en el <tr>
+        return `
+        <tr data-orden="${esc(l.orden)}">
+            <td class="ps-3">${chevron}</td>
+            <td class="fw-medium text-dark">${esc(l.titulo)}</td>
+            <td>
+                <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1">${esc(cap(l.tipo))}</span>
+            </td>
+            <td class="text-end pe-3">${acciones}</td>
+        </tr>${filaRecursos}`;
+    };
+
     // Cargar las lecciones de un módulo vía API y repintar su tabla
     function cargarLecciones(moduloId, tbody) {
         if (!tbody || !moduloId) return location.reload();
@@ -78,7 +99,7 @@
             })
             .then(data => {
                 const lecciones = Array.isArray(data) ? data : (data.data ?? []);
-                tbody.innerHTML = lecciones.length ? lecciones.map(filaHTML).join('') : VACIO;
+                tbody.innerHTML = lecciones.length ? lecciones.map(l => filaHTML(l)).join('') : VACIO;
             })
             .catch(err => {
                 console.error('Error cargando lecciones:', err);
@@ -97,8 +118,12 @@
         if (!tbody.querySelector(':scope > tr')) tbody.innerHTML = VACIO;
     }
 
-    // Orden de una fila, leído de su botón de editar (existe en filas de Blade y de JS)
+    // Orden de una fila: primero data-orden del <tr> (sirve para exámenes),
+    // si no existe, se lee del botón de editar
     const ordenDe = (tr) => {
+        if (tr.dataset.orden !== undefined && tr.dataset.orden !== '') {
+            return Number(tr.dataset.orden);
+        }
         try {
             return Number(JSON.parse(tr.querySelector('.btn-editar-leccion').dataset.leccion).orden);
         } catch (_) {

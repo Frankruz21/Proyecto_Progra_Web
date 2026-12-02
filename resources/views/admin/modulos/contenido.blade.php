@@ -27,13 +27,15 @@
                 </thead>
                 <tbody>
                     @forelse($lecciones as $leccion)
-                        <!-- FILA PRINCIPAL -->
-                        <tr>
+                        @php $esExamen = strtolower($leccion->tipo) === 'examen'; @endphp
+                        <tr data-orden="{{ $leccion->orden }}">
                             <td class="ps-3">
-                                <!-- Botón para desplegar recursos -->
-                                <button type="button" class="btn btn-sm btn-light toggle-recursos" data-leccion-id="{{ $leccion->id }}">
-                                    <i class="bi bi-chevron-down"></i>
-                                </button>
+                                {{-- Los exámenes no tienen recursos, no se muestra el desplegable --}}
+                                @unless($esExamen)
+                                    <button type="button" class="btn btn-sm btn-light toggle-recursos" data-leccion-id="{{ $leccion->id }}">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                @endunless
                             </td>
                             <td class="fw-medium text-dark">{{ $leccion->titulo }}</td>
                             <td>
@@ -43,49 +45,65 @@
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group shadow-sm">
-                                    <!-- BOTÓN PARA AÑADIR RECURSO -->
-                                    <button type="button" class="btn btn-sm btn-outline-success btn-abrir-recurso"
-                                            data-leccion-id="{{ $leccion->id }}"
-                                            data-leccion-titulo="{{ $leccion->titulo }}"
-                                            title="Añadir Recurso">
-                                        <i class="bi bi-plus-lg"></i>
-                                    </button>
-                                    <!-- Botón Editar -->
-                                    <button type="button" class="btn btn-sm btn-outline-primary btn-editar-leccion"
-                                            data-bs-toggle="modal" data-bs-target="#modalCrearLeccion"
-                                            data-leccion="{{ json_encode($leccion) }}">
-                                        <i class="bi bi-pencil-square"></i>
-                                    </button>
-                                    <!-- Botón Eliminar -->
-                                    <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-leccion"
-                                            data-id="{{ $leccion->id }}">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    @if($esExamen)
+                                        <!-- Ir a crear el examen -->
+                                        <a href="{{ route('admin.examenes.crear', $leccion->id) }}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Crear examen">
+                                            <i class="bi bi-ui-checks"></i>
+                                        </a>
+                                        <!-- Botón Eliminar -->
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-leccion"
+                                                data-id="{{ $leccion->id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    @else
+                                        <!--  Botón agregar  -->
+                                        <button type="button" class="btn btn-sm btn-outline-success btn-abrir-recurso"
+                                                data-leccion-id="{{ $leccion->id }}"
+                                                data-leccion-titulo="{{ $leccion->titulo }}"
+                                                title="Añadir Recurso">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                        <!-- Botón Editar -->
+                                        <button type="button" class="btn btn-sm btn-outline-primary btn-editar-leccion"
+                                                data-bs-toggle="modal" data-bs-target="#modalCrearLeccion"
+                                                data-leccion="{{ json_encode($leccion) }}">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <!-- Botón Eliminar -->
+                                        <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-leccion"
+                                                data-id="{{ $leccion->id }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
 
-                        <!-- FILA OCULTA: SUBLISTA DE RECURSOS -->
-                        <tr class="d-none fila-recursos" id="recursos-leccion-{{ $leccion->id }}">
-                            <td></td>
-                            <td colspan="3">
-                                <div class="p-3 bg-light rounded border">
-                                    <table class="table table-sm bg-white mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Archivo</th>
-                                                <th>Tipo</th>
-                                                <th>Peso</th>
-                                                <th class="text-end">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody class="tbody-recursos">
-                                            <!-- Se llena vía JS -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </td>
-                        </tr>
+                        <!-- FILA OCULTA: SUBLISTA DE RECURSOS (no aplica a exámenes) -->
+                        @unless($esExamen)
+                            <tr class="d-none fila-recursos" id="recursos-leccion-{{ $leccion->id }}">
+                                <td></td>
+                                <td colspan="3">
+                                    <div class="p-3 bg-light rounded border">
+                                        <table class="table table-sm bg-white mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Archivo</th>
+                                                    <th>Tipo</th>
+                                                    <th>Peso</th>
+                                                    <th class="text-end">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="tbody-recursos">
+                                                <!-- Se llena vía JS -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endunless
                     @empty
                         <tr>
                             <td colspan="4" class="text-center text-muted py-4">

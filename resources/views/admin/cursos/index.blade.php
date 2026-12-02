@@ -19,7 +19,7 @@
         />
     </div>
 
-    {{-- SECCIÓN DE KPIs --}}
+    {{-- KPIs --}}
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <x-atomics.kpi-card
@@ -47,7 +47,7 @@
         </div>
     </div>
 
-    {{-- LISTA DE TARJETAS --}}
+    {{-- tarjetas --}}
     <div class="row g-4">
         @forelse($cursos as $curso)
             <div class="col-lg-4 col-md-6">
@@ -76,7 +76,7 @@
         @endforelse
     </div>
 
-    {{-- PAGINACIÓN --}}
+    {{-- paginacion --}}
     @if ($cursos->hasPages())
         <div class="d-flex justify-content-center mt-4">
             {{ $cursos->links() }}

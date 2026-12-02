@@ -38,7 +38,7 @@ class Examen extends Model
     public function preguntas(): HasMany
     {
         return $this->hasMany(PreguntaExamen::class, 'examen_id');
-    }
+    } 
 
     public function intentos(): HasMany
     {

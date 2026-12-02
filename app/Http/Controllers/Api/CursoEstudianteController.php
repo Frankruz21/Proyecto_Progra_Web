@@ -10,12 +10,10 @@ class CursoEstudianteController extends Controller
 {
     public function index(Request $request)
     {
-        // filtrar por el usuario autenticado
         $cursos = Curso::with('categoria')
             ->where('estado', 'activo') // solo cursos activos
             ->latest()->paginate(15);
 
-        // 3. Retornamos la respuesta en formato JSON
         return response()->json([
             'success' => true,
             'data' => $cursos
