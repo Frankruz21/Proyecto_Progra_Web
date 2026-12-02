@@ -1,4 +1,3 @@
-
 @extends('layouts.public')
 
 @section('title', 'Catálogo de Cursos | UniLearning')
@@ -192,191 +191,6 @@
         color: #143D60;
     }
 
-    .catalog-course-card {
-        height: 100%;
-        border: 1px solid #E8EDF2;
-        border-radius: 18px;
-        overflow: hidden;
-        background: white;
-        transition: transform .25s, box-shadow .25s;
-        position: relative;
-    }
-
-    .catalog-course-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(20,61,96,.12);
-    }
-
-    .catalog-course-image {
-        height: 205px;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-    }
-
-    .catalog-course-image i {
-        font-size: 4.5rem;
-        color: rgba(255,255,255,.9);
-    }
-
-    .course-bg-blue {
-        background: linear-gradient(135deg, #143D60, #27667B);
-    }
-
-    .course-bg-green {
-        background: linear-gradient(135deg, #6D9A58, #A0C878);
-    }
-
-    .course-bg-purple {
-        background: linear-gradient(135deg, #6254A4, #A69AE2);
-    }
-
-    .course-bg-orange {
-        background: linear-gradient(135deg, #C87939, #F0B56E);
-    }
-
-    .course-bg-teal {
-        background: linear-gradient(135deg, #277B77, #74C5B6);
-    }
-
-    .course-bg-dark {
-        background: linear-gradient(135deg, #26364A, #60758B);
-    }
-
-    .catalog-featured-badge {
-        position: absolute;
-        top: 14px;
-        left: 14px;
-        background: #DDEB9D;
-        color: #17324D;
-        padding: 6px 12px;
-        border-radius: 50px;
-        font-size: .75rem;
-        font-weight: 800;
-    }
-
-    .catalog-level-badge {
-        position: absolute;
-        top: 14px;
-        right: 14px;
-        background: rgba(255,255,255,.95);
-        color: #27667B;
-        padding: 6px 12px;
-        border-radius: 50px;
-        font-size: .75rem;
-        font-weight: 700;
-    }
-
-    .catalog-course-body {
-        padding: 22px;
-    }
-
-    .catalog-category {
-        color: #27667B;
-        text-transform: uppercase;
-        font-size: .75rem;
-        letter-spacing: 1px;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-
-    .catalog-course-title {
-        color: #17324D;
-        font-size: 1.15rem;
-        font-weight: 800;
-        line-height: 1.4;
-        min-height: 52px;
-        margin-bottom: 12px;
-    }
-
-    .catalog-course-description {
-        color: #667085;
-        font-size: .9rem;
-        line-height: 1.6;
-        margin-bottom: 18px;
-        min-height: 68px;
-    }
-
-    .catalog-instructor {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 18px;
-        color: #667085;
-        font-size: .85rem;
-    }
-
-    .catalog-instructor-avatar {
-        width: 35px;
-        height: 35px;
-        background: #DDEB9D;
-        color: #143D60;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        font-weight: 800;
-    }
-
-    .catalog-course-meta {
-        display: flex;
-        gap: 18px;
-        flex-wrap: wrap;
-        color: #667085;
-        font-size: .82rem;
-        padding-bottom: 18px;
-        border-bottom: 1px solid #E8EDF2;
-    }
-
-    .catalog-course-meta span {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .catalog-course-meta i {
-        color: #27667B;
-    }
-
-    .catalog-course-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding-top: 18px;
-    }
-
-    .catalog-price {
-        color: #143D60;
-        font-size: 1.4rem;
-        font-weight: 800;
-    }
-
-    .catalog-price small {
-        display: block;
-        font-size: .72rem;
-        font-weight: 500;
-        color: #667085;
-    }
-
-    .catalog-btn-detail {
-        background: #143D60;
-        color: white;
-        border-radius: 10px;
-        text-decoration: none;
-        padding: 10px 15px;
-        font-weight: 700;
-        font-size: .85rem;
-        transition: .2s;
-    }
-
-    .catalog-btn-detail:hover {
-        background: #27667B;
-        color: white;
-    }
-
     .catalog-empty-state {
         background: white;
         padding: 60px 25px;
@@ -412,15 +226,6 @@
         .catalog-search-box button {
             width: 100%;
         }
-
-        .catalog-course-title,
-        .catalog-course-description {
-            min-height: auto;
-        }
-
-        .catalog-course-footer {
-            align-items: flex-start;
-        }
     }
 </style>
 
@@ -448,15 +253,17 @@
 
     {{-- BUSCADOR --}}
     <div class="catalog-search-wrapper">
-        <form class="catalog-search-box" action="#" method="GET">
+        <form id="catalog-search-form" class="catalog-search-box">
             <i class="bi bi-search search-icon"></i>
 
             <input
                 type="text"
+                id="filtro-buscar"
                 name="buscar"
                 class="form-control"
                 placeholder="¿Qué quieres aprender hoy?"
                 aria-label="Buscar cursos"
+                value="{{ request('buscar') }}"
             >
 
             <button type="submit">
@@ -478,61 +285,62 @@
             <div class="row g-3">
 
                 <div class="col-md-3">
-                    <label class="catalog-filter-label">
+                    <label for="filtro-categoria" class="catalog-filter-label">
                         <i class="bi bi-grid me-1"></i>
                         Categoría
                     </label>
 
-                    <select class="form-select" name="categoria">
+                    <select
+                        id="filtro-categoria"
+                        class="form-select"
+                        name="categoria"
+                        data-selected="{{ request('categoria') }}"
+                        data-filtros-url="{{ route('api.catalogo.filtros.index') }}"
+                    >
                         <option value="">Todas las categorías</option>
-                        <option>Programación</option>
-                        <option>Diseño</option>
-                        <option>Marketing</option>
-                        <option>Negocios</option>
-                        <option>Ofimática</option>
                     </select>
                 </div>
 
                 <div class="col-md-3">
-                    <label class="catalog-filter-label">
+                    <label for="filtro-nivel" class="catalog-filter-label">
                         <i class="bi bi-bar-chart me-1"></i>
                         Nivel
                     </label>
 
-                    <select class="form-select" name="nivel">
+                    <select id="filtro-nivel" class="form-select" name="nivel">
                         <option value="">Todos los niveles</option>
-                        <option>Principiante</option>
-                        <option>Intermedio</option>
-                        <option>Avanzado</option>
+                        <option value="Principiante" @selected(request('nivel') === 'Principiante')>Principiante</option>
+                        <option value="Intermedio" @selected(request('nivel') === 'Intermedio')>Intermedio</option>
+                        <option value="Avanzado" @selected(request('nivel') === 'Avanzado')>Avanzado</option>
                     </select>
                 </div>
 
                 <div class="col-md-3">
-                    <label class="catalog-filter-label">
+                    <label for="filtro-precio" class="catalog-filter-label">
                         <i class="bi bi-currency-dollar me-1"></i>
                         Precio
                     </label>
 
-                    <select class="form-select" name="precio">
+                    <select id="filtro-precio" class="form-select" name="precio">
                         <option value="">Todos los precios</option>
-                        <option>Gratis</option>
-                        <option>Menos de L 500</option>
-                        <option>L 500 - L 1,000</option>
-                        <option>Más de L 1,000</option>
+                        <option value="Gratis" @selected(request('precio') === 'Gratis')>Gratis</option>
+                        <option value="Menos de L 500" @selected(request('precio') === 'Menos de L 500')>Menos de L 500</option>
+                        <option value="L 500 - L 1,000" @selected(request('precio') === 'L 500 - L 1,000')>L 500 - L 1,000</option>
+                        <option value="Más de L 1,000" @selected(request('precio') === 'Más de L 1,000')>Más de L 1,000</option>
                     </select>
                 </div>
 
                 <div class="col-md-3">
-                    <label class="catalog-filter-label">
+                    <label for="filtro-orden" class="catalog-filter-label">
                         <i class="bi bi-sort-down me-1"></i>
                         Ordenar por
                     </label>
 
-                    <select class="form-select" name="orden">
-                        <option>Más relevantes</option>
-                        <option>Más recientes</option>
-                        <option>Precio: menor a mayor</option>
-                        <option>Precio: mayor a menor</option>
+                    <select id="filtro-orden" class="form-select" name="orden">
+                        <option value="Más relevantes" @selected(request('orden', 'Más relevantes') === 'Más relevantes')>Más relevantes</option>
+                        <option value="Más recientes" @selected(request('orden') === 'Más recientes')>Más recientes</option>
+                        <option value="Precio: menor a mayor" @selected(request('orden') === 'Precio: menor a mayor')>Precio: menor a mayor</option>
+                        <option value="Precio: mayor a menor" @selected(request('orden') === 'Precio: mayor a menor')>Precio: mayor a menor</option>
                     </select>
                 </div>
 
@@ -541,329 +349,303 @@
 
         {{-- RESULTADOS --}}
         <div class="catalog-results-info">
-            <div class="catalog-results-count">
-                Mostrando <strong>6 cursos</strong>
+            <div id="catalog-results-count" class="catalog-results-count">
+                Cargando cursos...
             </div>
         </div>
 
-        {{-- TARJETAS DE CURSOS --}}
-        <div class="row g-4">
-
-            {{-- CURSO 1 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-blue">
-                        <i class="bi bi-code-slash"></i>
-                        <span class="catalog-featured-badge">
-                            <i class="bi bi-star-fill me-1"></i> Destacado
-                        </span>
-                        <span class="catalog-level-badge">Principiante</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Programación</div>
-
-                        <h3 class="catalog-course-title">
-                            Introducción al Desarrollo Web
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Aprende los fundamentos de HTML, CSS y JavaScript
-                            para comenzar a crear tus propias páginas web.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">JD</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 20 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 750
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
+        {{-- ESTADO DE CARGA --}}
+        <div id="catalog-loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
             </div>
-
-            {{-- CURSO 2 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-green">
-                        <i class="bi bi-file-earmark-excel"></i>
-                        <span class="catalog-level-badge">Principiante</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Ofimática</div>
-
-                        <h3 class="catalog-course-title">
-                            Excel desde Cero
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Domina las hojas de cálculo, fórmulas, funciones
-                            y herramientas esenciales de Microsoft Excel.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">MC</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 15 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 500
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- CURSO 3 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-purple">
-                        <i class="bi bi-palette"></i>
-                        <span class="catalog-featured-badge">
-                            <i class="bi bi-star-fill me-1"></i> Destacado
-                        </span>
-                        <span class="catalog-level-badge">Intermedio</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Diseño</div>
-
-                        <h3 class="catalog-course-title">
-                            Diseño Gráfico Digital
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Aprende principios de diseño, composición, color
-                            y crea piezas gráficas para medios digitales.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">AR</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 25 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 1,200
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- CURSO 4 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-orange">
-                        <i class="bi bi-megaphone"></i>
-                        <span class="catalog-level-badge">Principiante</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Marketing</div>
-
-                        <h3 class="catalog-course-title">
-                            Marketing Digital para Emprendedores
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Conoce las estrategias digitales que pueden ayudarte
-                            a posicionar y hacer crecer tu negocio.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">LM</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 18 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 900
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- CURSO 5 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-teal">
-                        <i class="bi bi-database"></i>
-                        <span class="catalog-level-badge">Intermedio</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Programación</div>
-
-                        <h3 class="catalog-course-title">
-                            Bases de Datos SQL
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Aprende a diseñar bases de datos, crear consultas
-                            SQL y administrar información de manera eficiente.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">PG</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 30 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 1,000
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {{-- CURSO 6 --}}
-            <div class="col-lg-4 col-md-6">
-                <div class="catalog-course-card">
-
-                    <div class="catalog-course-image course-bg-dark">
-                        <i class="bi bi-briefcase"></i>
-                        <span class="catalog-featured-badge">
-                            <i class="bi bi-star-fill me-1"></i> Destacado
-                        </span>
-                        <span class="catalog-level-badge">Principiante</span>
-                    </div>
-
-                    <div class="catalog-course-body">
-                        <div class="catalog-category">Negocios</div>
-
-                        <h3 class="catalog-course-title">
-                            Gestión y Administración de Proyectos
-                        </h3>
-
-                        <p class="catalog-course-description">
-                            Organiza, planifica y administra proyectos utilizando
-                            herramientas y metodologías prácticas.
-                        </p>
-
-                        <div class="catalog-instructor">
-                            <div class="catalog-instructor-avatar">EC</div>
-                            <span>Instructor de ejemplo</span>
-                        </div>
-
-                        <div class="catalog-course-meta">
-                            <span><i class="bi bi-clock"></i> 22 horas</span>
-                            <span><i class="bi bi-play-circle"></i> Online</span>
-                        </div>
-
-                        <div class="catalog-course-footer">
-                            <div class="catalog-price">
-                                L 850
-                                <small>Precio del curso</small>
-                            </div>
-
-                            <a href="#" class="catalog-btn-detail">
-                                Ver curso <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
+            <p class="mt-2 text-muted mb-0">Consultando catálogo...</p>
         </div>
 
-        {{-- PAGINACIÓN VISUAL --}}
-        <div class="d-flex justify-content-center mt-5">
+        {{-- GRID DE TARJETAS DE CURSOS --}}
+        <div id="catalog-grid" class="row g-4 d-none"></div>
+
+        {{-- ESTADO VACÍO --}}
+        <div id="catalog-empty" class="catalog-empty-state d-none">
+            <i class="bi bi-journal-x"></i>
+            <h3>No se encontraron cursos</h3>
+            <p class="mb-3">Intenta ajustar los filtros o realizar otra búsqueda.</p>
+            <button type="button" id="btn-limpiar-filtros" class="btn btn-outline-secondary btn-sm">
+                Limpiar filtros
+            </button>
+        </div>
+
+        {{-- PAGINACIÓN DINÁMICA --}}
+        <div id="catalog-pagination-wrapper" class="d-flex justify-content-center mt-5 d-none">
             <nav aria-label="Paginación del catálogo">
-                <ul class="pagination">
-                    <li class="page-item disabled">
-                        <a class="page-link" href="#">Anterior</a>
-                    </li>
-
-                    <li class="page-item active">
-                        <a class="page-link" href="#">1</a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link" href="#">2</a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link" href="#">3</a>
-                    </li>
-
-                    <li class="page-item">
-                        <a class="page-link" href="#">Siguiente</a>
-                    </li>
-                </ul>
+                <ul id="catalog-pagination" class="pagination mb-0"></ul>
             </nav>
         </div>
 
     </div>
 </div>
+
+{{-- PLANTILLA REUTILIZANDO EL COMPONENTE BLADE --}}
+<template id="curso-card-template">
+    <div class="col-lg-4 col-md-6">
+        <x-catalogo-card />
+    </div>
+</template>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+    const apiUrl = @json(route('api.catalogo.cursos.index'));
+    const filtrosUrl = @json(route('api.catalogo.filtros.index'));
+
+    const searchForm = document.getElementById('catalog-search-form');
+    const inputBuscar = document.getElementById('filtro-buscar');
+    const selectCategoria = document.getElementById('filtro-categoria');
+    const selectNivel = document.getElementById('filtro-nivel');
+    const selectPrecio = document.getElementById('filtro-precio');
+    const selectOrden = document.getElementById('filtro-orden');
+    const btnLimpiar = document.getElementById('btn-limpiar-filtros');
+
+    const resultsCountEl = document.getElementById('catalog-results-count');
+    const loadingEl = document.getElementById('catalog-loading');
+    const gridEl = document.getElementById('catalog-grid');
+    const emptyEl = document.getElementById('catalog-empty');
+    const paginationWrapperEl = document.getElementById('catalog-pagination-wrapper');
+    const paginationEl = document.getElementById('catalog-pagination');
+    const cardTemplate = document.getElementById('curso-card-template');
+
+    let currentPage = Number(new URLSearchParams(window.location.search).get('page')) || 1;
+    let debounceTimer = null;
+
+    function obtenerIniciales(nombre) {
+        if (!nombre) return 'IN';
+        const partes = nombre.trim().split(/\s+/).filter(Boolean).slice(0, 2);
+        return partes.map(p => p.charAt(0).toUpperCase()).join('') || 'IN';
+    }
+
+    function construirParametros(page = 1) {
+        const params = new URLSearchParams();
+
+        if (inputBuscar?.value.trim()) params.set('buscar', inputBuscar.value.trim());
+        if (selectCategoria?.value) params.set('categoria', selectCategoria.value);
+        if (selectNivel?.value) params.set('nivel', selectNivel.value);
+        if (selectPrecio?.value) params.set('precio', selectPrecio.value);
+        if (selectOrden?.value && selectOrden.value !== 'Más relevantes') {
+            params.set('orden', selectOrden.value);
+        }
+        if (page > 1) params.set('page', String(page));
+
+        return params;
+    }
+
+    function renderizarTarjeta(curso) {
+        const fragment = cardTemplate.content.cloneNode(true);
+
+        const imgEl = fragment.querySelector('[data-card-portada]');
+        const overlayEl = fragment.querySelector('[data-card-overlay]');
+        const fallbackIconEl = fragment.querySelector('[data-card-fallback-icon]');
+        const nivelEl = fragment.querySelector('[data-card-nivel]');
+        const categoriaEl = fragment.querySelector('[data-card-categoria]');
+        const tituloEl = fragment.querySelector('[data-card-titulo]');
+        const descripcionEl = fragment.querySelector('[data-card-descripcion]');
+        const inicialesEl = fragment.querySelector('[data-card-iniciales]');
+        const instructorEl = fragment.querySelector('[data-card-instructor]');
+        const duracionEl = fragment.querySelector('[data-card-duracion]');
+        const modalidadEl = fragment.querySelector('[data-card-modalidad]');
+        const precioEl = fragment.querySelector('[data-card-precio]');
+        const urlEl = fragment.querySelector('[data-card-url]');
+
+        if (curso.portada) {
+            imgEl.onerror = () => {
+                imgEl.classList.add('d-none');
+                overlayEl.classList.add('d-none');
+                fallbackIconEl.classList.remove('d-none');
+            };
+            imgEl.src = curso.portada;
+            imgEl.alt = `Portada de ${curso.titulo}`;
+            imgEl.classList.remove('d-none');
+            overlayEl.classList.remove('d-none');
+            fallbackIconEl.classList.add('d-none');
+        } else {
+            imgEl.classList.add('d-none');
+            overlayEl.classList.add('d-none');
+            fallbackIconEl.classList.remove('d-none');
+        }
+
+        const instructorNombre = curso.instructor?.nombre || 'Instructor';
+
+        nivelEl.textContent = curso.nivel?.nombre || 'Principiante';
+        categoriaEl.textContent = (curso.categoria?.nombre || 'GENERAL').toUpperCase();
+        tituloEl.textContent = curso.titulo || '';
+        descripcionEl.textContent = curso.descripcion_corta || '';
+        inicialesEl.textContent = obtenerIniciales(instructorNombre);
+        instructorEl.textContent = instructorNombre;
+        duracionEl.textContent = `${curso.duracion_horas ?? 0} horas`;
+        modalidadEl.textContent = curso.modalidad || 'Online';
+        precioEl.textContent = curso.precio_formateado || 'L 0';
+        urlEl.href = curso.url_detalle || '#';
+
+        return fragment;
+    }
+
+    function renderizarPaginacion(meta) {
+        paginationEl.innerHTML = '';
+
+        if (!meta || meta.last_page <= 1) {
+            paginationWrapperEl.classList.add('d-none');
+            return;
+        }
+
+        paginationWrapperEl.classList.remove('d-none');
+
+        const crearItem = (texto, page, disabled = false, active = false) => {
+            const li = document.createElement('li');
+            li.className = `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}`;
+
+            const a = document.createElement('a');
+            a.className = 'page-link';
+            a.href = '#';
+            a.textContent = texto;
+
+            if (!disabled && !active) {
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    cargarCursos(page);
+                    document.querySelector('.catalog-container')?.scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+
+            li.appendChild(a);
+            return li;
+        };
+
+        paginationEl.appendChild(
+            crearItem('Anterior', meta.current_page - 1, meta.current_page <= 1)
+        );
+
+        for (let p = 1; p <= meta.last_page; p++) {
+            paginationEl.appendChild(
+                crearItem(String(p), p, false, p === meta.current_page)
+            );
+        }
+
+        paginationEl.appendChild(
+            crearItem('Siguiente', meta.current_page + 1, meta.current_page >= meta.last_page)
+        );
+    }
+
+    async function cargarCategorias() {
+        if (!selectCategoria) return;
+
+        const seleccionadoInicial =
+            selectCategoria.dataset.selected ||
+            new URLSearchParams(window.location.search).get('categoria') ||
+            '';
+
+        try {
+            const response = await fetch(filtrosUrl, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) return;
+
+            const payload = await response.json();
+            const categorias = payload.data?.categorias || [];
+
+            categorias.forEach((cat) => {
+                const option = document.createElement('option');
+                option.value = cat.nombre;
+                option.textContent = cat.nombre;
+                if (seleccionadoInicial && seleccionadoInicial === cat.nombre) {
+                    option.selected = true;
+                }
+                selectCategoria.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error cargando categorías:', error);
+        }
+    }
+
+    async function cargarCursos(page = 1) {
+        currentPage = page;
+        const params = construirParametros(page);
+
+        // Actualizar query string en la barra de direcciones sin recargar
+        const nuevaUrl = `${window.location.pathname}${params.toString() ? '?' + params.toString() : ''}`;
+        window.history.replaceState({}, '', nuevaUrl);
+
+        loadingEl.classList.remove('d-none');
+        gridEl.classList.add('d-none');
+        emptyEl.classList.add('d-none');
+        paginationWrapperEl.classList.add('d-none');
+
+        try {
+            const response = await fetch(`${apiUrl}?${params.toString()}`, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP ${response.status}`);
+            }
+
+            const payload = await response.json();
+            const cursos = payload.data || [];
+            const meta = payload.meta || { total: cursos.length, current_page: 1, last_page: 1 };
+
+            const total = meta.total ?? cursos.length;
+            resultsCountEl.innerHTML = `Mostrando <strong>${total} ${total === 1 ? 'curso' : 'cursos'}</strong>`;
+
+            gridEl.innerHTML = '';
+
+            if (cursos.length === 0) {
+                emptyEl.classList.remove('d-none');
+            } else {
+                cursos.forEach(curso => {
+                    gridEl.appendChild(renderizarTarjeta(curso));
+                });
+                gridEl.classList.remove('d-none');
+                renderizarPaginacion(meta);
+            }
+        } catch (error) {
+            console.error('Error cargando catálogo:', error);
+            resultsCountEl.innerHTML = 'Mostrando <strong>0 cursos</strong>';
+            emptyEl.classList.remove('d-none');
+        } finally {
+            loadingEl.classList.add('d-none');
+        }
+    }
+
+    searchForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        cargarCursos(1);
+    });
+
+    inputBuscar?.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => cargarCursos(1), 350);
+    });
+
+    [selectCategoria, selectNivel, selectPrecio, selectOrden].forEach(select => {
+        select?.addEventListener('change', () => cargarCursos(1));
+    });
+
+    btnLimpiar?.addEventListener('click', () => {
+        if (inputBuscar) inputBuscar.value = '';
+        if (selectCategoria) selectCategoria.value = '';
+        if (selectNivel) selectNivel.value = '';
+        if (selectPrecio) selectPrecio.value = '';
+        if (selectOrden) selectOrden.value = 'Más relevantes';
+        cargarCursos(1);
+    });
+
+    await cargarCategorias();
+    await cargarCursos(currentPage);
+});
+</script>
 
 @endsection

@@ -15,18 +15,19 @@
 {{-- Paleta: azul #173e63 / #0f2b3c, lima #a3d977, fondo blanco y gris #f5f7fb --}}
 <div class="min-h-screen bg-white text-slate-700 p-4 md:p-6 rounded-3xl border border-slate-200 space-y-5" style="font-family: 'Poppins', sans-serif;">
 
-    {{-- ============ 1. HERO + REPRODUCTOR (todo en el componente) ============ --}}
-    <x-atomics.video-player
-        :tituloCurso="$curso->titulo ?? 'Curso'"
-        :descripcion="$curso->descripcion_corta"
-        :categoria="$curso->categoria->nombre ?? 'Curso'"
-        :titulo="$leccionActual->titulo ?? 'Selecciona una lección'"
-        :imagenFondo="$curso->portada ? asset('storage/' . $curso->portada) : null"
-        :urlVideo="$leccionActual->url_contenido ?? null"
-        :instructor="$curso->instructor?->user ? ($curso->instructor->user->primer_nombre . ' ' . $curso->instructor->user->primer_apellido) : 'Instructor'"
-    />
+    {{-- ============ REPRODUCTOR  ============ --}}
+   <x-atomics.video-player
+    :tituloCurso="$curso->titulo ?? 'Curso'"
+    :descripcion="$curso->descripcion_corta"
+    :categoria="$curso->categoria->nombre ?? 'Curso'"
+    :titulo="$leccionActual->titulo ?? 'Selecciona una lección'"
+    :imagenFondo="$curso->portada ? asset('storage/' . $curso->portada) : null"
+    :urlVideo="$leccionActual->url_contenido ?? null"
+    :curso="$curso"
+    :instructor="$curso->instructor?->name ?? 'Instructor'"
+/>
 
-    {{-- ============ 2. FILTRO DE MÓDULOS + KPIs ============ --}}
+    {{-- ============  filtro de mudolos y kpis ============ --}}
     <section class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
 
         {{-- Lista desplegable de módulos --}}
@@ -60,7 +61,7 @@
         </div>
     </section>
 
-    {{-- ============ 3. CATÁLOGO DE LECCIONES ============ --}}
+    {{-- ============ LECCIONES ============ --}}
     <section class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex justify-between items-center px-5 py-3 border-b border-slate-200">
             <h2 class="text-[#0f2b3c] font-bold text-base flex items-center gap-2">

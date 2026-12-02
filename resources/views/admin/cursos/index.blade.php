@@ -1,4 +1,4 @@
-@extends('layouts.admin')
+@extends('layouts.tutor')
 
 @section('title', 'Mis Cursos')
 @section('page-title', 'Cursos')
@@ -19,7 +19,7 @@
         />
     </div>
 
-    {{-- SECCIÓN DE KPIs --}}
+    {{-- KPIs --}}
     <div class="row g-4 mb-4">
         <div class="col-md-4">
             <x-atomics.kpi-card
@@ -47,7 +47,7 @@
         </div>
     </div>
 
-    {{-- LISTA DE TARJETAS --}}
+    {{-- tarjetas --}}
     <div class="row g-4">
         @forelse($cursos as $curso)
             <div class="col-lg-4 col-md-6">
@@ -56,8 +56,12 @@
                     descripcion="{{ $curso->descripcion_corta }}"
                     categoria="{{ $curso->categoria->nombre ?? 'General' }}"
                     :cursoId="$curso->id"
+                    :curso="$curso"
                     :imagen="$curso->portada ? asset('storage/' . $curso->portada) : null"
                     :duracionHoras="$curso->duracion_horas"
+                    textoBoton="Gestionar"
+                    :puedePublicar="is_null($curso->fecha_publicacion)"
+                    :rutaPublicar="route('admin.cursos.publicar', $curso->id)"
                     :mostrarCategoria="false"
                     :mostrarEstado="false"
                     :mostrarProgreso="false"
@@ -72,13 +76,12 @@
         @endforelse
     </div>
 
-    {{-- PAGINACIÓN --}}
+    {{-- paginacion --}}
     @if ($cursos->hasPages())
         <div class="d-flex justify-content-center mt-4">
             {{ $cursos->links() }}
         </div>
     @endif
-
 </div>
 
 {{-- modal --}}

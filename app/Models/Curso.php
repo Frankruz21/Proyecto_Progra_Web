@@ -31,7 +31,7 @@ class Curso extends Model
 
     public function instructor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'instructor_id');
+        return $this->belongsTo(Perfil_Instructor::class, 'instructor_id');
     }
 
     public function categoria(): BelongsTo

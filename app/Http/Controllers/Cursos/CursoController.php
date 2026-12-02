@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Cursos;
 
 use App\Http\Controllers\Controller;
+use App\Models\Categoria;
 use App\Models\Curso;
+use App\Models\Idioma;
 use App\Models\Matricula;
+use App\Models\Nivel;
 use App\Models\Perfil_Instructor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,12 +44,16 @@ class CursoController extends Controller
             'destacados' => (int) $resumen->destacados,
         ];
 
-        $cursos = Curso::with('categoria')
+        $cursos = Curso::with('instructor', 'categoria')
             ->where('instructor_id', $instructorId)
             ->latest()
             ->paginate(15);
 
-        return view('admin.cursos.index', compact('cursos', 'stats'));
+        $categorias = Categoria::where('activo', true)->orderBy('nombre')->get();
+        $niveles = Nivel::orderBy('id')->get();
+        $idiomas = Idioma::orderBy('nombre')->get();
+
+        return view('admin.cursos.index', compact('cursos', 'stats', 'categorias', 'niveles', 'idiomas'));
     }
 
     public function store(Request $request)
@@ -98,5 +105,29 @@ class CursoController extends Controller
             ->paginate(15);
 
         return view('student.cursos.index', compact('matriculas'));
+    }
+
+    public function publicar(Curso $curso)
+    {
+        $curso->update(['fecha_publicacion' => now()]);
+
+        return back()->with('success', '¡Curso publicado!');
+    }
+
+    public function destroy(Curso $curso)
+    {
+        abort_unless((int) $curso->instructor_id === $this->obtenerPerfilInstructorId(), 403);
+
+        if (! is_null($curso->fecha_publicacion)) {
+            return response()->json(['message' => 'No puedes eliminar un curso ya publicado.'], 422);
+        }
+
+        if ($curso->portada && ! str_starts_with($curso->portada, 'http')) {
+            Storage::disk('public')->delete($curso->portada);
+        }
+
+        $curso->delete();
+
+        return response()->json(['message' => 'Curso eliminado.']);
     }
 }

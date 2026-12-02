@@ -33,6 +33,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     //zaula
     Route::get('/aula/{curso_id}/{leccion_id?}', [AulaController::class, 'show'])
         ->name('aula.show');
+
+    //Route::view('/examenes/crear', 'examenes.crear')->name('examenes.crear');
+    Route::get('lecciones/{leccion}/examen', function ($leccion) {
+        return view('admin.examenes.crear', ['leccionId' => $leccion]);
+    })->name('examenes.crear');
 });
 
 Route::middleware('auth')->prefix('estudiante')->name('student.')->group(function () {
@@ -62,6 +67,7 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
 
     // Perfil
     Route::get('/perfil', [Student\PerfilEstController::class, 'index'])->name('perfil');
+
 });
 
 //Home Publico
@@ -107,3 +113,10 @@ Route::get('/checkout', function () {
 Route::get('/confirmacion', function () {
     return view('public.checkout.confirmation');
 })->name('checkout.confirmation');
+
+Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
+    ->name('admin.cursos.publicar');
+
+Route::get('/perfil', function () {
+    return view('tutor.perfil'); 
+})->name('tutor.perfil');
