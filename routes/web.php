@@ -36,6 +36,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
     //zaula
     Route::get('/aula/{curso_id}/{leccion_id?}', [AulaController::class, 'show'])
         ->name('aula.show');
+    
+    //matriculas
+    //Route::get('/admin/cursos/{curso}/alumnos', [AlumnosCursoControllerr::class, 'index'])
+        //->name('admin.cursos.alumnos.index'); 
 
     // EXÁMENES (crear / editar el examen de una lección)
     Route::get('lecciones/{leccion}/examen', function ($leccion) {
@@ -127,10 +131,7 @@ Route::get('/confirmacion', function () {
 Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
     ->name('admin.cursos.publicar');
 
+//perfil del instructor
 Route::get('/perfil', function () {
     return view('tutor.perfil'); 
 })->name('tutor.perfil');
-
-Route::get('/admin/cursos/{curso}/alumnos', [AlumnosCursoControllerr::class, 'index'])
-    ->name('admin.cursos.alumnos.index')
-    ->middleware(['auth']); // Asegúrate de tener el middleware de autenticación
