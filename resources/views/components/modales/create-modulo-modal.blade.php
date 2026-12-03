@@ -4,7 +4,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
-            <form action="{{ route('admin.modulos.store') }}" method="POST">
+            <form id="formCrearModulo" action="{{ route('admin.modulos.store') }}" method="POST">
                 @csrf
 
                 <input type="hidden" name="curso_id" value="{{ $cursoId }}">
@@ -56,8 +56,9 @@
                 <!-- Footer -->
                 <div class="ui-modal-footer d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-light border px-4 rounded-3 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-ui-submit">
-                        <i class="bi bi-save me-1"></i> Guardar Módulo
+                    <button type="submit" id="btnSubmitCrearModulo" class="btn btn-ui-submit">
+                        <i class="bi bi-save me-1"></i>
+                        <span class="btn-text">Guardar Módulo</span>
                     </button>
                 </div>
             </form>
@@ -65,3 +66,45 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function () {
+        if (window.__modalCrearModuloInit) return;
+        window.__modalCrearModuloInit = true;
+
+        const form = document.getElementById('formCrearModulo');
+        const btnSubmit = document.getElementById('btnSubmitCrearModulo');
+
+        function resetearBoton() {
+            if (!btnSubmit) return;
+            btnSubmit.disabled = false;
+            btnSubmit.dataset.submitting = '0';
+            const label = btnSubmit.querySelector('.btn-text');
+            if (label) label.textContent = 'Guardar Módulo';
+        }
+
+        document.addEventListener('show.bs.modal', function (event) {
+            if (event.target.id === 'modalCrearModulo') {
+                resetearBoton();
+            }
+        });
+
+        if (form && btnSubmit) {
+            form.addEventListener('submit', function (e) {
+                if (btnSubmit.dataset.submitting === '1') {
+                    e.preventDefault();
+                    return;
+                }
+
+                if (!form.checkValidity()) {
+                    return;
+                }
+
+                btnSubmit.dataset.submitting = '1';
+                btnSubmit.disabled = true;
+                const label = btnSubmit.querySelector('.btn-text');
+                if (label) label.textContent = 'Guardando…';
+            });
+        }
+    })();
+</script>

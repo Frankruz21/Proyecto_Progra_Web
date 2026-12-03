@@ -1,4 +1,5 @@
 @extends('layouts.tutor')
+@section('page-hero') @endsection
 
 @section('title', 'Mi Perfil - Tutor')
 @section('page-title', 'Mi perfil')

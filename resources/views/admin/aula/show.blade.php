@@ -1,8 +1,8 @@
-@extends('layouts.aula')
-
-@section('title', 'Vista Previa del Aula')
-
+@extends('layouts.tutor')
+@section('title', 'Vista previa Aula')
+@section('page-title', 'Modulos')
 @section('content')
+
 @php
     $modulosActivos = $curso->modulos->filter(fn ($m) => (bool) $m->activo);
     $totalLecciones = $modulosActivos->flatMap->lecciones->count();
@@ -24,7 +24,7 @@
     :imagenFondo="$curso->portada ? asset('storage/' . $curso->portada) : null"
     :urlVideo="$leccionActual->url_contenido ?? null"
     :curso="$curso"
-    :instructor="$curso->instructor?->name ?? 'Instructor'"
+    :instructor="$curso->instructor?->name ?? 'Tú'"
 />
 
     {{-- ============  filtro de mudolos y kpis ============ --}}

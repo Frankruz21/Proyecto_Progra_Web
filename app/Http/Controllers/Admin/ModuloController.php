@@ -8,6 +8,7 @@ use App\Models\Modulo;
 use App\Models\Recurso;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\Matricula;
 
 class ModuloController extends Controller
 {
@@ -28,10 +29,15 @@ class ModuloController extends Controller
         $cursos = $this->cursosParaSelect();
 
         $cursoSeleccionado = $request->filled('curso_id')
-            ? Curso::find($request->curso_id)
+            ? Curso::withCount('matriculas')->find($request->curso_id)
             : null;
 
-        return view('admin.modulos.index', compact('modulos', 'cursos', 'cursoSeleccionado'));
+        // Curso elegido: sus matrículas. Sin curso ("Todos"): el total
+        $totalEstudiantes = $cursoSeleccionado
+            ? $cursoSeleccionado->matriculas_count
+            : Matricula::count();
+
+        return view('admin.modulos.index', compact('modulos', 'cursos', 'cursoSeleccionado', 'totalEstudiantes'));
     }
 
     private function reglas(Request $request, ?Modulo $modulo = null): array

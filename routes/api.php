@@ -8,6 +8,11 @@ use App\Http\Controllers\Api\LeccionController;
 use App\Http\Controllers\Api\CursoEstudianteController;
 use App\Http\Controllers\Api\CursoCatalogoController;
 
+//examens
+use App\Http\Controllers\Api\ExamenController;
+use App\Http\Controllers\Api\PreguntaExamenController;
+use App\Http\Controllers\Api\AlumnosCursoControllerr;
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -29,3 +34,13 @@ Route::prefix('catalogo')->group(function () {
     Route::get('/filtros', [CursoCatalogoController::class, 'filtros'])->name('api.catalogo.filtros.index');
 });
 
+
+//examenes
+Route::apiResource('examenes', ExamenController::class)
+    ->parameters(['examenes' => 'examen']);
+
+Route::apiResource('examenes.preguntas', PreguntaExamenController::class)
+    ->shallow()
+    ->parameters(['examenes' => 'examen']);
+
+Route::get('cursos/{curso}/estudiantes', [AlumnosCursoControllerr::class, 'index']);

@@ -67,7 +67,9 @@
                                         </button>
                                         <!-- Botón Editar -->
                                         <button type="button" class="btn btn-sm btn-outline-primary btn-editar-leccion"
-                                                data-bs-toggle="modal" data-bs-target="#modalCrearLeccion"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEditarLeccion"
+                                                data-modulo-titulo="{{ ($modulo->curso->titulo ?? 'Curso') . ' - ' . $modulo->titulo }}"
                                                 data-leccion="{{ json_encode($leccion) }}">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
@@ -81,7 +83,7 @@
                             </td>
                         </tr>
 
-                        <!-- FILA OCULTA: SUBLISTA DE RECURSOS (no aplica a exámenes) -->
+                        <!-- sub lista de recrusos no aplica a exámenes -->
                         @unless($esExamen)
                             <tr class="d-none fila-recursos" id="recursos-leccion-{{ $leccion->id }}">
                                 <td></td>

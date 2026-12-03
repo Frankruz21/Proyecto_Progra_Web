@@ -1,8 +1,18 @@
-@extends('layouts.admin')
-
+@extends('layouts.tutor')
 @section('title', 'Gestión de Módulos')
-
+@section('page-title', 'Modulos')
 @section('content')
+
+<x-tarjetas
+    titulo="Módulos"
+    descripcion="Administra las unidades temáticas, lecciones y evaluaciones del curso."
+    :items="[
+        ['icono' => 'bi-collection-play', 'imagen' => null, 'texto' => 'Lecciones', 'destacado' => false],
+        ['icono' => 'bi-layers-fill', 'imagen' => null, 'texto' => 'Módulos', 'destacado' => true],
+        ['icono' => 'bi-ui-checks', 'imagen' => null, 'texto' => 'Exámenes', 'destacado' => false],
+    ]"
+/>
+
 <div class="container-fluid py-4">
 
     <!-- SECCION DE KPIs -->
@@ -25,10 +35,10 @@
         </div>
         <div class="col-md-4">
             <x-atomics.kpi-card
-                titulo="CURSO"
-                :valor="$cursoSeleccionado->titulo ?? 'Todos'"
-                colorFondo="#A0C878"
-                textoInferior="Curso actual"
+                titulo="ESTUDIANTES"
+                :valor="$totalEstudiantes"
+                colorFondo="#3b8d82"
+                :textoInferior="$cursoSeleccionado ? 'Matriculados en este curso' : 'Matriculados en total'"
             />
         </div>
     </div>
@@ -107,14 +117,68 @@
     <x-modales.create-modulo-modal />
 @endif
 
+<x-modales.edit-modulo-modal :cursos="$cursos ?? collect()" />
 <x-modales.create-leccion-modal />
 <x-modales.create-recurso-modal />
+<x-modales.edit-leccion-modal />
 
-@if ($errors->any())
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            new bootstrap.Modal(document.getElementById('modalCrearModulo')).show();
+@php
+    $modulosData = $modulos->getCollection()->mapWithKeys(fn($m) => [
+        $m->id => [
+            'id' => $m->id,
+            'curso_id' => $m->curso_id,
+            'titulo' => $m->titulo,
+            'descripcion' => $m->descripcion,
+            'orden' => $m->orden,
+            'activo' => (bool) $m->activo,
+            'url' => route('admin.modulos.update', $m),
+        ],
+    ]);
+@endphp
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modulosMap = @json($modulosData);
+    const modalEl = document.getElementById('modalEditarModulo');
+    const formEl = document.getElementById('formEditarModulo');
+
+    if (modalEl && formEl) {
+        document.addEventListener('click', function (e) {
+            const trigger = e.target.closest('[data-bs-target="#modalEditarModulo"], a[href*="/modulos/"][href$="/edit"]');
+            if (!trigger) return;
+
+            let moduloId = trigger.getAttribute('data-modulo-id');
+            if (!moduloId && trigger.getAttribute('href')) {
+                const match = trigger.getAttribute('href').match(/\/modulos\/(\d+)\/edit/);
+                if (match) moduloId = match[1];
+            }
+
+            const data = modulosMap[moduloId];
+            if (!data) return;
+
+            if (trigger.tagName === 'A') {
+                e.preventDefault();
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
+            formEl.action = data.url;
+
+            const cursoSelect = document.getElementById('edit_modulo_curso_id');
+            if (cursoSelect && data.curso_id) cursoSelect.value = data.curso_id;
+
+            document.getElementById('edit_modulo_titulo').value = data.titulo ?? '';
+            document.getElementById('edit_modulo_descripcion').value = data.descripcion ?? '';
+            document.getElementById('edit_modulo_orden').value = data.orden ?? 1;
+            document.getElementById('edit_modulo_activo').checked = Boolean(data.activo);
         });
-    </script>
-@endif
+    }
+
+    @if ($errors->any())
+        const crearModal = document.getElementById('modalCrearModulo');
+        if (crearModal) {
+            bootstrap.Modal.getOrCreateInstance(crearModal).show();
+        }
+    @endif
+});
+</script>
 @endsection
