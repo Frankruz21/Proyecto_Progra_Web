@@ -8,7 +8,10 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\Aula\AulaController;
 use App\Models\Curso;
+use App\Models\Examen;
 use App\Http\Controllers\Student;
+use App\Http\Controllers\Api\AlumnosCursoControllerr;
+
 Route::prefix('admin')->name('admin.')->group(function () {
     
     Route::get('/dashboard', function () {
@@ -34,9 +37,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/aula/{curso_id}/{leccion_id?}', [AulaController::class, 'show'])
         ->name('aula.show');
 
-    //Route::view('/examenes/crear', 'examenes.crear')->name('examenes.crear');
+    // EXÁMENES (crear / editar el examen de una lección)
     Route::get('lecciones/{leccion}/examen', function ($leccion) {
-        return view('admin.examenes.crear', ['leccionId' => $leccion]);
+        $examen = Examen::where('leccion_id', $leccion)
+            ->with([
+                'preguntas' => fn ($q) => $q->orderBy('id'),
+                'preguntas.opciones' => fn ($q) => $q->orderBy('id'),
+            ])
+            ->first();
+
+        return view('admin.examenes.crear', ['leccionId' => $leccion, 'examen' => $examen]);
     })->name('examenes.crear');
 });
 
@@ -120,3 +130,7 @@ Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publica
 Route::get('/perfil', function () {
     return view('tutor.perfil'); 
 })->name('tutor.perfil');
+
+Route::get('/admin/cursos/{curso}/alumnos', [AlumnosCursoControllerr::class, 'index'])
+    ->name('admin.cursos.alumnos.index')
+    ->middleware(['auth']); // Asegúrate de tener el middleware de autenticación

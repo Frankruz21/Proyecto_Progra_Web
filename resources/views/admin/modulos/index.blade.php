@@ -1,8 +1,18 @@
-@extends('layouts.admin')
-
+@extends('layouts.tutor')
 @section('title', 'Gestión de Módulos')
-
+@section('page-title', 'Modulos')
 @section('content')
+
+<x-tarjetas
+    titulo="Módulos"
+    descripcion="Administra las unidades temáticas, lecciones y evaluaciones del curso."
+    :items="[
+        ['icono' => 'bi-collection-play', 'imagen' => null, 'texto' => 'Lecciones', 'destacado' => false],
+        ['icono' => 'bi-layers-fill', 'imagen' => null, 'texto' => 'Módulos', 'destacado' => true],
+        ['icono' => 'bi-ui-checks', 'imagen' => null, 'texto' => 'Exámenes', 'destacado' => false],
+    ]"
+/>
+
 <div class="container-fluid py-4">
 
     <!-- SECCION DE KPIs -->
@@ -25,10 +35,10 @@
         </div>
         <div class="col-md-4">
             <x-atomics.kpi-card
-                titulo="CURSO"
-                :valor="$cursoSeleccionado->titulo ?? 'Todos'"
-                colorFondo="#A0C878"
-                textoInferior="Curso actual"
+                titulo="ESTUDIANTES"
+                :valor="$totalEstudiantes"
+                colorFondo="#3b8d82"
+                :textoInferior="$cursoSeleccionado ? 'Matriculados en este curso' : 'Matriculados en total'"
             />
         </div>
     </div>

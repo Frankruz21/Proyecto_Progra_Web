@@ -5,13 +5,19 @@
 
 @section('content')
 
+<x-tarjetas
+    titulo="Mis Cursos"
+    descripcion="Crea, organiza y administra tus cursos, revisa su estructura y acompaña a tus estudiantes."
+    :items="[
+        ['icono' => 'bi-journal-plus', 'imagen' => null, 'texto' => 'Crear', 'destacado' => false],
+        ['icono' => 'bi-book-half', 'imagen' => null, 'texto' => 'Cursos', 'destacado' => true],
+        ['icono' => 'bi-people-fill', 'imagen' => null, 'texto' => 'Alumnos', 'destacado' => false],
+    ]"
+/>
+
 <div class="container-fluid py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold text-dark mb-1">Mis Cursos</h2>
-            <p class="text-muted mb-0">Gestiona los cursos que estás impartiendo</p>
-        </div>
         <x-atomics.expand-button
             texto="Nuevo Curso"
             data-bs-toggle="modal"
