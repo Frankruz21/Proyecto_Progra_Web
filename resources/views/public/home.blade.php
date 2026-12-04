@@ -433,7 +433,7 @@
 
             <div class="text-center mt-3">
 
-                <a href="{{ route('catalogo.demo') }}" class="btn btn-unilearning-outline">
+                <a href="{{ route('catalogo.index') }}" class="btn btn-unilearning-outline">
                     Ver todos los cursos
                     <i class="bi bi-arrow-right ms-2"></i>
                 </a>
