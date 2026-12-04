@@ -1,4 +1,12 @@
-@extends('layouts.public')
+@extends(
+    auth()->check()
+        ? (auth()->user()->tieneRol('Instructor')
+            ? 'layouts.tutor'
+            : (auth()->user()->tieneRol('Usuario')
+                ? 'layouts.student'
+                : 'layouts.public'))
+        : 'layouts.public'
+)
 
 @section('title', 'Catálogo de Cursos | UniLearning')
 

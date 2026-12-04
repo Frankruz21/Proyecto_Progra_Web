@@ -1,4 +1,8 @@
-@extends('layouts.student')
+@extends(
+    auth()->check() && auth()->user()->tieneRol('Instructor')
+        ? 'layouts.tutor'
+        : 'layouts.student'
+)
 
 @section('title', 'Mis cursos')
 
