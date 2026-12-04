@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Solicitud_Instructor extends Model
 {
+    protected $table = 'solicitud_instructores';
     protected $fillable = [
         'primer_nombre',
         'segundo_nombre',

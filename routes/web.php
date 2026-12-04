@@ -12,12 +12,18 @@ use App\Models\Curso;
 use App\Models\Examen;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Api\AlumnosCursoController;
+use App\Http\Controllers\Manager\DashboardController;
+
+//Rutas Administrador (Manager)
+Route::middleware('auth')->prefix('manager')->name('manager.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
+
+    });
+
+//Rutas para instructores
 
 Route::prefix('admin')->name('admin.')->group(function () {
-
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
 
     //CURSOS
     Route::resource('cursos', CursoController::class)->except(['create']);

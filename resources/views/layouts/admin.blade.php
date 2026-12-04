@@ -393,7 +393,7 @@
     {{-- SIDEBAR --}}
     <aside class="admin-sidebar" id="adminSidebar">
 
-        <a href="{{ route('admin.dashboard') }}" class="admin-brand">
+        <a href="{{ route('manager.dashboard') }}" class="admin-brand">
             <div class="admin-brand-icon">
                 <i class="bi bi-mortarboard-fill"></i>
             </div>
@@ -408,8 +408,8 @@
 
             <div class="admin-menu-label">GENERAL</div>
 
-            <a href="{{ route('admin.dashboard') }}"
-               class="admin-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <a href="{{ route('manager.dashboard') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.dashboard') ? 'active' : '' }}">
                 <i class="bi bi-grid-1x2-fill"></i>
                 Dashboard
             </a>
@@ -610,4 +610,3 @@
 
 </body>
 </html>
-```
