@@ -110,6 +110,28 @@
                     {{ $modulos->links() }}
                 </div>
             @endif
+
+            @if($cursoSeleccionado)
+            <div class="mt-5">
+                <h4 class="fw-bold mb-3" style="color:#0f3d5e;">Testimonios</h4>
+                <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <x-testimonio-card
+                        nombre="Samantha Lusan"
+                        correo="samantha@icloud.com"
+                        fecha="2026-12-02 10:12"
+                        texto="Excelente curso, los módulos están muy bien explicados."
+                        :calificacion="5"
+                    />
+                    <x-testimonio-card
+                        nombre="Samantha Lusan"
+                        correo="samantha@icloud.com"
+                        fecha="2026-12-02 10:12"
+                        texto="Excelente curso, los módulos están muy bien explicados."
+                        :calificacion="5"
+                    />
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 </div>

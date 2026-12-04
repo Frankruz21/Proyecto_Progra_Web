@@ -97,6 +97,39 @@
             @endforelse
         </div>
     </section>
+    <section>
+
+    {{--testimonios --}}
+    <section>
+        <div class="mt-5">
+            <h4 class="fw-bold mb-3" style="color:#0f3d5e;">Testimonios</h4>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                @forelse($testimonios as $testimonio)
+                    @php
+                        $autor = $testimonio->user;
+                        $nombreAutor = $autor?->nombre_completo
+                            ?: trim(($autor->primer_nombre ?? '') . ' ' . ($autor->primer_apellido ?? ''))
+                            ?: 'Estudiante';
+                    @endphp
+
+                    <x-testimonio-card
+                        :nombre="$nombreAutor"
+                        :correo="$autor->email ?? null"
+                        :fecha="$testimonio->created_at"
+                        :texto="$testimonio->texto ?? ''"
+                        :foto="$autor->fotografia ?? null"
+                        :calificacion="$testimonio->calificacion"
+                        :aprobado="(bool) $testimonio->aprobado"
+                        :ruta-aprobar="route('admin.testimonios.aprobar', $testimonio)"
+                        :ruta-eliminar="route('admin.testimonios.destroy', $testimonio)"
+                    />
+                @empty
+                    <p class="text-muted small mb-0">No hay testimonios registrados en este curso.</p>
+                @endforelse
+            </div>
+        </div>
+    </section>
 
 </div>
 @endsection

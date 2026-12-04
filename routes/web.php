@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ModuloController;
 use App\Http\Controllers\Admin\LeccionController;
+use App\Http\Controllers\Admin\TestimonioController;
 use App\Http\Controllers\Cursos\CursoController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\LoginController;
@@ -29,6 +30,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('cursos/{curso}/estudiantes/data', [AlumnosCursoController::class, 'index'])
             ->name('cursos.estudiantes.data');
+    });
+
+    // TESTIMONIOS
+    Route::middleware('auth')->group(function () {
+        Route::patch('/testimonios/{testimonio}/aprobar', [TestimonioController::class, 'aprobar'])
+            ->name('testimonios.aprobar');
+
+        Route::delete('/testimonios/{testimonio}', [TestimonioController::class, 'destroy'])
+            ->name('testimonios.destroy');
     });
 
     //MODULOS
@@ -137,5 +147,5 @@ Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publica
 
 //perfil del instructor
 Route::get('/perfil', function () {
-    return view('tutor.perfil'); 
+    return view('tutor.perfil');
 })->name('tutor.perfil');
