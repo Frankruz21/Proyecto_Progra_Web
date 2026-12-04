@@ -396,6 +396,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const apiUrl = @json(route('api.catalogo.cursos.index'));
     const filtrosUrl = @json(route('api.catalogo.filtros.index'));
+    const urlBaseDetalle = @json(route('catalogo.show', ['slug' => '__SLUG__']));
 
     const searchForm = document.getElementById('catalog-search-form');
     const inputBuscar = document.getElementById('filtro-buscar');
@@ -439,6 +440,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function renderizarTarjeta(curso) {
         const fragment = cardTemplate.content.cloneNode(true);
+        const identificador = curso.slug || curso.id;
 
         const imgEl = fragment.querySelector('[data-card-portada]');
         const overlayEl = fragment.querySelector('[data-card-overlay]');
@@ -482,7 +484,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         duracionEl.textContent = `${curso.duracion_horas ?? 0} horas`;
         modalidadEl.textContent = curso.modalidad || 'Online';
         precioEl.textContent = curso.precio_formateado || 'L 0';
-        urlEl.href = curso.url_detalle || '#';
+        urlEl.href = curso.url_detalle
+            || (identificador ? urlBaseDetalle.replace('__SLUG__', encodeURIComponent(identificador)) : '#');
 
         return fragment;
     }

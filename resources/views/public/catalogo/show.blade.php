@@ -1,7 +1,6 @@
-
 @extends('layouts.public')
 
-@section('title', 'Detalle del Curso | UniLearning')
+@section('title', ($curso->titulo ?? 'Detalle del Curso') . ' | UniLearning')
 
 @section('content')
 
@@ -163,9 +162,16 @@
         align-items: center;
         justify-content: center;
         position: relative;
+        overflow: hidden;
     }
 
-    .detail-course-cover i {
+    .detail-course-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .detail-course-cover i.cover-icon {
         font-size: 5rem;
         color: rgba(255,255,255,.9);
     }
@@ -291,6 +297,13 @@
         justify-content: center;
         font-size: 1.5rem;
         font-weight: 900;
+        overflow: hidden;
+    }
+
+    .detail-instructor-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     .detail-instructor-info h4 {
@@ -356,6 +369,18 @@
         color: #27667B;
     }
 
+    .detail-lesson-exam-badge {
+        background: #EEF6E3;
+        color: #143D60;
+        font-size: .75rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
     .detail-lesson-duration {
         margin-left: auto;
         font-size: .8rem;
@@ -384,6 +409,14 @@
 
     .detail-back-link:hover {
         color: #143D60;
+    }
+
+    .detail-testimonial-card {
+        background: #F5F7FA;
+        border: 1px solid #E8EDF2;
+        border-radius: 14px;
+        padding: 18px;
+        margin-bottom: 12px;
     }
 
     @media (max-width: 991px) {
@@ -417,6 +450,29 @@
     }
 </style>
 
+@php
+    $instructorPerfil = $curso->instructor;
+    $instructorUser = $instructorPerfil?->user;
+    $nombreInstructor = $instructorUser?->nombre_completo ?: 'Instructor UniLearning';
+    $inicialesInstructor = collect(explode(' ', $nombreInstructor))
+        ->filter()
+        ->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))
+        ->take(2)
+        ->implode('');
+
+    // Convertir objetivos y requisitos (si vienen como texto separado por saltos de línea o JSON/array)
+    $listaObjetivos = is_array($curso->objetivos)
+        ? $curso->objetivos
+        : array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $curso->objetivos)));
+
+    $listaRequisitos = is_array($curso->requisitos)
+        ? $curso->requisitos
+        : array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $curso->requisitos)));
+
+    $testimonios = $curso->testimonios_aprobados ?? collect();
+    $rutaAprendizaje = $curso->rutaAprendizaje ?? $curso->ruta_aprendizaje ?? null;
+@endphp
+
 <div class="course-detail-page">
 
     {{-- HERO --}}
@@ -424,37 +480,44 @@
         <div class="detail-container">
 
             <div class="detail-breadcrumb">
-                <a href="/">Inicio</a>
+                <a href="{{ route('public.home') }}">Inicio</a>
                 <span class="mx-2">/</span>
-                <a href="#">Catálogo</a>
+                <a href="{{ route('catalogo.index') }}">Catálogo</a>
                 <span class="mx-2">/</span>
-                <span>Detalle del curso</span>
+                <span>{{ $curso->titulo }}</span>
             </div>
 
             <div class="detail-category">
-                Programación
+                {{ $curso->categoria->nombre ?? 'Curso' }}
+                @if ($rutaAprendizaje)
+                    · Ruta: {{ $rutaAprendizaje->nombre }}
+                @endif
             </div>
 
             <h1 class="detail-title">
-                Introducción al Desarrollo Web
+                {{ $curso->titulo }}
             </h1>
 
-            <p class="detail-description-short">
-                Aprende desde cero a crear páginas web modernas utilizando
-                HTML, CSS y JavaScript, desarrollando tus habilidades para
-                comenzar en el mundo del desarrollo web.
-            </p>
+            @if ($curso->descripcion_corta)
+                <p class="detail-description-short">
+                    {{ $curso->descripcion_corta }}
+                </p>
+            @endif
 
             <div class="detail-info-row">
-                <span>
-                    <i class="bi bi-bar-chart-fill"></i>
-                    Principiante
-                </span>
+                @if ($curso->nivel)
+                    <span>
+                        <i class="bi bi-bar-chart-fill"></i>
+                        {{ $curso->nivel->nombre }}
+                    </span>
+                @endif
 
-                <span>
-                    <i class="bi bi-clock-fill"></i>
-                    20 horas
-                </span>
+                @if ($curso->duracion_horas)
+                    <span>
+                        <i class="bi bi-clock-fill"></i>
+                        {{ $curso->duracion_horas }} horas
+                    </span>
+                @endif
 
                 <span>
                     <i class="bi bi-play-circle-fill"></i>
@@ -479,87 +542,81 @@
 
                 <div class="detail-content-card">
 
+                    {{-- RUTA DE APRENDIZAJE--}}
+                    @if ($rutaAprendizaje)
+                        <section class="detail-section">
+                            <h2 class="detail-section-title">
+                                <i class="bi bi-signpost-split"></i>
+                                Ruta de aprendizaje
+                            </h2>
+                            <div class="detail-requirements-box">
+                                <strong class="d-block text-[#143D60] mb-1">{{ $rutaAprendizaje->nombre }}</strong>
+                                @if ($rutaAprendizaje->descripcion)
+                                    <p class="detail-text mb-0">{{ $rutaAprendizaje->descripcion }}</p>
+                                @endif
+                            </div>
+                        </section>
+                    @endif
+
                     {{-- DESCRIPCIÓN --}}
-                    <section class="detail-section">
-                        <h2 class="detail-section-title">
-                            <i class="bi bi-book"></i>
-                            Sobre este curso
-                        </h2>
+                    @if ($curso->descripcion)
+                        <section class="detail-section">
+                            <h2 class="detail-section-title">
+                                <i class="bi bi-book"></i>
+                                Sobre este curso
+                            </h2>
 
-                        <p class="detail-text">
-                            Este curso está diseñado para personas que desean
-                            dar sus primeros pasos en el desarrollo web.
-                            Aprenderás los conceptos fundamentales que permiten
-                            construir páginas web y comprender cómo funciona
-                            la tecnología detrás de los sitios que utilizamos
-                            todos los días.
-                        </p>
-
-                        <p class="detail-text">
-                            A través de explicaciones, ejemplos y ejercicios
-                            prácticos, podrás construir tus primeras páginas
-                            utilizando HTML, aplicar estilos con CSS e
-                            incorporar interactividad con JavaScript.
-                        </p>
-                    </section>
+                            <div class="detail-text">
+                                {!! nl2br(e($curso->descripcion)) !!}
+                            </div>
+                        </section>
+                    @endif
 
                     {{-- OBJETIVOS --}}
-                    <section class="detail-section">
-                        <h2 class="detail-section-title">
-                            <i class="bi bi-bullseye"></i>
-                            ¿Qué aprenderás?
-                        </h2>
+                    @if (count($listaObjetivos) > 0)
+                        <section class="detail-section">
+                            <h2 class="detail-section-title">
+                                <i class="bi bi-bullseye"></i>
+                                ¿Qué aprenderás?
+                            </h2>
 
-                        <ul class="detail-list">
-                            <li>
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>Comprender los fundamentos de la estructura de una página web.</span>
-                            </li>
-
-                            <li>
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>Crear contenido utilizando HTML.</span>
-                            </li>
-
-                            <li>
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>Diseñar páginas web utilizando CSS.</span>
-                            </li>
-
-                            <li>
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>Agregar interactividad básica mediante JavaScript.</span>
-                            </li>
-
-                            <li>
-                                <i class="bi bi-check-circle-fill"></i>
-                                <span>Construir un pequeño proyecto web desde cero.</span>
-                            </li>
-                        </ul>
-                    </section>
+                            <ul class="detail-list">
+                                @foreach ($listaObjetivos as $objetivo)
+                                    <li>
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>{{ $objetivo }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
 
                     {{-- INSTRUCTOR --}}
-                    <section class="detail-section">
-                        <h2 class="detail-section-title">
-                            <i class="bi bi-person-video3"></i>
-                            Tu instructor
-                        </h2>
+                    @if ($instructorPerfil)
+                        <section class="detail-section">
+                            <h2 class="detail-section-title">
+                                <i class="bi bi-person-video3"></i>
+                                Instructor
+                            </h2>
 
-                        <div class="detail-instructor-card">
-                            <div class="detail-instructor-avatar">
-                                JD
+                            <div class="detail-instructor-card">
+                                <div class="detail-instructor-avatar">
+                                    @if ($instructorUser?->fotografia)
+                                        <img src="{{ asset('storage/' . $instructorUser->fotografia) }}" alt="{{ $nombreInstructor }}">
+                                    @else
+                                        {{ $inicialesInstructor ?: 'IN' }}
+                                    @endif
+                                </div>
+
+                                <div class="detail-instructor-info">
+                                    <h4>{{ $nombreInstructor }}</h4>
+                                    <p>{{ $instructorPerfil->especialidad ?? 'Instructor especialista' }}</p>
+                                </div>
                             </div>
+                        </section>
+                    @endif
 
-                            <div class="detail-instructor-info">
-                                <h4>Instructor de ejemplo</h4>
-                                <p>
-                                    Especialista en desarrollo web y tecnologías digitales.
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    {{-- CONTENIDO --}}
+                    {{-- CONTENIDO DEL CURSO - MÓDULOS, LECCIONES Y NOMBRE DE EXÁMENES --}}
                     <section class="detail-section">
                         <h2 class="detail-section-title">
                             <i class="bi bi-list-check"></i>
@@ -567,168 +624,130 @@
                         </h2>
 
                         <p class="detail-text mb-4">
-                            Conoce los módulos y las lecciones que forman parte
-                            de este curso.
+                            Conoce los módulos, lecciones y evaluaciones que forman parte de este curso
+                            ({{ $modulosMeta['total_modulos'] ?? $curso->modulos->count() }} módulos en total).
                         </p>
 
-                        {{-- MÓDULO 1 --}}
-                        <div class="detail-module">
-                            <div class="detail-module-header">
-                                <h4>
-                                    Módulo 1: Fundamentos de la Web
-                                </h4>
+                        @forelse ($curso->modulos as $modulo)
+                            @php
+                                $totalMinutos = $modulo->lecciones->sum('duracion_min');
+                                $horasModulo = round($totalMinutos / 60, 1);
+                            @endphp
 
-                                <span>3 lecciones · 3 horas</span>
-                            </div>
-
-                            <div class="detail-module-lessons">
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Introducción al desarrollo web</span>
-                                    <span class="detail-lesson-duration">45 min</span>
+                            <div class="detail-module">
+                                <div class="detail-module-header">
+                                    <h4>{{ $modulo->titulo }}</h4>
+                                    <span>
+                                        {{ $modulo->lecciones->count() }} {{ $modulo->lecciones->count() === 1 ? 'lección' : 'lecciones' }}
+                                        @if ($totalMinutos > 0)
+                                            · {{ $totalMinutos >= 60 ? $horasModulo . ' h' : $totalMinutos . ' min' }}
+                                        @endif
+                                    </span>
                                 </div>
 
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>¿Cómo funciona Internet?</span>
-                                    <span class="detail-lesson-duration">60 min</span>
-                                </div>
+                                <div class="detail-module-lessons">
+                                    @forelse ($modulo->lecciones as $leccion)
+                                        <div class="detail-lesson">
+                                            <i class="bi {{ $leccion->tipo === 'video' ? 'bi-play-circle' : 'bi-file-earmark-text' }}"></i>
+                                            <span>{{ $leccion->titulo }}</span>
 
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Herramientas para desarrollar</span>
-                                    <span class="detail-lesson-duration">75 min</span>
-                                </div>
-                            </div>
-                        </div>
+                                            @if ($leccion->examen)
+                                                <span class="detail-lesson-exam-badge">
+                                                    <i class="bi bi-ui-checks"></i>
+                                                    Examen: {{ $leccion->examen->nombre ?? $leccion->examen->titulo ?? 'Evaluación' }}
+                                                </span>
+                                            @endif
 
-                        {{-- MÓDULO 2 --}}
-                        <div class="detail-module">
-                            <div class="detail-module-header">
-                                <h4>
-                                    Módulo 2: HTML
-                                </h4>
-
-                                <span>3 lecciones · 5 horas</span>
-                            </div>
-
-                            <div class="detail-module-lessons">
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Estructura básica de HTML</span>
-                                    <span class="detail-lesson-duration">90 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Elementos y etiquetas</span>
-                                    <span class="detail-lesson-duration">90 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Formularios y enlaces</span>
-                                    <span class="detail-lesson-duration">120 min</span>
+                                            @if ($leccion->duracion_min)
+                                                <span class="detail-lesson-duration">{{ $leccion->duracion_min }} min</span>
+                                            @endif
+                                        </div>
+                                    @empty
+                                        <div class="detail-lesson text-muted">
+                                            <span>Sin lecciones registradas en este módulo.</span>
+                                        </div>
+                                    @endforelse
                                 </div>
                             </div>
-                        </div>
+                        @empty
+                            <p class="detail-text">Este curso aún no tiene módulos publicados.</p>
+                        @endforelse
 
-                        {{-- MÓDULO 3 --}}
-                        <div class="detail-module">
-                            <div class="detail-module-header">
-                                <h4>
-                                    Módulo 3: CSS
-                                </h4>
+                        @if (($modulosMeta['last_page'] ?? 1) > 1)
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                @if (($modulosMeta['current_page'] ?? 1) > 1)
+                                    <a href="{{ request()->fullUrlWithQuery(['page' => $modulosMeta['current_page'] - 1]) }}" class="btn btn-sm btn-outline-secondary">
+                                        &laquo; Módulos anteriores
+                                    </a>
+                                @else
+                                    <span></span>
+                                @endif
 
-                                <span>3 lecciones · 6 horas</span>
+                                <span class="text-muted small">
+                                    Página {{ $modulosMeta['current_page'] }} de {{ $modulosMeta['last_page'] }}
+                                </span>
+
+                                @if (($modulosMeta['current_page'] ?? 1) < ($modulosMeta['last_page'] ?? 1))
+                                    <a href="{{ request()->fullUrlWithQuery(['page' => $modulosMeta['current_page'] + 1]) }}" class="btn btn-sm btn-outline-secondary">
+                                        Siguientes módulos &raquo;
+                                    </a>
+                                @endif
                             </div>
-
-                            <div class="detail-module-lessons">
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Introducción a CSS</span>
-                                    <span class="detail-lesson-duration">90 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Colores, fuentes y estilos</span>
-                                    <span class="detail-lesson-duration">120 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Diseño adaptable</span>
-                                    <span class="detail-lesson-duration">150 min</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- MÓDULO 4 --}}
-                        <div class="detail-module">
-                            <div class="detail-module-header">
-                                <h4>
-                                    Módulo 4: JavaScript y Proyecto
-                                </h4>
-
-                                <span>3 lecciones · 6 horas</span>
-                            </div>
-
-                            <div class="detail-module-lessons">
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Fundamentos de JavaScript</span>
-                                    <span class="detail-lesson-duration">120 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Eventos e interactividad</span>
-                                    <span class="detail-lesson-duration">120 min</span>
-                                </div>
-
-                                <div class="detail-lesson">
-                                    <i class="bi bi-play-circle"></i>
-                                    <span>Proyecto final</span>
-                                    <span class="detail-lesson-duration">120 min</span>
-                                </div>
-                            </div>
-                        </div>
-
+                        @endif
                     </section>
 
                     {{-- REQUISITOS --}}
+                    @if (count($listaRequisitos) > 0)
+                        <section class="detail-section">
+                            <h2 class="detail-section-title">
+                                <i class="bi bi-clipboard-check"></i>
+                                Requisitos
+                            </h2>
+
+                            <div class="detail-requirements-box">
+                                <ul class="detail-list">
+                                    @foreach ($listaRequisitos as $requisito)
+                                        <li>
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            <span>{{ $requisito }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </section>
+                    @endif
+
+                    {{-- TESTIMONIOS --}}
                     <section class="detail-section">
                         <h2 class="detail-section-title">
-                            <i class="bi bi-clipboard-check"></i>
-                            Requisitos
+                            <i class="bi bi-chat-quote"></i>
+                            Testimonios de estudiantes
                         </h2>
 
-                        <div class="detail-requirements-box">
-                            <ul class="detail-list">
-                                <li>
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    <span>No se requiere experiencia previa en programación.</span>
-                                </li>
-
-                                <li>
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    <span>Contar con una computadora y conexión a Internet.</span>
-                                </li>
-
-                                <li>
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    <span>Disposición para aprender y practicar.</span>
-                                </li>
-                            </ul>
-                        </div>
+                        @forelse ($testimonios as $testimonio)
+                            <div class="detail-testimonial-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong style="color: #143D60;">
+                                        {{ $testimonio->user?->nombre_completo ?: 'Estudiante' }}
+                                    </strong>
+                                    <span style="color: #EAB308;">
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            <i class="bi {{ $i <= ($testimonio->calificacion ?? 5) ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                        @endfor
+                                    </span>
+                                </div>
+                                <p class="detail-text mb-0">{{ $testimonio->texto }}</p>
+                            </div>
+                        @empty
+                            <p class="detail-text mb-0">Aún no hay testimonios aprobados para este curso.</p>
+                        @endforelse
                     </section>
 
                 </div>
 
             </div>
 
-            {{-- SIDEBAR DE COMPRA --}}
+            {{-- COMPRAR EL CURSO  --}}
             <div class="col-lg-4">
 
                 <div class="detail-sidebar">
@@ -736,22 +755,28 @@
                     <div class="detail-purchase-card">
 
                         <div class="detail-course-cover">
-                            <i class="bi bi-code-slash"></i>
+                            @if ($curso->portada)
+                                <img src="{{ asset('storage/' . $curso->portada) }}" alt="{{ $curso->titulo }}">
+                            @else
+                                <i class="bi bi-code-slash cover-icon"></i>
+                            @endif
 
-                            <span class="detail-cover-badge">
-                                <i class="bi bi-star-fill me-1"></i>
-                                Curso destacado
-                            </span>
+                            @if ($curso->es_destacado)
+                                <span class="detail-cover-badge">
+                                    <i class="bi bi-star-fill me-1"></i>
+                                    Curso destacado
+                                </span>
+                            @endif
                         </div>
 
                         <div class="detail-purchase-body">
 
                             <div class="detail-price">
-                                L 750.00
+                                {{ (float) $curso->precio > 0 ? 'L ' . number_format((float) $curso->precio, 2) : 'Gratis' }}
                             </div>
 
                             <div class="detail-price-note">
-                                Pago único · Acceso al curso
+                                {{ (float) $curso->precio > 0 ? 'Pago único · Acceso al curso' : 'Acceso gratuito al curso' }}
                             </div>
 
                             <a href="#" class="detail-enroll-btn">
@@ -773,10 +798,12 @@
                                         <span>Contenido en línea</span>
                                     </li>
 
-                                    <li>
-                                        <i class="bi bi-clock"></i>
-                                        <span>20 horas de contenido</span>
-                                    </li>
+                                    @if ($curso->duracion_horas)
+                                        <li>
+                                            <i class="bi bi-clock"></i>
+                                            <span>{{ $curso->duracion_horas }} horas de contenido</span>
+                                        </li>
+                                    @endif
 
                                     <li>
                                         <i class="bi bi-infinity"></i>
@@ -804,9 +831,9 @@
 
         </div>
 
-        {{-- VOLVER AL CATÁLOGO --}}
+        {{-- VOLVER --}}
         <div class="mt-4">
-            <a href="#" class="detail-back-link">
+            <a href="{{ route('catalogo.index') }}" class="detail-back-link">
                 <i class="bi bi-arrow-left"></i>
                 Volver al catálogo
             </a>
