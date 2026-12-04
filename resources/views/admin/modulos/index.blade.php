@@ -1,6 +1,5 @@
 @extends('layouts.tutor')
 @section('title', 'Gestión de Módulos')
-@section('page-title', 'Modulos')
 @section('content')
 
 <x-tarjetas
@@ -115,7 +114,6 @@
     </div>
 </div>
 
-{{ una sola vez por página --}}
 @if($cursoSeleccionado)
     <x-modales.create-modulo-modal :cursoId="$cursoSeleccionado->id" />
 @else
