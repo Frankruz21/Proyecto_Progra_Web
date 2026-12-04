@@ -74,7 +74,7 @@ class User extends Authenticatable
     public function rutaInicio(): string
     {
         return match ($this->rol?->nombre) {
-            'Administrador', 'Gestor Académico' => route('admin.dashboard'),
+            'Administrador' => route('manager.dashboard'),
             'Instructor' => route('admin.cursos.instructor'),
             default => route('student.dashboard'),
         };

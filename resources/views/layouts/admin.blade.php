@@ -416,7 +416,7 @@
 
             <div class="admin-menu-label">GESTIÓN ACADÉMICA</div>
 
-            <a href="{{ route('admin.cursos.index') }}"
+            <a href="{{ route('manager.cursos.index') }}"
                class="admin-nav-link {{ request()->routeIs('admin.cursos.*', 'admin.lecciones.*', 'admin.modulos.*') ? 'active' : '' }}">
                 <i class="bi bi-book-fill"></i>
                 Cursos

@@ -228,6 +228,10 @@
                         <strong>{{ $usuariosPorRol['instructores'] }}</strong>
                     </div>
 
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar" style="width: 0%; background-color: #27667B;"></div>
+                    </div>
+
                     <div class="d-flex justify-content-between mb-2">
                         <span>Administradores</span>
                         <strong>{{ $usuariosPorRol['administradores'] }}</strong>

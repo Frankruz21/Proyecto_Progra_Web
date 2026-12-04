@@ -12,12 +12,30 @@ use App\Models\Curso;
 use App\Models\Examen;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Api\AlumnosCursoController;
-use App\Http\Controllers\Manager\DashboardController;
+use App\Http\Controllers\Manager;
 
 //Rutas Administrador (Manager)
 Route::middleware('auth')->prefix('manager')->name('manager.')->group(function () {
-        Route::get('/dashboard', [DashboardController::class, 'index'])
+        Route::get('/dashboard', [Manager\DashboardController::class, 'index'])
             ->name('dashboard');
+        
+        Route::get('/aula/{curso}/{leccion?}', [Manager\AulaController::class, 'show'])
+            ->name('aula');
+
+        Route::get('/recursos/{recurso}/descargar', [Manager\AulaController::class, 'descargar'])
+            ->name('recursos.descargar');
+        
+        Route::get('/cursos', [Manager\CursoController::class, 'index'])
+            ->name('cursos.index');
+
+        Route::patch('/cursos/{curso}/publicar', [Manager\CursoController::class, 'publicar'])
+            ->name('cursos.publicar');
+
+        Route::patch('/cursos/{curso}/ocultar', [Manager\CursoController::class, 'ocultar'])
+            ->name('cursos.ocultar');
+        
+        Route::patch('/cursos/{curso}/destacar', [Manager\CursoController::class, 'destacar'])
+            ->name('cursos.destacar');
 
     });
 
