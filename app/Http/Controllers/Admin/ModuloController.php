@@ -32,7 +32,7 @@ class ModuloController extends Controller
             ? Curso::withCount('matriculas')->find($request->curso_id)
             : null;
 
-        // Curso elegido: sus matrículas. Sin curso ("Todos"): el total
+        // Curso elegido: sus matrículas
         $totalEstudiantes = $cursoSeleccionado
             ? $cursoSeleccionado->matriculas_count
             : Matricula::count();
@@ -111,7 +111,6 @@ class ModuloController extends Controller
     public function contenido(Modulo $modulo)
     {
         $lecciones = $modulo->lecciones()->orderBy('orden')->get();
-        // Recursos del curso (cambia a modulo_id si cada módulo tiene los suyos)
         $recursos = Recurso::where('curso_id', $modulo->curso_id)->get();
 
         // Devuelve solo el HTML parcial, sin layout

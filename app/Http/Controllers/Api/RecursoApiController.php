@@ -20,7 +20,7 @@ class RecursoApiController extends Controller
 
     public function store(Request $request)
     {
-        // Videos y enlaces son externos (URL); el resto lleva archivo
+        // Videos y enlaces son externos el resto lleva archivo
         $esExterno = in_array($request->input('formato'), ['video', 'enlace'], true);
 
         $request->validate([

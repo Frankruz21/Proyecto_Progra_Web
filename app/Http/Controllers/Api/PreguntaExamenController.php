@@ -13,10 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class PreguntaExamenController extends Controller
 {
-    // Ajusta estos valores a los que uses en la columna `tipo`
     public const TIPOS = ['opcion_multiple', 'completar_espacios'];
 
-    // Reglas reutilizables (también las usa ExamenController con prefijo 'preguntas.*.')
     public static function reglas(string $p = ''): array
     {
         return [
@@ -43,7 +41,7 @@ class PreguntaExamenController extends Controller
         }
     }
 
-    // Crea la pregunta con sus opciones (dentro de la transacción de quien la llame)
+    // Crea la pregunta con sus opciones 
     public static function guardar(Examen $examen, array $datos): PreguntaExamen
     {
         $pregunta = $examen->preguntas()->create(Arr::only($datos, ['enunciado', 'tipo', 'puntaje']));
@@ -75,7 +73,7 @@ class PreguntaExamenController extends Controller
         return response()->json($pregunta->load('opciones'));
     }
 
-    // PUT/PATCH /api/preguntas/{pregunta}  (reemplaza las opciones por las enviadas)
+    // PUT/PATCH /api/preguntas/{pregunta}  
     public function update(Request $request, PreguntaExamen $pregunta)
     {
         $datos = $request->validate(self::reglas());

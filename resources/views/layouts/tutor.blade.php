@@ -214,7 +214,7 @@
                 </a>
             </div>
 
-            {{-- Menú lateral (solo Cursos) --}}
+            {{-- Menú lateral  --}}
             <div class="sidebar-wrapper flex-grow-1">
                 <nav class="mt-2">
                     <ul class="nav sidebar-menu flex-column"
@@ -224,14 +224,13 @@
                         <li class="nav-header">MIS CURSOS</li>
 
                         <li class="nav-item">
-                            {{-- NOTA: Cambia 'admin.cursos.index' por tu ruta real si es diferente --}}
                             <a href="{{ route('admin.cursos.index') }}"
                                class="nav-link {{ request()->routeIs('admin.cursos.*') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-book"></i>
                                 <p>Cursos</p>
                             </a>
                         </li>
-                        {{-- Enlace a Mi Perfil --}}
+                        {{--  Mi Perfil --}}
                         <li class="nav-item me-4">
                             <a href="{{ route('tutor.perfil') }}" class="nav-link nav-link-profile d-flex align-items-center gap-2 {{ request()->routeIs('tutor.perfil') ? 'fw-bold' : '' }}">
                                 <i class="bi bi-person-circle fs-5"></i>
@@ -242,7 +241,6 @@
                 </nav>
             </div>
 
-            {{-- Perfil del Tutor y Cerrar Sesión (Fijado abajo) --}}
             <div class="sidebar-footer border-top border-secondary border-opacity-25 pt-3 pb-3 mt-auto">
                 
                 {{-- Info del Avatar --}}
@@ -266,7 +264,7 @@
                     </div>
                 </div>
 
-                {{-- Botón Cerrar Sesión --}}
+                {{-- Boton Cerrar Sesion --}}
                 <ul class="nav sidebar-menu flex-column">
                     <li class="nav-item">
                         <a href="#" class="nav-link text-danger" 
@@ -294,7 +292,7 @@
                 </div>
             </div>
 
-            {{-- Contenido de cada página --}}
+            {{-- Contenido  --}}
             <div class="app-content">
                 <div class="container-fluid">
 

@@ -22,7 +22,7 @@ class ExamenController extends Controller
         return response()->json($examenes);
     }
 
-    // POST /api/examenes  (botón Publicar: guarda examen + preguntas + opciones)
+    //  guarda examen + preguntas + opciones
     public function store(Request $request)
     {
         $datos = $request->validate([
@@ -60,9 +60,6 @@ class ExamenController extends Controller
         return response()->json($examen->load('leccion', 'preguntas.opciones'));
     }
 
-    // PUT/PATCH /api/examenes/{examen}
-    // Actualiza los datos del examen y, si se envían `preguntas`, las sincroniza:
-    // las que traen id se actualizan, las nuevas se crean y las que no vienen se borran.
     public function update(Request $request, Examen $examen)
     {
         $datos = $request->validate([
@@ -91,12 +88,10 @@ class ExamenController extends Controller
         return response()->json($examen->fresh()->load('preguntas.opciones'));
     }
 
-    // Se conservan los id existentes (importante cuando ya haya intentos/respuestas de estudiantes)
     private function sincronizarPreguntas(Examen $examen, array $preguntas): void
     {
         $idsEnviados = collect($preguntas)->pluck('id')->filter()->all();
 
-        // Preguntas que ya no vienen: borrarlas con sus opciones
         $examen->preguntas()->whereNotIn('id', $idsEnviados)->get()->each(function ($p) {
             $p->opciones()->delete();
             $p->delete();

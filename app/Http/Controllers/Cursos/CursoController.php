@@ -31,7 +31,7 @@ class CursoController extends Controller
         // Si no hay perfil, el id 0 devuelve un paginador vacío
         $instructorId = $this->obtenerPerfilInstructorId() ?? 0;
 
-        // KPIs sobre TODOS los cursos del instructor, en una sola consulta
+        // KPIs sobre todos los cursos del instructor, en una sola consulta
         $resumen = Curso::where('instructor_id', $instructorId)
             ->selectRaw("COUNT(*) as total,
                          SUM(fecha_publicacion IS NOT NULL AND fecha_publicacion <= NOW()) as publicados,
@@ -129,5 +129,12 @@ class CursoController extends Controller
         $curso->delete();
 
         return response()->json(['message' => 'Curso eliminado.']);
+    }
+
+    public function estudiantes(Curso $curso)
+    {
+        abort_unless((int) $curso->instructor_id === $this->obtenerPerfilInstructorId(), 403);
+
+        return view('admin.cursos.estudiantes', compact('curso'));
     }
 }

@@ -19,7 +19,6 @@ class EstudianteCursoService
                 $termino = trim((string) $filtros['buscar']);
 
                 $q->whereHas('user', function ($u) use ($termino) {
-                    // Agrupado para que el OR no rompa la condición de la relación
                     $u->where(function ($s) use ($termino) {
                         $s->where('primer_nombre', 'like', "%{$termino}%")
                             ->orWhere('primer_apellido', 'like', "%{$termino}%")

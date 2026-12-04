@@ -4,12 +4,17 @@
 
 @section('content')
 @php
-    $modulosActivos  = $modulos->filter(fn ($m) => (bool) $m->activo);
-    $totalLecciones  = $modulosActivos->flatMap->lecciones->count();
-    $completadasArr  = $completadas ?? [];
-    $hechas          = count(array_intersect($modulosActivos->flatMap->lecciones->pluck('id')->all(), $completadasArr));
-    $leccionActual   = $actual ?? null;
-    $moduloActual    = $moduloActual ?? ($leccionActual ? $leccionActual->modulo : $modulosActivos->first());
+    $modulosActivos   = $modulos->filter(fn ($m) => (bool) $m->activo);
+    $totalLecciones   = $modulosActivos->flatMap->lecciones->count();
+    $completadasArr   = $completadas ?? [];
+    $hechas           = count(array_intersect($modulosActivos->flatMap->lecciones->pluck('id')->all(), $completadasArr));
+    $leccionActual    = $actual ?? null;
+    $moduloActual     = $moduloActual ?? ($leccionActual ? $leccionActual->modulo : $modulosActivos->first());
+    $testimoniosCurso = $testimonios ?? collect();
+    $usuarioActual    = auth()->user();
+    $nombreUsuario    = $usuarioActual?->nombre_completo
+        ?: trim(($usuarioActual->primer_nombre ?? '') . ' ' . ($usuarioActual->primer_apellido ?? ''))
+        ?: 'Estudiante';
 @endphp
 
 {{-- Paleta: azul #173e63 / #0f2b3c, lima #a3d977, fondo blanco y gris #f5f7fb --}}
@@ -251,6 +256,56 @@
             </div>
         </section>
     </div>
+
+    {{-- Sección dividida: Agregar comentarios y testimonios del curso --}}
+    <section class="pt-6 mt-2 border-t border-slate-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h3 class="text-[#0f2b3c] font-bold text-lg leading-snug">Testimonios del curso</h3>
+                <p class="text-xs text-slate-400">Comparte tu experiencia con el curso y lee lo que opinan otros estudiantes.</p>
+            </div>
+        </div>
+
+        {{-- Agregar comentarios --}}
+        <x-testimonio-estudiante
+            :modo-formulario="true"
+            :nombre="$nombreUsuario"
+            :foto="$usuarioActual->fotografia ?? null"
+            :calificacion="5"
+        />
+
+        {{-- Lista de testimonios --}}
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            @forelse ($testimoniosCurso as $testimonio)
+            
+
+                <x-testimonio-estudiante
+                    :testimonio-id="$testimonio->id"
+                    :nombre="$nombreAutor"
+                    :correo="$autor->email ?? null"
+                    :fecha="$testimonio->created_at"
+                    :texto="$testimonio->texto ?? ''"
+                    :foto="$autor->fotografia ?? null"
+                    :calificacion="$testimonio->calificacion ?? 0"
+                    :aprobado="(bool) ($testimonio->aprobado ?? false)"
+                    :puede-editar="$esAutor"
+                />
+            @empty
+                {{-- ejemplo estatico, hacer el controlador para el de arriba --}}
+                <x-testimonio-estudiante
+                    :testimonio-id="1"
+                    nombre="Juan Pérez"
+                    correo="juan.perez@example.com"
+                    fecha="2025-01-15 10:30:00"
+                    texto="Excelente curso, el profesor explica muy bien y los ejercicios son muy útiles."
+                    :foto="null" {{-- Cambiado a null para que no se rompa la imagen --}}
+                    :calificacion="5"
+                    :aprobado="true"
+                    :puede-editar="false"
+                />
+            @endforelse
+        </div>
+    </section>
 </div>
 
 
@@ -296,6 +351,63 @@
                 wrapper.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
                     panel.classList.toggle('hidden', panel.dataset.tabPanel !== target);
                 });
+            });
+        });
+
+        // Selector de estrellas interactivo (crear y editar)
+        document.querySelectorAll('[data-rating-picker]').forEach(function (picker) {
+            const stars = picker.querySelectorAll('[data-rating-star]');
+            const form = picker.closest('form') || picker.closest('[data-testimonio-form-card]')?.querySelector('form');
+            const inputs = [
+                ...picker.querySelectorAll('[data-rating-input]'),
+                ...(form ? [...form.querySelectorAll('[data-rating-input]')] : [])
+            ];
+            const label = picker.querySelector('[data-rating-label]');
+
+            function paintStars(value) {
+                stars.forEach(function (btn) {
+                    const starVal = Number(btn.dataset.ratingStar);
+                    const icon = btn.querySelector('i');
+                    const active = starVal <= value;
+                    btn.classList.toggle('text-amber-400', active);
+                    btn.classList.toggle('text-slate-300', !active);
+                    if (icon) {
+                        icon.classList.toggle('bi-star-fill', active);
+                        icon.classList.toggle('bi-star', !active);
+                    }
+                });
+                if (label) {
+                    label.textContent = value + '/5';
+                }
+            }
+
+            stars.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const val = Number(btn.dataset.ratingStar);
+                    inputs.forEach(function (inp) {
+                        inp.value = val;
+                    });
+                    paintStars(val);
+                });
+            });
+        });
+
+        // Abrir y cerrar edición inline del testimonio
+        document.querySelectorAll('.btn-editar-testimonio').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const editBox = document.getElementById(btn.dataset.targetEdit);
+                if (editBox) {
+                    editBox.classList.toggle('hidden');
+                }
+            });
+        });
+
+        document.querySelectorAll('[data-cancel-edit]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const editBox = document.getElementById(btn.dataset.cancelEdit);
+                if (editBox) {
+                    editBox.classList.add('hidden');
+                }
             });
         });
     })();

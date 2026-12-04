@@ -11,7 +11,7 @@ use App\Http\Controllers\Api\CursoCatalogoController;
 //examens
 use App\Http\Controllers\Api\ExamenController;
 use App\Http\Controllers\Api\PreguntaExamenController;
-use App\Http\Controllers\Api\AlumnosCursoControllerr;
+use App\Http\Controllers\Api\AlumnosCursoController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -43,4 +43,5 @@ Route::apiResource('examenes.preguntas', PreguntaExamenController::class)
     ->shallow()
     ->parameters(['examenes' => 'examen']);
 
-Route::get('cursos/{curso}/estudiantes', [AlumnosCursoControllerr::class, 'index']);
+
+Route::get('cursos/{curso}/estudiantes', [AlumnosCursoController::class, 'index']);
