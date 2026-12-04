@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Aula;
 use App\Http\Controllers\Controller;
 use App\Models\Curso;
 use App\Models\Leccion;
+use App\Services\TestimonioCursoService;
 use Illuminate\Http\Request;
 
 class AulaController extends Controller
 {
+    public function __construct(
+        private readonly TestimonioCursoService $testimonioService
+    ) {}
+
     public function show($curso_id, $leccion_id = null)
     {
         // traemos el curso con toda su estructura
@@ -20,11 +25,13 @@ class AulaController extends Controller
         } else {
             $leccionActual = Leccion::with('recursos')->findOrFail($leccion_id);
         }
-        
+
         if ($leccionActual && !$leccionActual->relationLoaded('recursos')) {
             $leccionActual->load('recursos');
         }
 
-        return view('admin.aula.show', compact('curso', 'leccionActual'));
+        $testimonios = $this->testimonioService->obtenerPorCurso($curso);
+
+        return view('admin.aula.show', compact('curso', 'leccionActual', 'testimonios'));
     }
 }

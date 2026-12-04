@@ -37,7 +37,7 @@
         </div>
     </div>
 
-    {{-- Tarjetas de Estadísticas (Opcional, puedes adaptarlas) --}}
+    {{-- Tarjetas de Estadísticas --}}
     <div class="col-md-4 mb-4">
         <div class="card border-0 shadow-sm text-center py-4 h-100">
             <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">3</h2>

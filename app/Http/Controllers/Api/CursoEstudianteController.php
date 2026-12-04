@@ -7,6 +7,7 @@ use App\Models\Curso;
 use Illuminate\Http\Request;
 
 class CursoEstudianteController extends Controller
+
 {
     public function index(Request $request)
     {
