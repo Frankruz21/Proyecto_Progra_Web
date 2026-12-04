@@ -452,6 +452,11 @@
                 <span>Inicio</span>
             </a>
 
+            <a href="{{ route('catalogo.index') }}" class="student-nav-link @yield('active-catalogo')">
+                <i class="bi bi-search"></i>
+                <span>Explorar cursos</span>
+            </a>
+
             <a href="{{ route('student.cursos') }}" class="student-nav-link @yield('active-cursos')">
                 <i class="bi bi-journal-bookmark"></i>
                 <span>Mis cursos</span>
