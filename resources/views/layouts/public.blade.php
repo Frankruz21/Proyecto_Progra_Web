@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+z
 
 <head>
     <meta charset="UTF-8">
@@ -17,7 +17,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
-    {{-- Recursos exclusivos del portal público --}}
     {{-- <link rel="stylesheet" href="{{ asset('../resources/css/public.css') }}"> --}}
     @vite(['resources/css/public.css', 'resources/js/public.js'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -25,7 +24,6 @@
 
 <body>
 
-    {{-- ================= NAVBAR PÚBLICO ================= --}}
     <nav class="navbar navbar-expand-lg public-navbar sticky-top">
         <div class="container">
 

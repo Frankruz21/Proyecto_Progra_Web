@@ -10,10 +10,10 @@ use App\Http\Controllers\Aula\AulaController;
 use App\Models\Curso;
 use App\Models\Examen;
 use App\Http\Controllers\Student;
-use App\Http\Controllers\Api\AlumnosCursoControllerr;
+use App\Http\Controllers\Api\AlumnosCursoController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    
+
     Route::get('/dashboard', function () {
         return view('admin.dashboard');
     })->name('dashboard');
@@ -22,10 +22,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('cursos', CursoController::class)->except(['create']);
     Route::get('mis-cursos', [CursoController::class, 'index'])->name('cursos.instructor');
 
+    //matriculados
+    Route::middleware('auth')->group(function () {
+        Route::get('cursos/{curso}/estudiantes', [CursoController::class, 'estudiantes'])
+            ->name('cursos.estudiantes');
+
+        Route::get('cursos/{curso}/estudiantes/data', [AlumnosCursoController::class, 'index'])
+            ->name('cursos.estudiantes.data');
+    });
+
     //MODULOS
     Route::resource('modulos', ModuloController::class)->except(['create']);
     Route::get('modulos/{modulo}/contenido', [ModuloController::class, 'contenido'])->name('modulos.contenido');
-
     Route::patch('modulos/{modulo}/toggle', [ModuloController::class, 'toggle'])->name('modulos.toggle');
 
     // LECCIONES
@@ -33,15 +41,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->except(['create'])
         ->parameters(['lecciones' => 'leccion']);
 
-    //zaula
+    //aula
     Route::get('/aula/{curso_id}/{leccion_id?}', [AulaController::class, 'show'])
         ->name('aula.show');
-    
-    //matriculas
-    //Route::get('/admin/cursos/{curso}/alumnos', [AlumnosCursoControllerr::class, 'index'])
-        //->name('admin.cursos.alumnos.index'); 
 
-    // EXÁMENES (crear / editar el examen de una lección)
+    // EXÁMENES crear y editar el examen de una lección
     Route::get('lecciones/{leccion}/examen', function ($leccion) {
         $examen = Examen::where('leccion_id', $leccion)
             ->with([

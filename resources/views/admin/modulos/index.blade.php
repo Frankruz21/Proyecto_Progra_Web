@@ -60,16 +60,22 @@
 
             <div class="d-flex gap-2">
                 @if($cursoSeleccionado)
-                    <a href="{{ route('admin.aula.show', $cursoSeleccionado->id) }}"
-                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#0f3d5e] via-[#1b648c] to-[#3b8d82] hover:from-[#154c79] hover:via-[#1e739e] hover:to-[#4fa376] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-200">
-                        <i class="bi bi-play-circle-fill text-base"></i>
-                        <span>Vista Previa del Curso</span>
-                    </a>
+                <a href="{{ route('admin.aula.show', $cursoSeleccionado->id) }}"
+                class="!no-underline inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold !text-[#143D60] !bg-white border border-[#143D60]/30 hover:!bg-[#143D60] hover:!text-white hover:!border-[#143D60] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-200">
+                    <i class="bi bi-play-circle-fill text-base"></i>
+                    <span>Vista Previa del Curso</span>
+                </a>
+
+                <a href="{{ route('admin.cursos.estudiantes', $cursoSeleccionado->id) }}"
+                class="!no-underline inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold !text-[#143D60] !bg-white border border-[#143D60]/30 hover:!bg-[#27667B] hover:!text-white hover:!border-[#27667B] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-200">
+                    <i class="bi bi-people-fill text-base"></i>
+                    <span>Ver estudiantes</span>
+                </a>
                 @endif
 
-                <!-- BOTÓN NUEVO MÓDULO -->
+                <!-- nuevo modulo -->
                 <x-atomics.expand-button
-                    texto="Nuevo Módulo"
+                    texto="Nuevo Módulo  "
                     data-bs-toggle="modal"
                     data-bs-target="#modalCrearModulo"
                 />
@@ -100,7 +106,6 @@
                 vacio="No hay módulos registrados todavía."
             />
 
-            {{-- PAGINACIÓN (quítala si x-tabla-dinamica ya la muestra) --}}
             @if ($modulos->hasPages())
                 <div class="d-flex justify-content-center mt-4">
                     {{ $modulos->links() }}
@@ -110,7 +115,7 @@
     </div>
 </div>
 
-{{-- Modales: una sola vez por página --}}
+{{ una sola vez por página --}}
 @if($cursoSeleccionado)
     <x-modales.create-modulo-modal :cursoId="$cursoSeleccionado->id" />
 @else
