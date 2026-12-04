@@ -13,6 +13,7 @@ use App\Models\Examen;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Api\AlumnosCursoController;
 use App\Http\Controllers\Manager;
+use App\Http\Controllers\Catalogo\DetalleCursoController;
 
 //Rutas Administrador (Manager)
 Route::middleware('auth')->prefix('manager')->name('manager.')->group(function () {
@@ -40,7 +41,6 @@ Route::middleware('auth')->prefix('manager')->name('manager.')->group(function (
     });
 
 //Rutas para instructores
-
 Route::prefix('admin')->name('admin.')->group(function () {
 
     //CURSOS
@@ -120,6 +120,10 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
     // Perfil
     Route::get('/perfil', [Student\PerfilEstController::class, 'index'])->name('perfil');
 
+    Route::post('/aula/{curso}/testimonios', [Student\TestimonioEstController::class, 'store'])->name('testimonios.store');
+    Route::patch('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'update'])->name('testimonios.update');
+    Route::delete('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'destroy'])->name('testimonios.destroy');
+
 });
 
 //Home Publico
@@ -173,3 +177,10 @@ Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publica
 Route::get('/perfil', function () {
     return view('tutor.perfil');
 })->name('tutor.perfil');
+
+Route::get('/catalogo', function () {
+    return view('public.catalogo.index');
+})->name('catalogo.index');
+
+// Ruta del detalle del curso
+Route::get('/catalogo/{slug}', DetalleCursoController::class)->name('catalogo.show');

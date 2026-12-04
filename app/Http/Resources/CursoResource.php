@@ -63,7 +63,6 @@ class CursoResource extends JsonResource
                 'nombre' => $nombreInstructor,
                 'fotografia' => $this->instructor->fotografia ?? null,
             ]),
-            'url_detalle' => $this->slug ? url('/cursos/' . $this->slug) : null,
-        ];
+            'url_detalle' => $this->slug ? route('catalogo.show', $this->slug) : null,          ];
     }
 }

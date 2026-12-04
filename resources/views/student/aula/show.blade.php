@@ -272,12 +272,19 @@
             :nombre="$nombreUsuario"
             :foto="$usuarioActual->fotografia ?? null"
             :calificacion="5"
+            :ruta-guardar="route('student.testimonios.store', $curso)"
         />
 
         {{-- Lista de testimonios --}}
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
             @forelse ($testimoniosCurso as $testimonio)
-            
+                @php
+                    $autor = $testimonio->user ?? $testimonio->estudiante ?? null;
+                    $nombreAutor = $autor?->nombre_completo
+                        ?: trim(($autor->primer_nombre ?? '') . ' ' . ($autor->primer_apellido ?? ''))
+                        ?: ($autor->nombre ?? $autor->name ?? 'Estudiante');
+                    $esAutor = $usuarioActual && ((int) ($testimonio->user_id ?? 0) === (int) $usuarioActual->id);
+                @endphp
 
                 <x-testimonio-estudiante
                     :testimonio-id="$testimonio->id"
@@ -289,20 +296,13 @@
                     :calificacion="$testimonio->calificacion ?? 0"
                     :aprobado="(bool) ($testimonio->aprobado ?? false)"
                     :puede-editar="$esAutor"
+                    :ruta-actualizar="route('student.testimonios.update', $testimonio)"
+                    :ruta-eliminar="route('student.testimonios.destroy', $testimonio)"
                 />
             @empty
-                {{-- ejemplo estatico, hacer el controlador para el de arriba --}}
-                <x-testimonio-estudiante
-                    :testimonio-id="1"
-                    nombre="Juan Pérez"
-                    correo="juan.perez@example.com"
-                    fecha="2025-01-15 10:30:00"
-                    texto="Excelente curso, el profesor explica muy bien y los ejercicios son muy útiles."
-                    :foto="null" {{-- Cambiado a null para que no se rompa la imagen --}}
-                    :calificacion="5"
-                    :aprobado="true"
-                    :puede-editar="false"
-                />
+                <div class="xl:col-span-2 bg-white rounded-3xl border border-slate-200 p-6 text-center text-sm text-slate-400">
+                    Aún no hay testimonios publicados en este curso.
+                </div>
             @endforelse
         </div>
     </section>

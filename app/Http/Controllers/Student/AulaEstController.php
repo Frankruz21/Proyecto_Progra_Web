@@ -57,9 +57,11 @@ class AulaEstController extends Controller
         $embed = $this->urlEmbebida($actual?->url_contenido);
         $enlace = $embed ? null : $this->urlHttp($actual?->url_contenido);
 
+        $testimonios = app(\App\Services\TestimonioCursoService::class)->obtenerPorCurso($curso);
+
         return view('student.aula.show', compact(
             'curso', 'modulos', 'actual', 'moduloActual', 'completadas',
-            'porcentaje', 'matricula', 'embed', 'enlace'
+            'porcentaje', 'matricula', 'embed', 'enlace', 'testimonios'
         ));
     }
 
