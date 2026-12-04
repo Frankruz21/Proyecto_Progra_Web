@@ -89,42 +89,44 @@ img {
 }
 
 
+
 /* =========================================================
-   BOTONES
+   BOTONES DEL NAVBAR PÚBLICO
    ========================================================= */
 
-.btn-unilearning {
-    background-color: var(--unilearning-blue);
+.public-navbar .btn-unilearning {
+    background-color: #143D60;
     color: #ffffff;
-    border: 1px solid var(--unilearning-blue);
-    padding: 12px 24px;
+    border: 1px solid #143D60;
+    padding: 10px 22px;
     border-radius: 10px;
     font-weight: 600;
     transition: all 0.25s ease;
 }
 
-.btn-unilearning:hover {
-    background-color: var(--unilearning-petroleum);
-    border-color: var(--unilearning-petroleum);
+.public-navbar .btn-unilearning:hover {
+    background-color: #27667B;
+    border-color: #27667B;
     color: #ffffff;
     transform: translateY(-2px);
 }
 
-.btn-unilearning-outline {
-    background-color: transparent;
-    color: var(--unilearning-blue);
-    border: 1px solid var(--unilearning-blue);
-    padding: 12px 24px;
+.public-navbar .btn-unilearning-outline {
+    background-color: #ffffff;
+    color: #143D60;
+    border: 1px solid #143D60;
+    padding: 10px 22px;
     border-radius: 10px;
     font-weight: 600;
     transition: all 0.25s ease;
 }
 
-.btn-unilearning-outline:hover {
-    background-color: var(--unilearning-blue);
+.public-navbar .btn-unilearning-outline:hover {
+    background-color: #143D60;
+    border-color: #143D60;
     color: #ffffff;
+    transform: translateY(-2px);
 }
-
 
 /* =========================================================
    HERO PRINCIPAL
