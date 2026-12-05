@@ -241,11 +241,14 @@
                                         </p>
                                         <div class="text-xs text-slate-500" style="white-space: pre-line;">{{ $ejercicio->enunciado }}</div>
                                     </div>
+
+                                    @if ($curso->es_programacion)
+                                        <x-playground-codigo />
+                                    @endif
+                                    
                                 @endif
 
-                                @if (! $examen && ! $ejercicio)
-                                    <p class="text-slate-400">No hay tareas asignadas para esta lección.</p>
-                                @endif
+                                    
                             </div>
                         </div>
                     </div>
