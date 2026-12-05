@@ -246,6 +246,32 @@
         color: #27667B;
     }
 
+    .detail-btn-reset {
+        font-family: inherit;
+        font-size: 1rem;
+        line-height: normal;
+        cursor: pointer;
+    }
+
+    .detail-owned { margin-bottom: 14px; }
+
+    .detail-owned p { color: #64748b; margin-top: 10px; }
+
+    .detail-owned-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: .85rem;
+        font-weight: 800;
+        background: #E5F1F3;
+        color: #27667B;
+    }
+
+    .detail-owned-badge--activo { background: #E6F2D8; color: #3E6B1F; }
+    .detail-owned-badge--finalizado { background: #DDEB9D; color: #143D60; }
+    .detail-owned-badge--carrito { background: #E5F1F3; color: #27667B; }
+
     .detail-includes {
         margin-top: 25px;
     }
@@ -779,15 +805,64 @@
                                 {{ (float) $curso->precio > 0 ? 'Pago único · Acceso al curso' : 'Acceso gratuito al curso' }}
                             </div>
 
-                            <a href="#" class="detail-enroll-btn">
-                                <i class="bi bi-cart-check me-2"></i>
-                                Inscribirme ahora
-                            </a>
+                            {{-- Mensajes de la acción anterior (agregar al carrito, curso ya adquirido, etc.) --}}
+                            @foreach (['success' => 'success', 'info' => 'secondary', 'error' => 'danger'] as $clave => $tipo)
+                                @if (session($clave))
+                                    <div class="alert alert-{{ $tipo }} py-2 px-3 small" role="alert">
+                                        {{ session($clave) }}
+                                    </div>
+                                @endif
+                            @endforeach
 
-                            <a href="#" class="detail-cart-btn">
-                                <i class="bi bi-cart-plus me-2"></i>
-                                Agregar al carrito
-                            </a>
+                            @if ($estadoMatricula)
+                                {{-- El usuario ya tiene el curso (activo o finalizado): no se puede volver a comprar --}}
+                                <div class="detail-owned">
+                                    <span class="detail-owned-badge detail-owned-badge--{{ $estadoMatricula }}">
+                                        <i class="bi {{ $estadoMatricula === 'finalizado' ? 'bi-patch-check-fill' : 'bi-check-circle-fill' }} me-1"></i>
+                                        {{ $estadoMatricula === 'finalizado' ? 'Curso completado' : 'Ya estás matriculado' }}
+                                    </span>
+                                    <p class="small mb-3">
+                                        {{ $estadoMatricula === 'finalizado'
+                                            ? 'Ya completaste este curso. Puedes volver a revisarlo cuando quieras.'
+                                            : 'Este curso ya está en tu cuenta. Continúa donde lo dejaste.' }}
+                                    </p>
+                                </div>
+
+                                <a href="{{ route('student.cursos') }}" class="detail-enroll-btn">
+                                    <i class="bi bi-journal-bookmark me-2"></i>
+                                    Ir a mis cursos
+                                </a>
+                            @elseif ($enCarrito)
+                                <div class="detail-owned">
+                                    <span class="detail-owned-badge detail-owned-badge--carrito">
+                                        <i class="bi bi-cart-check-fill me-1"></i>
+                                        Está en tu carrito
+                                    </span>
+                                </div>
+
+                                <a href="{{ route('carrito.index') }}" class="detail-enroll-btn">
+                                    <i class="bi bi-cart-check me-2"></i>
+                                    Ir al carrito
+                                </a>
+                            @else
+                                {{-- Si el visitante no ha iniciado sesión, el middleware auth lo manda al login y vuelve aquí --}}
+                                <form method="POST" action="{{ route('carrito.agregar', $curso->id) }}">
+                                    @csrf
+                                    <input type="hidden" name="comprar_ahora" value="1">
+                                    <button type="submit" class="detail-enroll-btn detail-btn-reset">
+                                        <i class="bi bi-cart-check me-2"></i>
+                                        Inscribirme ahora
+                                    </button>
+                                </form>
+
+                                <form method="POST" action="{{ route('carrito.agregar', $curso->id) }}">
+                                    @csrf
+                                    <button type="submit" class="detail-cart-btn detail-btn-reset">
+                                        <i class="bi bi-cart-plus me-2"></i>
+                                        Agregar al carrito
+                                    </button>
+                                </form>
+                            @endif
 
                             <div class="detail-includes">
                                 <h4>Este curso incluye:</h4>

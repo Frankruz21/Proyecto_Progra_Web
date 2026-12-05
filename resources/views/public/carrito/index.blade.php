@@ -6,48 +6,6 @@
 
 @section('content')
 
-@php
-    $items = $carrito->items ?? collect();
-
-    $esDemo = $items->isEmpty();
-
-    if ($esDemo) {
-        $items = collect([
-            (object) [
-                'curso' => (object) [
-                    'titulo' => 'Desarrollo Web desde Cero',
-                    'descripcion_corta' => 'Aprende HTML, CSS y JavaScript.',
-                    'portada' => null,
-                    'duracion_horas' => 20,
-                ],
-                'precio_unitario' => 625,
-            ],
-            (object) [
-                'curso' => (object) [
-                    'titulo' => 'Marketing Digital',
-                    'descripcion_corta' => 'Estrategias para crecer en internet.',
-                    'portada' => null,
-                    'duracion_horas' => 15,
-                ],
-                'precio_unitario' => 750,
-            ],
-            (object) [
-                'curso' => (object) [
-                    'titulo' => 'Introducción a Bases de Datos',
-                    'descripcion_corta' => 'Aprende los fundamentos de SQL.',
-                    'portada' => null,
-                    'duracion_horas' => 18,
-                ],
-                'precio_unitario' => 700,
-            ],
-        ]);
-    }
-
-    $subtotal = $items->sum('precio_unitario');
-    $descuento = $descuento ?? 0;
-    $total = max(0, $subtotal - $descuento);
-@endphp
-
 <section class="py-5" style="background-color: #F5F7FA; min-height: 75vh;">
     <div class="container">
 
@@ -65,6 +23,18 @@
                 Revisa tus cursos y prepárate para comenzar a aprender.
             </p>
         </div>
+
+        @if ($quitados->isNotEmpty())
+            <div class="alert alert-warning d-flex align-items-start gap-2 rounded-3" role="alert">
+                <i class="bi bi-info-circle-fill mt-1"></i>
+                <div>
+                    Quitamos de tu carrito
+                    {{ $quitados->count() === 1 ? 'un curso que ya tienes' : 'cursos que ya tienes' }}:
+                    <strong>{{ $quitados->implode(', ') }}</strong>.
+                    Los encuentras en <a href="{{ route('student.cursos') }}" class="alert-link">Mis cursos</a>.
+                </div>
+            </div>
+        @endif
 
         {{-- Progreso de compra --}}
         <div class="d-flex align-items-center gap-3 mb-4 flex-wrap">
@@ -105,10 +75,23 @@
                                 Cursos seleccionados
                             </h5>
 
-                            <span class="badge rounded-pill px-3 py-2"
-                                  style="background:#E5F1F3;color:#27667B;">
-                                {{ $items->count() }} cursos
-                            </span>
+                            <div class="d-flex align-items-center gap-3">
+                                @if ($items->isNotEmpty())
+                                    <form method="POST" action="{{ route('carrito.vaciar') }}"
+                                          onsubmit="return confirm('¿Quitar todos los cursos del carrito?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link btn-sm text-secondary text-decoration-none p-0">
+                                            Vaciar carrito
+                                        </button>
+                                    </form>
+                                @endif
+
+                                <span class="badge rounded-pill px-3 py-2"
+                                      style="background:#E5F1F3;color:#27667B;">
+                                    {{ $items->count() }} {{ $items->count() === 1 ? 'curso' : 'cursos' }}
+                                </span>
+                            </div>
                         </div>
 
                         @forelse ($items as $item)
@@ -148,10 +131,13 @@
                                             L {{ number_format($item->precio_unitario, 2) }}
                                         </strong>
 
-                                        {{-- Aquí conectaremos la acción de eliminar --}}
-                                        <span class="small text-secondary">
-                                            Curso seleccionado
-                                        </span>
+                                        <form method="POST" action="{{ route('carrito.quitar', $item) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+                                                <i class="bi bi-trash me-1"></i>Quitar
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             @endif
@@ -169,7 +155,7 @@
                                     y encuentra el curso ideal para ti.
                                 </p>
 
-                                <a href="/" class="btn btn-unilearning mt-2">
+                                <a href="{{ route('catalogo.index') }}" class="btn btn-unilearning mt-2">
                                     Explorar cursos
                                     <i class="bi bi-arrow-right ms-2"></i>
                                 </a>
@@ -180,7 +166,7 @@
                 </div>
 
                 <div class="mt-3">
-                    <a href="/" class="btn btn-unilearning-outline">
+                    <a href="{{ route('catalogo.index') }}" class="btn btn-unilearning-outline">
                         <i class="bi bi-arrow-left me-2"></i>
                         Seguir explorando cursos
                     </a>
@@ -222,11 +208,17 @@
                             </small>
                         @endif
 
+                        @if (session('info'))
+                            <small class="text-secondary d-block">
+                                {{ session('info') }}
+                            </small>
+                        @endif
+
                         <hr class="my-4">
 
                         <div class="d-flex justify-content-between mb-3">
                             <span class="text-secondary">
-                                Subtotal ({{ $items->count() }} cursos)
+                                Subtotal ({{ $items->count() }} {{ $items->count() === 1 ? 'curso' : 'cursos' }})
                             </span>
                             <span class="fw-semibold">
                                 L {{ number_format($subtotal, 2) }}
@@ -249,13 +241,17 @@
                             </strong>
                         </div>
 
-                        {{-- Se conectará con la ruta del checkout --}}
-                        <button type="button"
-                                class="btn btn-unilearning w-100 py-3"
-                                {{ $items->isEmpty() ? 'disabled' : '' }}>
-                            Continuar al pago
-                            <i class="bi bi-arrow-right ms-2"></i>
-                        </button>
+                        @if ($items->isEmpty())
+                            <button type="button" class="btn btn-unilearning w-100 py-3" disabled>
+                                Continuar al pago
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        @else
+                            <a href="{{ route('carrito.continuar') }}" class="btn btn-unilearning w-100 py-3">
+                                Continuar al pago
+                                <i class="bi bi-arrow-right ms-2"></i>
+                            </a>
+                        @endif
 
                         <div class="text-center mt-3">
                             <small class="text-secondary">

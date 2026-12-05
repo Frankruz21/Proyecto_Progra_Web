@@ -1,12 +1,7 @@
 @extends(
-    auth()->check()
-        ? (auth()->user()->tieneRol('Instructor')
-            ? 'layouts.tutor'
-            : (auth()->user()->tieneRol('Usuario')
-                ? 'layouts.student'
-                : 'layouts.public'))
-        : 'layouts.public'
+    auth()->user()->tieneRol('Instructor') ? 'layouts.tutor' : 'layouts.public'
 )
+
 
 @section('title', 'Catálogo de Cursos | UniLearning')
 
@@ -406,6 +401,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     const filtrosUrl = @json(route('api.catalogo.filtros.index'));
     const urlBaseDetalle = @json(route('catalogo.show', ['slug' => '__SLUG__']));
 
+    // Cursos que el usuario logueado ya tiene o tiene en el carrito (vacío para visitantes).
+    const estadosCursos = @json($estadosCursos);
+    const textosEstado = { activo: 'Ya lo tienes', finalizado: 'Completado', en_carrito: 'En tu carrito' };
+
+    function estadoDelCurso(curso) {
+        return estadosCursos.porId?.[curso.id] ?? estadosCursos.porSlug?.[curso.slug] ?? null;
+    }
+
     const searchForm = document.getElementById('catalog-search-form');
     const inputBuscar = document.getElementById('filtro-buscar');
     const selectCategoria = document.getElementById('filtro-categoria');
@@ -494,6 +497,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         precioEl.textContent = curso.precio_formateado || 'L 0';
         urlEl.href = curso.url_detalle
             || (identificador ? urlBaseDetalle.replace('__SLUG__', encodeURIComponent(identificador)) : '#');
+
+        const estado = estadoDelCurso(curso);
+        const estadoEl = fragment.querySelector('[data-card-estado]');
+
+        if (estado && textosEstado[estado] && estadoEl) {
+            estadoEl.textContent = textosEstado[estado];
+            estadoEl.dataset.estado = estado;
+            estadoEl.classList.remove('d-none');
+        }
 
         return fragment;
     }

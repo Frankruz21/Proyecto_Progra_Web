@@ -7,12 +7,12 @@
 @section('content')
 
 @php
-    // Datos demostrativos para el diseño
-    $subtotal = 2075.00;
-    $descuento = 0.00;
-    $gravado = $subtotal - $descuento;
-    $isv = $gravado * 0.15;
-    $total = $gravado + $isv;
+    // Totales calculados por CarritoService::resumen() a partir del carrito del usuario.
+    $subtotal = $resumen['subtotal'];
+    $descuento = $resumen['descuento'];
+    $gravado = $resumen['gravado_15'];
+    $isv = $resumen['isv_15'];
+    $total = $resumen['total'];
 @endphp
 
 <section class="py-5" style="background:#F5F7FA; min-height:75vh;">
@@ -231,9 +231,18 @@
                             Resumen de compra
                         </h5>
 
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="text-secondary">Cursos (3)</span>
-                            <strong>L 2,075.00</strong>
+                        @foreach ($items as $item)
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                <span class="small" style="color:#143D60;">{{ $item->curso->titulo }}</span>
+                                <span class="small fw-semibold text-nowrap">L {{ number_format($item->precio_unitario, 2) }}</span>
+                            </div>
+                        @endforeach
+
+                        <div class="d-flex justify-content-between mt-3 mb-3 pt-3 border-top">
+                            <span class="text-secondary">
+                                Subtotal ({{ $resumen['cantidad'] }} {{ $resumen['cantidad'] === 1 ? 'curso' : 'cursos' }})
+                            </span>
+                            <strong>L {{ number_format($subtotal, 2) }}</strong>
                         </div>
 
                         <div class="d-flex justify-content-between mb-3">
