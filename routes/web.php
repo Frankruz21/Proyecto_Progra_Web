@@ -46,6 +46,37 @@ Route::middleware('auth')->prefix('manager')->name('manager.')->group(function (
 
         Route::patch('/usuarios/{usuario}/estado', [Manager\UsuarioController::class, 'cambiarEstado'])
             ->name('usuarios.cambiarEstado');
+        
+        Route::get('/postulaciones', [Manager\PostulacionController::class, 'index'])
+            ->name('postulaciones.index');
+
+        Route::get('/postulaciones/{postulacion}', [Manager\PostulacionController::class, 'show'])
+            ->name('postulaciones.show');
+        
+        Route::patch('/postulaciones/{postulacion}/aprobar', [Manager\PostulacionController::class, 'aprobar'])
+            ->name('postulaciones.aprobar');
+
+        Route::patch('/postulaciones/{postulacion}/rechazar', [Manager\PostulacionController::class, 'rechazar'])
+            ->name('postulaciones.rechazar');
+        
+        Route::get('/postulaciones/{postulacion}/curriculum', [Manager\PostulacionController::class, 'descargarCurriculum'])
+            ->name('postulaciones.curriculum');
+        
+        Route::get('/categorias', [Manager\CategoriaController::class, 'index'])
+            ->name('categorias.index');
+
+        Route::post('/categorias', [Manager\CategoriaController::class, 'store'])
+            ->name('categorias.store');
+
+        Route::put('/categorias/{categoria}', [Manager\CategoriaController::class, 'update'])
+            ->name('categorias.update');
+
+        Route::patch('/categorias/{categoria}/estado', [Manager\CategoriaController::class, 'cambiarEstado'])
+            ->name('categorias.cambiarEstado');
+
+        Route::delete('/categorias/{categoria}', [Manager\CategoriaController::class, 'destroy'])
+            ->name('categorias.destroy');
+
 
     });
 
@@ -132,6 +163,10 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
     Route::post('/aula/{curso}/testimonios', [Student\TestimonioEstController::class, 'store'])->name('testimonios.store');
     Route::patch('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'update'])->name('testimonios.update');
     Route::delete('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'destroy'])->name('testimonios.destroy');
+
+    Route::post('/postulacion-instructor',
+        [Student\PostulacionInstructorController::class, 'store']
+    )->name('postulacion.store');
 
 });
 

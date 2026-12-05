@@ -16,11 +16,11 @@ class Solicitud_Instructor extends Model
         'especialidad',
         'biografia',
         'telefono',
-        'fotografia',
         'curriculum',
         'estado',
         'fecha_revision',
         'revisado_por',
         'observaciones',
+        'user_id',
     ];  
 }
