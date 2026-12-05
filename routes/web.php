@@ -77,7 +77,59 @@ Route::middleware('auth')->prefix('manager')->name('manager.')->group(function (
         Route::delete('/categorias/{categoria}', [Manager\CategoriaController::class, 'destroy'])
             ->name('categorias.destroy');
 
+        Route::middleware('rol:Administrador')->group(function () {
+            // Pagos
+            Route::get('/pagos', [Manager\PagoController::class, 'index'])
+                ->name('pagos.index');
 
+            Route::get('/pagos/{pago}', [Manager\PagoController::class, 'show'])
+                ->name('pagos.show');
+
+            Route::patch('/pagos/{pago}/aprobar', [Manager\PagoController::class, 'aprobar'])
+                ->name('pagos.aprobar');
+
+            Route::patch('/pagos/{pago}/rechazar', [Manager\PagoController::class, 'rechazar'])
+                ->name('pagos.rechazar');
+
+            // Facturas
+            Route::get('/facturas', [Manager\FacturaController::class, 'index'])
+                ->name('facturas.index');
+
+            Route::get('/facturas/{factura}', [Manager\FacturaController::class, 'show'])
+                ->name('facturas.show');
+
+            Route::get('/facturas/{factura}/imprimir', [Manager\FacturaController::class, 'imprimir'])
+                ->name('facturas.imprimir');
+
+            Route::patch('/facturas/{factura}/anular', [Manager\FacturaController::class, 'anular'])
+                ->name('facturas.anular');
+
+            Route::post('/ordenes/{orden}/facturar', [Manager\FacturaController::class, 'store'])
+                ->name('ordenes.facturar');
+
+            // Rangos CAI
+            Route::get('/cai', [Manager\CaiRangoController::class, 'index'])
+                ->name('cai.index');
+
+            Route::post('/cai', [Manager\CaiRangoController::class, 'store'])
+                ->name('cai.store');
+
+            Route::patch('/cai/{cai}/toggle', [Manager\CaiRangoController::class, 'toggle'])
+                ->name('cai.toggle');
+
+            Route::delete('/cai/{cai}', [Manager\CaiRangoController::class, 'destroy'])
+                ->name('cai.destroy');
+
+            // Reportes SAR
+            Route::get('/reportes/libro-ventas', [Manager\ReporteSarController::class, 'libroVentas'])
+                ->name('reportes.libro-ventas');
+
+            Route::get('/reportes/libro-ventas/exportar', [Manager\ReporteSarController::class, 'exportarLibroVentas'])
+                ->name('reportes.libro-ventas.exportar');
+
+            Route::get('/reportes/correlativos', [Manager\ReporteSarController::class, 'correlativos'])
+                ->name('reportes.correlativos');
+        });
     });
 
 //Rutas para instructores

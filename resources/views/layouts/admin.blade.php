@@ -437,12 +437,39 @@
                 Categorías
             </a>
 
-            <div class="admin-menu-label">ADMINISTRACIÓN</div>
+            <div class="admin-menu-label">PAGOS Y FACTURACIÓN</div>
 
-            <a href="#" class="admin-nav-link">
-                <i class="bi bi-receipt"></i>
-                Pagos y facturación
+            <a href="{{ route('manager.pagos.index') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.pagos.*') ? 'active' : '' }}">
+                <i class="bi bi-credit-card-fill"></i>
+                Pagos
             </a>
+
+            <a href="{{ route('manager.facturas.index') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.facturas.*') ? 'active' : '' }}">
+                <i class="bi bi-receipt"></i>
+                Facturas
+            </a>
+
+            <a href="{{ route('manager.cai.index') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.cai.*') ? 'active' : '' }}">
+                <i class="bi bi-upc-scan"></i>
+                Rangos CAI
+            </a>
+
+            <a href="{{ route('manager.reportes.libro-ventas') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.reportes.libro-ventas*') ? 'active' : '' }}">
+                <i class="bi bi-journal-text"></i>
+                Libro de ventas
+            </a>
+
+            <a href="{{ route('manager.reportes.correlativos') }}"
+               class="admin-nav-link {{ request()->routeIs('manager.reportes.correlativos') ? 'active' : '' }}">
+                <i class="bi bi-list-check"></i>
+                Control de correlativos
+            </a>
+
+            <div class="admin-menu-label">ADMINISTRACIÓN</div>
 
             <a href="#" class="admin-nav-link">
                 <i class="bi bi-ticket-perforated-fill"></i>

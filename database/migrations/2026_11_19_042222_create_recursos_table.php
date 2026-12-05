@@ -9,12 +9,25 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('recursos', function (Blueprint $table) {
+       /*  Schema::create('recursos', function (Blueprint $table){
+            $table->enum('formato', ['pdf', 'documento', 'video', 'enlace', 'ejercicio']);
+            $table->text('descripcion');
+            $table->string('url');
+            $table->unsignedSmallInteger('duracion_min');
+            $table->string('nombre_original');
+            $table->string('nombre_almacenado');
+            $table->string('extension', 20);
+            $table->string('mime_type', 100);
+            $table->unsignedBigInteger('tamano_bytes');
+            $table->string('ruta');
+        }); */
+
+        Schema::create('recursos', function (Blueprint $table) {
             $table->enum('formato', ['pdf', 'documento', 'video', 'enlace', 'ejercicio'])
-                ->default('documento')->after('tipo');
-            $table->text('descripcion')->nullable()->after('titulo');
-            $table->string('url')->nullable()->after('ruta');
-            $table->unsignedSmallInteger('duracion_min')->nullable()->after('url');
+                ->default('documento');
+            $table->text('descripcion')->nullable();
+            $table->string('url')->nullable();
+            $table->unsignedSmallInteger('duracion_min')->nullable();
             $table->string('nombre_original')->nullable()->change();
             $table->string('nombre_almacenado')->nullable()->change();
             $table->string('extension', 20)->nullable()->change();
@@ -23,7 +36,7 @@ return new class extends Migration
             $table->string('ruta')->nullable()->change();
         });
 
-        DB::table('recursos')->where('extension', 'pdf')->update(['formato' => 'pdf']);
+        //DB::table('recursos')->where('extension', 'pdf')->update(['formato' => 'pdf']);
     }
 
     public function down(): void
