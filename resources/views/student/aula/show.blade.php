@@ -221,16 +221,45 @@
                                 @endphp
 
                                 @if ($examen)
+                                    @php
+                                        $esExamenFinal = strtolower($leccionActual->tipo ?? '') === 'taller';
+
+                                        // Si es Examen Final, verificamos que todas las demas lecciones esten completadas
+                                        $leccionesPreviasIds = $modulos
+                                            ->pluck('lecciones')
+                                            ->flatten()
+                                            ->where('id', '!=', $leccionActual->id)
+                                            ->pluck('id');
+
+                                        $completadasPrevias = $leccionesPreviasIds->intersect($completadasArr)->count();
+                                        $examenHabilitado   = ! $esExamenFinal
+                                            || $leccionesPreviasIds->isEmpty()
+                                            || $completadasPrevias >= $leccionesPreviasIds->count();
+                                    @endphp
+
                                     <div class="border border-slate-200 rounded-2xl p-4 mb-3">
                                         <p class="font-bold text-[#0f2b3c] mb-1">
-                                            <i class="bi bi-ui-checks-grid me-2 text-[#173e63]"></i>Examen: {{ $examen->titulo }}    -
-                                            {{-- para la vista de los examenes--}}
+                                            <i class="bi bi-ui-checks-grid me-2 text-[#173e63]"></i>Examen: {{ $examen->titulo }}
+                                        </p>
+
+                                        @if ($examenHabilitado)
                                             <a href="{{ route('student.examen.resolver', $examen->id) }}"
                                             class="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-[#173e63] text-white text-sm font-semibold hover:bg-[#0f2b3c] transition">
-                                            <i class="bi bi-pencil-square"></i> Resolver evaluacion
-                                        </a>
-                                        </p>
-                                        <p class="text-xs text-slate-400">
+                                                <i class="bi bi-pencil-square"></i> Resolver evaluación
+                                            </a>
+                                        @else
+                                            <div class="mt-3">
+                                                <button type="button" disabled
+                                                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-200 text-slate-400 text-sm font-semibold cursor-not-allowed">
+                                                    <i class="bi bi-lock-fill"></i> Examen final bloqueado
+                                                </button>
+                                                <p class="text-xs text-amber-600 font-medium mt-1.5 mb-0">
+                                                    Completa el 100% de las lecciones anteriores para habilitar ({{ $completadasPrevias }}/{{ $leccionesPreviasIds->count() }}) para habilitarlo.
+                                                </p>
+                                            </div>
+                                        @endif
+
+                                        <p class="text-xs text-slate-400 mt-3 mb-0">
                                             Puntaje mínimo: {{ $examen->puntaje_minimo }}
                                             &middot; Intentos: {{ $examen->intentos_max }}
                                             &middot; Duración: {{ $examen->duracion_min }} min

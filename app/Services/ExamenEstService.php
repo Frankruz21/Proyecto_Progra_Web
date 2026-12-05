@@ -257,20 +257,62 @@ class ExamenEstService
 
     private function finalizar(IntentoExamen $intento, Examen $examen, array $resumen): array
     {
-        $minimo = $examen->puntaje_minimo;
+        $minimo   = $examen->puntaje_minimo;
+        $aprobado = $minimo === null ? true : $resumen['puntaje'] >= (float) $minimo;
 
         $intento->update([
             'estado'    => self::FINALIZADO,
             'puntaje'   => $resumen['puntaje'],
-            'aprobado'  => $minimo === null ? true : $resumen['puntaje'] >= (float) $minimo,
+            'aprobado'  => $aprobado,
             'fecha_fin' => now(),
         ]);
+
+        $certificado = $aprobado ? $this->emitirCertificado($intento, $examen) : null;
 
         return $resumen + [
             'aprobado'       => (bool) $intento->aprobado,
             'numero_intento' => $intento->numero_intento,
             'intentos_max'   => $examen->intentos_max,
             'puntaje_minimo' => $minimo,
+            'certificado'    => $certificado ? [
+                'id'            => $certificado->id,
+                'codigo'        => $certificado->codigo,
+                'fecha_emision' => $certificado->fecha_emision?->toDateTimeString(),
+            ] : null,
         ];
+    }
+
+    private function emitirCertificado(IntentoExamen $intento, Examen $examen): ?\App\Models\Certificado
+    {
+        $leccion = $examen->leccion()->with('modulo')->first();
+        $cursoId = $leccion?->modulo?->curso_id;
+
+        // emitir certificado solo al aprobar el Examen Final 
+        if (! $cursoId || strtolower($leccion->tipo ?? '') !== 'taller') {
+            return null;
+        }
+
+        $matricula = \App\Models\Matricula::where('user_id', $intento->user_id)
+            ->where('curso_id', $cursoId)
+            ->first();
+
+        // Evita duplicados 
+        $existente = \App\Models\Certificado::where('user_id', $intento->user_id)
+            ->where('curso_id', $cursoId)
+            ->first();
+
+        if ($existente) {
+            return $existente;
+        }
+
+        return \App\Models\Certificado::create([
+            'user_id'         => $intento->user_id,
+            'curso_id'        => $cursoId,
+            'matricula_id'    => $matricula?->id,
+            'codigo'          => 'CERT-' . now()->format('Y') . '-' . strtoupper(bin2hex(random_bytes(4))),
+            'fecha_emision'   => now(),
+            'url_certificado' => null,
+            'estado'          => 'emitido',
+        ]);
     }
 }

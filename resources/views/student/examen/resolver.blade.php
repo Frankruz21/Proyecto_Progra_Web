@@ -246,18 +246,33 @@
                                 <div class="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                                     <p class="font-bold text-[#0f2b3c]">¡Evaluación completada!</p>
                                     <p class="text-xs text-slate-400"
-                                       x-text="'Intento ' + m.r.numero_intento + ' de ' + m.r.intentos_max"></p>
+                                    x-text="'Intento ' + m.r.numero_intento + ' de ' + m.r.intentos_max"></p>
 
                                     <p class="mt-3 text-4xl font-extrabold"
-                                       x-bind:class="m.r.aprobado ? 'text-green-600' : 'text-red-500'"
-                                       x-text="m.r.puntaje + '%'"></p>
+                                    x-bind:class="m.r.aprobado ? 'text-green-600' : 'text-red-500'"
+                                    x-text="m.r.puntaje + '%'"></p>
 
                                     <p class="mt-1 text-sm text-slate-500"
-                                       x-text="m.r.aciertos + ' de ' + m.r.total + ' respuestas correctas'"></p>
+                                    x-text="m.r.aciertos + ' de ' + m.r.total + ' respuestas correctas'"></p>
 
                                     <span class="mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold"
-                                          x-bind:class="m.r.aprobado ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'"
-                                          x-text="m.r.aprobado ? 'Aprobado' : 'No aprobado'"></span>
+                                        x-bind:class="m.r.aprobado ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-500'"
+                                        x-text="m.r.aprobado ? 'Aprobado' : 'No aprobado'"></span>
+
+                                    {{-- Certificado --}}
+                                    <template x-if="m.r.certificado">
+                                        <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-900">
+                                            <p class="font-bold">
+                                                <i class="bi bi-patch-check-fill me-1 text-emerald-600"></i> Certificado emitido
+                                            </p>
+                                            <p class="mt-1 text-xs text-emerald-800"
+                                            x-text="'Código: ' + m.r.certificado.codigo"></p>
+                                            <a href="{{ route('student.certificados') }}"
+                                            class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 underline hover:text-emerald-900">
+                                                Ver mis certificados <i class="bi bi-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                    </template>
 
                                     <div class="mt-4">
                                         <button type="button" x-on:click="cerrar()"

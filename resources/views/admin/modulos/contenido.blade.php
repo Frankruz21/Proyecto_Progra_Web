@@ -27,11 +27,14 @@
                 </thead>
                 <tbody>
                     @forelse($lecciones as $leccion)
-                        @php $esExamen = strtolower($leccion->tipo) === 'examen'; @endphp
+                        @php
+                            $esExamen = strtolower($leccion->tipo) === 'examen';
+                            $esExamenFinal = strtolower($leccion->tipo) === 'taller';
+                            $esEvaluacion = $esExamen || $esExamenFinal;
+                        @endphp
                         <tr data-orden="{{ $leccion->orden }}">
                             <td class="ps-3">
-                                {{-- Los exámenes no tienen recursos, no se muestra el desplegable --}}
-                                @unless($esExamen)
+                                @unless($esEvaluacion)
                                     <button type="button" class="btn btn-sm btn-light toggle-recursos" data-leccion-id="{{ $leccion->id }}">
                                         <i class="bi bi-chevron-down"></i>
                                     </button>
@@ -40,16 +43,15 @@
                             <td class="fw-medium text-dark">{{ $leccion->titulo }}</td>
                             <td>
                                 <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-2 py-1">
-                                    {{ ucfirst($leccion->tipo) }}
+                                    {{ $esExamenFinal ? 'Examen Final' : ucfirst($leccion->tipo) }}
                                 </span>
                             </td>
                             <td class="text-end pe-3">
                                 <div class="btn-group shadow-sm">
-                                    @if($esExamen)
-                                        <!-- Ir a crear el examen -->
+                                    @if($esEvaluacion)
                                         <a href="{{ route('admin.examenes.crear', $leccion->id) }}"
                                            class="btn btn-sm btn-outline-primary"
-                                           title="Crear examen">
+                                           title="{{ $esExamenFinal ? 'Crear examen final' : 'Crear examen' }}">
                                             <i class="bi bi-ui-checks"></i>
                                         </a>
                                         <!-- Botón Eliminar -->
@@ -84,7 +86,7 @@
                         </tr>
 
                         <!-- sub lista de recrusos no aplica a exámenes -->
-                        @unless($esExamen)
+                        @unless($esEvaluacion)
                             <tr class="d-none fila-recursos" id="recursos-leccion-{{ $leccion->id }}">
                                 <td></td>
                                 <td colspan="3">
