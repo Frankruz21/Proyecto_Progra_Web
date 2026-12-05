@@ -6,6 +6,8 @@
             <span class="text-xs font-bold tracking-wide text-white uppercase">
                 Laboratorio de práctica
             </span>
+            <span id="wasm-status" class="text-[11px] font-medium text-slate-300 hidden sm:inline">
+            </span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -59,25 +61,24 @@
 <script>
 (() => {
     const ejemplosPorLenguaje = {
-        python: `# Prueba tu código aquí
-        def saludar(nombre):
-            return f"¡Hola, {nombre}! Bienvenido a UniLearning."
+        python: `# Prueba tu codigo
+def saludar(nombre):
+    return f"Hola, {nombre}, Bienvenido a UniLearning."
 
-            numeros = [10, 20, 30, 40]
-            print(saludar("Estudiante"))
-            print("Suma total:", sum(numeros))`,
+numeros = [10, 20, 30, 40]
+print(saludar("Estudiante"))
+print("Suma total:", sum(numeros))`,
 
-        sql: `-- Base de datos SQLite temporal en memoria
-        CREATE TABLE cursos (id INTEGER PRIMARY KEY, titulo TEXT, precio REAL);
-        INSERT INTO cursos (titulo, precio) VALUES ('Python Básico', 0), ('Laravel Avanzado', 850);
+        sql: `-- SQLite 
+CREATE TABLE cursos (id INTEGER PRIMARY KEY, titulo TEXT, precio REAL);
+INSERT INTO cursos (titulo, precio) VALUES ('Python Básico', 0), ('Laravel Avanzado', 850);
 
-        SELECT titulo, precio FROM cursos WHERE precio >= 0;`,
+SELECT titulo, precio FROM cursos WHERE precio >= 0;`,
 
-        javascript: `// Prueba tu código JavaScript aquí
-        const precios = [250, 500, 1200];
-        const total = precios.reduce((acc, p) => acc + p, 0);
-        console.log("Total:", total);`
-
+        javascript: `// Prueba tu codigo
+const precios = [250, 500, 1200];
+const total = precios.reduce((acc, p) => acc + p, 0);
+console.log("Total:", total);`
     };
 
     let pyodideInstance = null;
@@ -89,7 +90,7 @@
     const statusEl = document.getElementById('wasm-status');
     const runBtn = document.getElementById('btn-run-playground');
 
-    // Carga el ejemplo inicial
+    // Cargar ejemplo 
     editorEl.value = ejemplosPorLenguaje[langEl.value];
 
     window.cambiarLenguajePlayground = function () {
