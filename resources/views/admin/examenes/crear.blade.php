@@ -4,12 +4,11 @@
 @section('content')
 
 @php
-    // A dónde volver (botón atrás y después de publicar)
     $volver = url()->previous() === url()->current()
         ? route('admin.cursos.index')
         : url()->previous();
 
-    // Examen ya publicado de esta lección (si existe) para precargarlo
+    // Examen ya publicado de esta lección - si existe para precargarlo
     $examen = $examen ?? null;
     $inicial = $examen ? [
         'id'           => $examen->id,
@@ -64,7 +63,7 @@
 
     <div class="flex min-h-0 flex-1">
 
-        {{-- ===== Barra lateral: preguntas ya hechas ===== --}}
+        {{--  preguntas ya hechas --}}
         <aside class="hidden w-64 shrink-0 flex-col border-r border-sky-950/20 bg-sky-950 p-3.5 text-white md:flex">
             <div class="mb-3 flex items-center justify-between px-1 text-[11px] font-semibold tracking-wider text-sky-200/80">
                 <span>PREGUNTAS (<span x-text="preguntas.length"></span>)</span>
@@ -190,7 +189,7 @@
                         </button>
                     </div>
 
-                    {{-- ===== Completar espacios ===== --}}
+                    {{--  Completar espacios  --}}
                     <div class="mt-5" x-show="draft.tipo === 'completar_espacios'">
 
                         {{-- Vista previa del enunciado con los espacios llenos --}}

@@ -13,12 +13,12 @@ function examenEditor() {
     const copiar = (o) => JSON.parse(JSON.stringify(o));
 
     return {
-        cfg: {},            // se llena en init() desde los data-* del contenedor
-        examenId: null,     // null = examen nuevo; con valor = editando uno ya publicado
+        cfg: {},            
+        examenId: null,     
         examen: { titulo: '', intentos_max: 1 },
-        preguntas: [],      // solo en el navegador hasta Publicar / Guardar cambios
+        preguntas: [],      
         draft: borrador(),
-        editIndex: null,    // null = pregunta nueva
+        editIndex: null,   
         errores: [],
         enviando: false,
         publicado: false,
@@ -55,7 +55,6 @@ function examenEditor() {
             });
         },
 
-        // ---------- Helpers de la vista ----------
         estado() { return JSON.stringify({ examen: this.examen, preguntas: this.preguntas }); },
         etiquetaTipo(t) { return TIPOS[t] ?? t; },
         get numeroActual() { return this.editIndex === null ? this.preguntas.length + 1 : this.editIndex + 1; },
@@ -65,7 +64,7 @@ function examenEditor() {
         numeroCorrecta(i) { return this.draft.opciones.slice(0, i + 1).filter(o => o.es_correcta).length; },
         irArriba() { this.$nextTick(() => this.$refs.scroll.scrollTo({ top: 0, behavior: 'smooth' })); },
 
-        // ---------- Opciones ----------
+        //  Opciones 
         cambiarTipo() {
             if (this.draft.tipo === 'opcion_multiple') this.unaSolaCorrecta();
         },
@@ -85,7 +84,7 @@ function examenEditor() {
             if (this.draft.tipo === 'opcion_multiple') this.unaSolaCorrecta();
         },
 
-        // ---------- Preguntas (solo en memoria) ----------
+        //  Preguntas 
         nuevaPregunta() {
             this.draft = borrador();
             this.editIndex = null;
@@ -136,7 +135,7 @@ function examenEditor() {
 
             const d = copiar(this.draft);
             const pregunta = {
-                id: d.id,   // undefined en preguntas nuevas (JSON lo omite)
+                id: d.id,   // undefined en preguntas nuevas 
                 tipo: d.tipo,
                 enunciado: d.enunciado.trim(),
                 puntaje: Number(d.puntaje),
@@ -151,7 +150,7 @@ function examenEditor() {
             this.nuevaPregunta();
         },
 
-        // ---------- Publicar (POST) o Guardar cambios (PUT): una sola petición ----------
+        //  Publicar  
         async publicar() {
             this.errores = [];
             const errs = [];
@@ -180,7 +179,7 @@ function examenEditor() {
                     headers: {
                         'Content-Type': 'application/json',
                         'Accept': 'application/json',
-                        'X-CSRF-TOKEN': this.cfg.csrf,
+                        'X-CSRF-TOKEN': this.cfg.csrf, 
                     },
                     body: JSON.stringify(cuerpo),
                 });

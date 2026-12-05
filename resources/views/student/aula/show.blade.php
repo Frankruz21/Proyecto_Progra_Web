@@ -223,7 +223,12 @@
                                 @if ($examen)
                                     <div class="border border-slate-200 rounded-2xl p-4 mb-3">
                                         <p class="font-bold text-[#0f2b3c] mb-1">
-                                            <i class="bi bi-ui-checks-grid me-2 text-[#173e63]"></i>Examen: {{ $examen->titulo }}
+                                            <i class="bi bi-ui-checks-grid me-2 text-[#173e63]"></i>Examen: {{ $examen->titulo }}    -
+                                            {{-- para la vista de los examenes--}}
+                                            <a href="{{ route('student.examen.resolver', $examen->id) }}"
+                                            class="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-[#173e63] text-white text-sm font-semibold hover:bg-[#0f2b3c] transition">
+                                            <i class="bi bi-pencil-square"></i> Resolver evaluacion
+                                        </a>
                                         </p>
                                         <p class="text-xs text-slate-400">
                                             Puntaje mínimo: {{ $examen->puntaje_minimo }}
