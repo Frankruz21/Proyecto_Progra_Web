@@ -37,6 +37,46 @@ Route::middleware('auth')->prefix('manager')->name('manager.')->group(function (
         
         Route::patch('/cursos/{curso}/destacar', [Manager\CursoController::class, 'destacar'])
             ->name('cursos.destacar');
+        
+        Route::get('/usuarios', [Manager\UsuarioController::class, 'index'])
+            ->name('usuarios.index');
+
+        Route::patch('/usuarios/{usuario}/rol', [Manager\UsuarioController::class, 'updateRol'])
+            ->name('usuarios.updateRol');
+
+        Route::patch('/usuarios/{usuario}/estado', [Manager\UsuarioController::class, 'cambiarEstado'])
+            ->name('usuarios.cambiarEstado');
+        
+        Route::get('/postulaciones', [Manager\PostulacionController::class, 'index'])
+            ->name('postulaciones.index');
+
+        Route::get('/postulaciones/{postulacion}', [Manager\PostulacionController::class, 'show'])
+            ->name('postulaciones.show');
+        
+        Route::patch('/postulaciones/{postulacion}/aprobar', [Manager\PostulacionController::class, 'aprobar'])
+            ->name('postulaciones.aprobar');
+
+        Route::patch('/postulaciones/{postulacion}/rechazar', [Manager\PostulacionController::class, 'rechazar'])
+            ->name('postulaciones.rechazar');
+        
+        Route::get('/postulaciones/{postulacion}/curriculum', [Manager\PostulacionController::class, 'descargarCurriculum'])
+            ->name('postulaciones.curriculum');
+        
+        Route::get('/categorias', [Manager\CategoriaController::class, 'index'])
+            ->name('categorias.index');
+
+        Route::post('/categorias', [Manager\CategoriaController::class, 'store'])
+            ->name('categorias.store');
+
+        Route::put('/categorias/{categoria}', [Manager\CategoriaController::class, 'update'])
+            ->name('categorias.update');
+
+        Route::patch('/categorias/{categoria}/estado', [Manager\CategoriaController::class, 'cambiarEstado'])
+            ->name('categorias.cambiarEstado');
+
+        Route::delete('/categorias/{categoria}', [Manager\CategoriaController::class, 'destroy'])
+            ->name('categorias.destroy');
+
 
     });
 
@@ -124,9 +164,10 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
     Route::patch('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'update'])->name('testimonios.update');
     Route::delete('/testimonios/{testimonio}', [Student\TestimonioEstController::class, 'destroy'])->name('testimonios.destroy');
 
-    Route::get('/examen/{examen}', [Student\ExamenEstController::class, 'show'])->name('examen.resolver');
-    Route::post('/examen/{examen}/iniciar', [Student\ExamenEstController::class, 'iniciar'])->name('examen.iniciar');
-    Route::post('/examen/intentos/{intento}/responder', [Student\ExamenEstController::class, 'responder'])->name('examen.responder');
+    Route::post('/postulacion-instructor',
+        [Student\PostulacionInstructorController::class, 'store']
+    )->name('postulacion.store');
+
 });
 
 //Home Publico

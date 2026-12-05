@@ -422,22 +422,17 @@
                 Cursos
             </a>
 
-            <a href="#" class="admin-nav-link">
+            <a href="{{ route('manager.usuarios.index') }}" class="admin-nav-link">
                 <i class="bi bi-people-fill"></i>
                 Usuarios
             </a>
 
-            <a href="#" class="admin-nav-link">
-                <i class="bi bi-person-video3"></i>
-                Instructores
-            </a>
-
-            <a href="#" class="admin-nav-link">
+            <a href="{{ route('manager.postulaciones.index') }}" class="admin-nav-link">
                 <i class="bi bi-person-check-fill"></i>
                 Postulaciones
             </a>
 
-            <a href="#" class="admin-nav-link">
+            <a href="{{ route('manager.categorias.index') }}" class="admin-nav-link">
                 <i class="bi bi-tags-fill"></i>
                 Categorías
             </a>
@@ -452,18 +447,6 @@
             <a href="#" class="admin-nav-link">
                 <i class="bi bi-ticket-perforated-fill"></i>
                 Cupones
-            </a>
-
-            <a href="#" class="admin-nav-link">
-                <i class="bi bi-chat-square-quote-fill"></i>
-                Testimonios
-            </a>
-
-            <div class="admin-menu-label">SISTEMA</div>
-
-            <a href="#" class="admin-nav-link">
-                <i class="bi bi-gear-fill"></i>
-                Configuración
             </a>
 
         </div>

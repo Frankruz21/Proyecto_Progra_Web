@@ -421,6 +421,7 @@
             .student-content {
                 padding: 20px 15px;
             }
+            
         }
     </style>
 
@@ -490,16 +491,18 @@
 
             <div class="help-card">
                 <div class="help-card-title">
-                    <i class="bi bi-question-circle me-1"></i>
-                    ¿Necesitas ayuda?
+                    <i class="bi bi-mortarboard me-1"></i>
+                    ¿Quieres enseñar en UniLearning?
                 </div>
 
                 <p class="help-card-text">
-                    Si tienes problemas con tu aprendizaje, estamos aquí para ayudarte.
+                    Comparte tus conocimientos y forma parte de nuestra comunidad de instructores.
                 </p>
 
-                <a href="#">
-                    Contactar soporte
+                <a href="#"
+                data-bs-toggle="modal"
+                data-bs-target="#modalPostulacionInstructor">
+                    Postularme ahora
                     <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -596,6 +599,7 @@
         </footer>
 
     </div>
+    @include('components.modales.postulacion-instructor')
 
     <!-- JAVASCRIPT -->
     <script>
