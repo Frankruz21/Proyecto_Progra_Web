@@ -168,6 +168,9 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
         [Student\PostulacionInstructorController::class, 'store']
     )->name('postulacion.store');
 
+    Route::get('/examen/{examen}', [Student\ExamenEstController::class, 'show'])->name('examen.resolver');
+    Route::post('/examen/{examen}/iniciar', [Student\ExamenEstController::class, 'iniciar'])->name('examen.iniciar');
+    Route::post('/examen/intentos/{intento}/responder', [Student\ExamenEstController::class, 'responder'])->name('examen.responder');
 });
 
 //Home Publico
