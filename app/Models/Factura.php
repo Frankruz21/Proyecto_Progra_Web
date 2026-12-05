@@ -24,10 +24,15 @@ class Factura extends Model
         'total_letras',
         'estado',
         'pdf_ruta',
+        // Anulación (migración 2026_12_05_000001)
+        'motivo_anulacion',
+        'anulada_at',
+        'anulada_por',
     ];
 
     protected $casts = [
         'fecha_emision' => 'datetime',
+        'anulada_at' => 'datetime',
     ];
 
     public function caiRango(): BelongsTo
@@ -43,5 +48,20 @@ class Factura extends Model
     public function detalles(): HasMany
     {
         return $this->hasMany(FacturaDetalle::class, 'factura_id');
+    }
+
+    public function anuladaPor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'anulada_por');
+    }
+
+    public function estaAnulada(): bool
+    {
+        return $this->estado === 'anulada';
+    }
+
+    public function scopeEmitidas($query)
+    {
+        return $query->where('estado', 'emitida');
     }
 }
