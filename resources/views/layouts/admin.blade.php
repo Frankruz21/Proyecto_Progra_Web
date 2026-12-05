@@ -422,7 +422,7 @@
                 Cursos
             </a>
 
-            <a href="#" class="admin-nav-link">
+            <a href="{{ route('manager.usuarios.index') }}" class="admin-nav-link">
                 <i class="bi bi-people-fill"></i>
                 Usuarios
             </a>

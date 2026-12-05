@@ -37,6 +37,15 @@ Route::middleware('auth')->prefix('manager')->name('manager.')->group(function (
         
         Route::patch('/cursos/{curso}/destacar', [Manager\CursoController::class, 'destacar'])
             ->name('cursos.destacar');
+        
+        Route::get('/usuarios', [Manager\UsuarioController::class, 'index'])
+            ->name('usuarios.index');
+
+        Route::patch('/usuarios/{usuario}/rol', [Manager\UsuarioController::class, 'updateRol'])
+            ->name('usuarios.updateRol');
+
+        Route::patch('/usuarios/{usuario}/estado', [Manager\UsuarioController::class, 'cambiarEstado'])
+            ->name('usuarios.cambiarEstado');
 
     });
 
