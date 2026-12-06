@@ -146,6 +146,7 @@
 <x-modales.create-leccion-modal />
 <x-modales.create-recurso-modal />
 <x-modales.edit-leccion-modal />
+<x-modales.ejercicio-codigo-modal />
 
 @php
     $modulosData = $modulos->getCollection()->mapWithKeys(fn($m) => [
