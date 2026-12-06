@@ -22,12 +22,6 @@
     </div>
 
     {{-- MENSAJES --}}
-    @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
 
     @if (session('error'))
         <div class="alert alert-danger alert-dismissible fade show">
@@ -129,6 +123,14 @@
 
                                 <td class="text-center">
                                     <div class="d-flex justify-content-center gap-2">
+                                        {{-- ASIGNAR USUARIOS --}}
+                                    @if ($cupon->activo)
+                                        <a href="{{ route('manager.cupones.asignar', $cupon) }}"
+                                        class="btn btn-sm btn-outline-success"
+                                        title="Asignar usuarios">
+                                            <i class="bi bi-people"></i>
+                                        </a>
+                                    @endif
 
                                         {{-- EDITAR --}}
                                         <a href="{{ route('manager.cupones.edit', $cupon) }}"

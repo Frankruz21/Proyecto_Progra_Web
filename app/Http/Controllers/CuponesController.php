@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Cupones;
 use Illuminate\Http\Request;
+use App\Models\User;
+use App\Services\CarritoService;
+use Illuminate\Support\Facades\DB;
+use App\Models\Carrito;
 
 class CuponesController extends Controller
 {
@@ -120,6 +124,90 @@ class CuponesController extends Controller
                     ? 'El cupón fue activado correctamente.'
                     : 'El cupón fue desactivado correctamente.'
             );
+    }
+
+    public function asignar(Cupones $cupones)
+    {
+        $usuarios = User::whereHas('rol', function ($query) {
+                $query->where('nombre', 'Usuario');
+            })
+            ->where('activo', true)
+            ->orderBy('primer_nombre')
+            ->orderBy('primer_apellido')
+            ->get();
+
+        return view('manager.cupones.asignar', compact('cupones', 'usuarios'));
+    }
+
+    public function guardarAsignacion(Request $request, Cupones $cupones)
+    {
+        $datos = $request->validate([
+            'usuarios' => 'required|array|min:1',
+            'usuarios.*' => 'required|integer|distinct|exists:users,id',
+        ]);
+
+        if (!$cupones->activo) {
+            return back()->withErrors([
+                'usuarios' => 'No se puede asignar un cupón inactivo.'
+            ])->withInput();
+        }
+
+        if ($cupones->fecha_inicio && $cupones->fecha_inicio->isFuture()) {
+            return back()->withErrors([
+                'usuarios' => 'El cupón todavía no está vigente.'
+            ])->withInput();
+        }
+
+        if ($cupones->fecha_fin && $cupones->fecha_fin->isPast()) {
+            return back()->withErrors([
+                'usuarios' => 'El cupón ya venció.'
+            ])->withInput();
+        }
+
+        if (
+            $cupones->usos_maximos !== null &&
+            $cupones->usos_actuales >= $cupones->usos_maximos
+        ) {
+            return back()->withErrors([
+                'usuarios' => 'El cupón alcanzó su límite de usos.'
+            ])->withInput();
+        }
+
+        $usuarios = User::whereIn('id', $datos['usuarios'])
+            ->where('activo', true)
+            ->whereHas('rol', function ($query) {
+                $query->where('nombre', 'Usuario');
+            })
+            ->get();
+
+        if ($usuarios->count() !== count($datos['usuarios'])) {
+            return back()->withErrors([
+                'usuarios' => 'La selección contiene usuarios no válidos.'
+            ])->withInput();
+        }
+
+        DB::transaction(function () use ($usuarios, $cupones) {
+            foreach ($usuarios as $usuario) {
+
+                $carrito = Carrito::where('user_id', $usuario->id)
+                    ->latest('id')
+                    ->first();
+
+                if (!$carrito) {
+                    $carrito = Carrito::create([
+                        'user_id' => $usuario->id,
+                    ]);
+                }
+
+                $carrito->update([
+                    'cupon_id' => $cupones->id,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('manager.cupones.index')
+            ->with('success', 'Cupón asignado correctamente.');
     }
     /**
      * Remove the specified resource from storage.
