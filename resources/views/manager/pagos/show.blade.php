@@ -173,7 +173,7 @@
                         <div class="mb-3">
                             <label for="rtn_cliente" class="form-label small">RTN del cliente <span class="text-muted">(opcional)</span></label>
                             <input type="text" id="rtn_cliente" name="rtn_cliente" inputmode="numeric" maxlength="20"
-                                   value="{{ old('rtn_cliente') }}"
+                                   value="{{ old('rtn_cliente', $orden->fiscal_rtn) }}"
                                    class="form-control @error('rtn_cliente') is-invalid @enderror"
                                    placeholder="14 dígitos">
                             @error('rtn_cliente') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -183,7 +183,7 @@
                         <div class="mb-3">
                             <label for="nombre_cliente" class="form-label small">Nombre o razón social</label>
                             <input type="text" id="nombre_cliente" name="nombre_cliente" maxlength="255"
-                                   value="{{ old('nombre_cliente', $cliente?->nombre_completo) }}"
+                                   value="{{ old('nombre_cliente', $orden->fiscal_nombre ?: $cliente?->nombre_completo) }}"
                                    class="form-control @error('nombre_cliente') is-invalid @enderror" required>
                             @error('nombre_cliente') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
@@ -191,7 +191,7 @@
                         <div class="mb-1">
                             <label for="direccion_cliente" class="form-label small">Dirección</label>
                             <input type="text" id="direccion_cliente" name="direccion_cliente" maxlength="255"
-                                   value="{{ old('direccion_cliente') }}"
+                                   value="{{ old('direccion_cliente', $orden->fiscal_direccion) }}"
                                    class="form-control @error('direccion_cliente') is-invalid @enderror"
                                    placeholder="Ciudad, colonia o barrio" required>
                             @error('direccion_cliente') <div class="invalid-feedback">{{ $message }}</div> @enderror

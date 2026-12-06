@@ -263,15 +263,18 @@ Route::middleware('auth')->prefix('carrito')->name('carrito.')->group(function (
     Route::delete('/', [CarritoController::class, 'vaciar'])->name('vaciar');
 });
 
-// Checkout (aún con datos de demostración; también requiere sesión)
-Route::get('/checkout', [CheckoutController::class, 'index'])
-    ->middleware('auth')
-->name('checkout.index');
+// Checkout (requiere sesión)
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('checkout.store');
 
-// Confirmación de compra
-Route::get('/confirmacion', function () {
-    return view('public.checkout.confirmation');
-})->middleware('auth')->name('checkout.confirmation');
+    // Confirmación de compra (de una orden concreta)
+    Route::get('/confirmacion/{orden}', [CheckoutController::class, 'confirmacion'])
+        ->whereNumber('orden')
+        ->name('checkout.confirmation');
+});
 
 Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
     ->name('admin.cursos.publicar');

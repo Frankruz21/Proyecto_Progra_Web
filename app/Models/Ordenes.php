@@ -23,6 +23,11 @@ class Ordenes extends Model
         'total',
         'estado',
         'fecha',
+        'fiscal_nombre',
+        'fiscal_rtn',
+        'fiscal_direccion',
+        'fiscal_correo',
+        'fiscal_telefono',
     ];
 
     protected function casts(): array
