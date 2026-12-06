@@ -295,6 +295,11 @@ Route::middleware('auth')->prefix('carrito')->name('carrito.')->group(function (
     Route::post('/cursos/{curso}', [CarritoController::class, 'agregar'])->whereNumber('curso')->name('agregar');
     Route::delete('/items/{item}', [CarritoController::class, 'quitar'])->whereNumber('item')->name('quitar');
     Route::delete('/', [CarritoController::class, 'vaciar'])->name('vaciar');
+    Route::post('/carrito/cupon', [CarritoController::class, 'aplicarCupon'])
+        ->middleware('throttle:10,1')
+        ->name('cupon.aplicar');
+    Route::delete('/carrito/cupon', [CarritoController::class, 'quitarCupon'])
+        ->name('cupon.quitar');
 });
 
 // Checkout (requiere sesión)

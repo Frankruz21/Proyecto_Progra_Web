@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\DB;
 
 class CarritoService
 {
+    public function __construct(private CuponService $cupones)
+    {
+    }
+    
     /** Carrito abierto del usuario (el más reciente sin orden). Con $crear, lo crea si no existe. */
     public function carritoAbierto(User $usuario, bool $crear = false): ?Carrito
     {
@@ -89,6 +93,19 @@ class CarritoService
             'gravado_15' => $gravado,
             'isv_15' => $isv,
             'total' => round($gravado + $isv, 2),
+        ];
+    }
+
+    public function resumenDelCarrito(Carrito $carrito): array
+    {
+        $carrito->loadMissing('items');
+
+        $subtotal = round((float) $carrito->items->sum('precio_unitario'), 2);
+        $cupon = $this->cupones->evaluar($carrito, $subtotal);
+
+        return $this->resumen($carrito->items, $cupon['descuento']) + [
+            'cupon' => $cupon['cupon'],
+            'aviso' => $cupon['aviso'],
         ];
     }
 

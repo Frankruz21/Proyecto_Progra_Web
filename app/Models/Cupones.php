@@ -26,4 +26,13 @@ class Cupones extends Model
             'activo' => 'boolean',
         ];
     }
+
+    public function calcularDescuento(float $subtotal): float
+    {
+        $monto = $this->tipo_descuento === 'porcentaje'
+            ? $subtotal * (float) $this->valor / 100
+            : (float) $this->valor;
+
+        return round(min(max($monto, 0), $subtotal), 2);
+    }
 }

@@ -38,4 +38,9 @@ class Carrito extends Model
     {
         return $query->whereDoesntHave('ordenes');
     }
+
+    public function cupon(): BelongsTo
+    {
+        return $this->belongsTo(Cupones::class, 'cupon_id');
+    }
 }

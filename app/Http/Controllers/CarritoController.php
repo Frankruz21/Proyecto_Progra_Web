@@ -9,32 +9,65 @@ use App\Services\CarritoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Services\CuponService;
+use DomainException;
 
 class CarritoController extends Controller
 {
-    public function __construct(private CarritoService $carritos)
+    public function __construct(private CarritoService $carritos, private CuponService $cupones)
     {
     }
 
     public function index(Request $request): View
     {
         $carrito = $this->carritos->carritoAbierto($request->user());
-
-        // Avisos de cursos quitados en un paso anterior (checkout o "Continuar al pago").
         $quitados = collect(session('quitados', []));
 
         if ($carrito) {
-            // Saca cursos ya adquiridos y actualiza precios antes de mostrar nada.
             $quitados = $quitados->merge($this->carritos->sincronizar($carrito))->unique()->values();
             $carrito->load('items.curso');
         }
 
-        $items = $carrito?->items ?? collect();
-        $subtotal = (float) $items->sum('precio_unitario');
-        $descuento = 0.0;   // Los cupones se conectarán después.
-        $total = max(0, $subtotal - $descuento);
+        $resumen = $carrito ? $this->carritos->resumenDelCarrito($carrito) : $this->carritos->resumen([]);
 
-        return view('public.carrito.index', compact('items', 'subtotal', 'descuento', 'total', 'quitados'));
+        return view('public.carrito.index', [
+            'items' => $carrito?->items ?? collect(),
+            'subtotal' => $resumen['subtotal'],
+            'descuento' => $resumen['descuento'],
+            'isv' => $resumen['isv_15'],
+            'total' => $resumen['total'],
+            'cupon' => $resumen['cupon'] ?? null,
+            'avisoCupon' => $resumen['aviso'] ?? null,
+            'quitados' => $quitados,
+        ]);
+    }
+
+    public function aplicarCupon(Request $request): RedirectResponse
+    {
+        $datos = $request->validate(['codigo' => 'required|string|max:50']);
+
+        $carrito = $this->carritos->carritoAbierto($request->user());
+
+        if (! $carrito || $carrito->items()->doesntExist()) {
+            return back()->with('error', 'Agrega al menos un curso antes de aplicar un cupón.');
+        }
+
+        try {
+            $this->cupones->aplicar($carrito, $datos['codigo']);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', 'Cupón aplicado correctamente.');
+    }
+
+    public function quitarCupon(Request $request): RedirectResponse
+    {
+        if ($carrito = $this->carritos->carritoAbierto($request->user())) {
+            $this->cupones->quitar($carrito);
+        }
+
+        return back()->with('info', 'Quitaste el cupón de tu carrito.');
     }
 
     public function agregar(Request $request, int $curso): RedirectResponse
