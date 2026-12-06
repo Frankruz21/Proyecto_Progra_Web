@@ -40,6 +40,13 @@ Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->gro
 
         Route::patch('/cupones/{cupones}/estado', [\App\Http\Controllers\CuponesController::class, 'toggleEstado'])
             ->name('cupones.estado');
+
+        // Asignación de cupones a usuarios
+        Route::get('/cupones/{cupones}/asignar', [\App\Http\Controllers\CuponesController::class, 'asignar'])
+            ->name('cupones.asignar');
+
+        Route::post('/cupones/{cupones}/asignar', [\App\Http\Controllers\CuponesController::class, 'guardarAsignacion'])
+            ->name('cupones.guardarAsignacion');
         
         Route::get('/aula/{curso}/{leccion?}', [Manager\AulaController::class, 'show'])
             ->name('aula');
