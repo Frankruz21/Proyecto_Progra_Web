@@ -2,33 +2,42 @@
 
 namespace App\Http\Controllers\Aula;
 
+use App\Http\Controllers\Concerns\AutorizaInstructor;
 use App\Http\Controllers\Controller;
 use App\Models\Curso;
-use App\Models\Leccion;
 use App\Services\TestimonioCursoService;
-use Illuminate\Http\Request;
 
 class AulaController extends Controller
 {
+    use AutorizaInstructor;
+
     public function __construct(
         private readonly TestimonioCursoService $testimonioService
     ) {}
 
     public function show($curso_id, $leccion_id = null)
     {
-        // traemos el curso con toda su estructura
-        $curso = Curso::with(['modulos.lecciones'])->findOrFail($curso_id);
+        // Curso con su estructura, en el orden definido por el instructor
+        $curso = Curso::with([
+            'modulos' => fn ($q) => $q->orderBy('orden'),
+            'modulos.lecciones' => fn ($q) => $q->orderBy('orden'),
+        ])->findOrFail($curso_id);
 
-        // si no se pasa una lección, tomamos la primera por defecto
-        if (!$leccion_id) {
-            $leccionActual = $curso->modulos->first()?->lecciones->first();
+        // Un instructor solo entra al aula de sus propios cursos
+        $this->autorizarCurso($curso);
+
+        if ($leccion_id) {
+            // La lección pedida debe ser de ESTE curso (si no, 404)
+            $leccionActual = $curso->modulos
+                ->flatMap(fn ($modulo) => $modulo->lecciones)
+                ->firstWhere('id', (int) $leccion_id)
+                ?? abort(404);
         } else {
-            $leccionActual = Leccion::with('recursos')->findOrFail($leccion_id);
+            // Sin lección en la URL: la primera del curso
+            $leccionActual = $curso->modulos->first()?->lecciones->first();
         }
 
-        if ($leccionActual && !$leccionActual->relationLoaded('recursos')) {
-            $leccionActual->load('recursos');
-        }
+        $leccionActual?->load('recursos');
 
         $testimonios = $this->testimonioService->obtenerPorCurso($curso);
 

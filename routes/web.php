@@ -19,6 +19,7 @@ use App\Http\Controllers\Catalogo\CatalogoController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\RecursoController;
+use App\Http\Controllers\Tutor;
 
 //Rutas Administrador (Manager)
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
@@ -162,8 +163,9 @@ Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->gro
 Route::middleware('rol:Instructor')->prefix('admin')->name('admin.')->group(function () {
 
     //CURSOS
-    Route::resource('cursos', CursoController::class)->except(['create']);
+    Route::resource('cursos', CursoController::class)->only(['index', 'store', 'destroy']);
     Route::get('mis-cursos', [CursoController::class, 'index'])->name('cursos.instructor');
+    Route::patch('cursos/{curso}/publicar', [CursoController::class, 'publicar'])->name('cursos.publicar');
 
     //matriculados
     Route::middleware('auth')->group(function () {
@@ -217,6 +219,11 @@ Route::middleware('rol:Instructor')->prefix('admin')->name('admin.')->group(func
     })->name('examenes.crear');
 
     Route::resource('recursos', RecursoController::class)->only(['index', 'store', 'destroy']);
+
+    //perfil del instructor
+    Route::get('/perfil', function () {
+        return view('tutor.perfil');
+    })->name('tutor.perfil');
 });
 
 Route::middleware('auth')->prefix('estudiante')->name('student.')->group(function () {
@@ -314,14 +321,6 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('orden')
         ->name('checkout.confirmation');
 });
-
-Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
-    ->name('admin.cursos.publicar');
-
-//perfil del instructor
-Route::get('/perfil', function () {
-    return view('tutor.perfil');
-})->name('tutor.perfil');
 
 // Ruta del detalle del curso
 Route::get('/catalogo/{slug}', DetalleCursoController::class)->name('catalogo.show');

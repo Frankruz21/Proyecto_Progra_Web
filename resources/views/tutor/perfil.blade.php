@@ -3,6 +3,7 @@
 
 @section('title', 'Mi Perfil - Tutor')
 @section('page-title', 'Mi perfil')
+@section('active-perfil-instructor', 'active')
 
 @section('content')
 <div class="row">
@@ -37,23 +38,29 @@
         </div>
     </div>
 
-    {{-- Tarjetas de Estadísticas --}}
+    {{-- Tarjetas de Estadísticas (calculadas en Tutor\PerfilController) --}}
     <div class="col-md-4 mb-4">
         <div class="card border-0 shadow-sm text-center py-4 h-100">
-            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">3</h2>
-            <span class="text-muted">Cursos asignados</span>
+            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">{{ $estadisticas['cursos'] }}</h2>
+            <span class="text-muted">{{ $estadisticas['cursos'] === 1 ? 'Curso creado' : 'Cursos creados' }}</span>
+            <small class="text-muted d-block mt-1">
+                {{ $estadisticas['publicados'] }} {{ $estadisticas['publicados'] === 1 ? 'publicado' : 'publicados' }}
+            </small>
         </div>
     </div>
     <div class="col-md-4 mb-4">
         <div class="card border-0 shadow-sm text-center py-4 h-100">
-            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">45</h2>
-            <span class="text-muted">Estudiantes activos</span>
+            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">{{ $estadisticas['estudiantes'] }}</h2>
+            <span class="text-muted">{{ $estadisticas['estudiantes'] === 1 ? 'Estudiante activo' : 'Estudiantes activos' }}</span>
         </div>
     </div>
     <div class="col-md-4 mb-4">
         <div class="card border-0 shadow-sm text-center py-4 h-100">
-            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">100%</h2>
+            <h2 class="fw-bold mb-1" style="color: var(--unilearning-blue);">{{ $estadisticas['completitud'] }}%</h2>
             <span class="text-muted">Perfil completado</span>
+            @if ($faltantes->isNotEmpty())
+                <small class="text-muted d-block mt-1 px-3">Te falta: {{ $faltantes->implode(', ') }}</small>
+            @endif
         </div>
     </div>
 
@@ -108,11 +115,6 @@
                 </h5>
             </div>
             <div class="card-body">
-                @php
-                    // Obtenemos el perfil, si no existe mostramos valores por defecto
-                    $perfil = auth()->user()->perfilInstructor; 
-                @endphp
-
                 @if($perfil)
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item py-3 border-0">
@@ -121,7 +123,7 @@
                         </li>
                         <li class="list-group-item py-3 border-0">
                             <small class="text-muted d-block mb-1">Años de experiencia</small>
-                            <strong>{{ $perfil->experiencia_anos }} años</strong>
+                            <strong>{{ $perfil->experiencia_anos ?? 0 }} {{ ($perfil->experiencia_anos ?? 0) === 1 ? 'año' : 'años' }}</strong>
                         </li>
                         <li class="list-group-item py-3 border-0">
                             <small class="text-muted d-block mb-1">Biografía</small>
@@ -149,8 +151,8 @@
                 @else
                     <div class="text-center py-4">
                         <i class="bi bi-exclamation-circle fs-1 text-muted mb-3 d-block"></i>
-                        <p class="text-muted">Aún no has completado tu perfil profesional.</p>
-                        <a href="#" class="btn btn-unilearning btn-sm">Completar ahora</a>
+                        <p class="text-muted mb-1">Tu perfil profesional todavía no está registrado.</p>
+                        <small class="text-muted">Sin él no puedes crear cursos. Consulta con el administrador de la plataforma.</small>
                     </div>
                 @endif
             </div>

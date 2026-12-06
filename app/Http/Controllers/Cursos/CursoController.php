@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Cursos;
 
+use App\Http\Controllers\Concerns\AutorizaInstructor;
 use App\Http\Controllers\Controller;
 use App\Models\Categoria;
 use App\Models\Curso;
@@ -11,20 +12,12 @@ use App\Models\Nivel;
 use App\Models\Perfil_Instructor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CursoController extends Controller
 {
-    private function obtenerPerfilInstructorId(): ?int
-    {
-        $user = Auth::user();
-
-        if (! $user) {
-            return null;
-        }
-
-        return Perfil_Instructor::where('user_id', $user->id)->value('id');
-    }
+    use AutorizaInstructor;
 
     public function index()
     {
@@ -109,6 +102,12 @@ class CursoController extends Controller
 
     public function publicar(Curso $curso)
     {
+        $this->autorizarCurso($curso);
+
+        if (! is_null($curso->fecha_publicacion)) {
+            return back()->with('error', 'Este curso ya está publicado.');
+        }
+
         $curso->update(['fecha_publicacion' => now()]);
 
         return back()->with('success', '¡Curso publicado!');
@@ -116,7 +115,7 @@ class CursoController extends Controller
 
     public function destroy(Curso $curso)
     {
-        abort_unless((int) $curso->instructor_id === $this->obtenerPerfilInstructorId(), 403);
+        $this->autorizarCurso($curso);
 
         if (! is_null($curso->fecha_publicacion)) {
             return response()->json(['message' => 'No puedes eliminar un curso ya publicado.'], 422);
@@ -133,7 +132,7 @@ class CursoController extends Controller
 
     public function estudiantes(Curso $curso)
     {
-        abort_unless((int) $curso->instructor_id === $this->obtenerPerfilInstructorId(), 403);
+        $this->autorizarCurso($curso);
 
         return view('admin.cursos.estudiantes', compact('curso'));
     }

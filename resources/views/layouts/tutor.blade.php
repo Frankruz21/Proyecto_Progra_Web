@@ -445,60 +445,25 @@
 
         <div class="sidebar-menu">
 
-            <div class="sidebar-section-title">Mi experiencia como estudiante</div>
-
-            <a href="{{ route('student.dashboard') }}" class="student-nav-link @yield('active-dashboard')">
-                <i class="bi bi-house"></i>
-                <span>Inicio de estudiante</span>
-            </a>
-
-            <a href="{{ route('catalogo.index') }}" class="student-nav-link @yield('active-catalogo')">
-                <i class="bi bi-search"></i>
-                <span>Explorar cursos</span>
-            </a>
-
-            <a href="{{ route('student.cursos') }}" class="student-nav-link @yield('active-cursos')">
-                <i class="bi bi-journal-bookmark"></i>
-                <span>Mis cursos</span>
-            </a>
-
-            <a href="{{ route('carrito.index') }}" class="student-nav-link @yield('active-carrito')">
-                <i class="bi bi-cart3"></i>
-                <span>Mi carrito</span>
-            </a>
-
-            <a href="{{ route('student.recursos') }}" class="student-nav-link @yield('active-recursos')">
-                <i class="bi bi-folder2-open"></i>
-                <span>Recursos</span>
-            </a>
-
-            <div class="sidebar-section-title mt-4">Mi cuenta de estudiante</div>
-
-            <a href="{{ route('student.certificados') }}" class="student-nav-link @yield('active-certificados')">
-                <i class="bi bi-award"></i>
-                <span>Certificados</span>
-            </a>
-
-            <a href="{{ route('student.facturas') }}" class="student-nav-link @yield('active-facturas')">
-                <i class="bi bi-receipt"></i>
-                <span>Facturas</span>
-            </a>
-
-            <a href="{{ route('student.perfil') }}" class="student-nav-link @yield('active-perfil-estudiante')">
-                <i class="bi bi-person"></i>
-                <span>Perfil de estudiante</span>
-            </a>
-
-            <div class="sidebar-section-title mt-4">Mi experiencia como instructor</div>
+            <div class="sidebar-section-title">Mi experiencia como instructor</div>
 
             <a href="{{ route('admin.cursos.instructor') }}" class="student-nav-link @yield('active-cursos-instructor')">
                 <i class="bi bi-easel2"></i>
                 <span>Mis cursos como instructor</span>
             </a>
 
-            <a href="{{ route('tutor.perfil') }}" class="student-nav-link @yield('active-perfil-instructor')">
+            <a href="{{ route('admin.tutor.perfil') }}" class="student-nav-link @yield('active-perfil-instructor')">
                 <i class="bi bi-person-badge"></i>
                 <span>Perfil de instructor</span>
+            </a>
+
+            <div class="sidebar-section-title mt-4">Mi experiencia como estudiante</div>
+
+            {{-- Única entrada a la vista de estudiante: ahí están catálogo, mis cursos, recursos, certificados,
+                 facturas y perfil. Desde esa vista el botón flotante devuelve a este panel. --}}
+            <a href="{{ route('student.dashboard') }}" class="student-nav-link">
+                <i class="bi bi-house"></i>
+                <span>Ir a mi vista de estudiante</span>
             </a>
 
         </div>
