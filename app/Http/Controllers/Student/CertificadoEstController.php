@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Student\AccesoEstudiante;
 use App\Models\Certificado;
 use App\Models\Matricula;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
 class CertificadoEstController extends Controller
@@ -25,13 +26,13 @@ class CertificadoEstController extends Controller
                 'codigo' => $c->codigo,
                 'fecha' => $this->fechaLarga($c->fecha_emision),
                 'fecha_iso' => $c->fecha_emision->format('Y-m-d'),
-                'disponible' => filled($c->url_certificado),
+                'disponible' => $c->estado === 'emitido',
             ]);
 
         $stats = [
             'obtenidos' => $certificados->count(),
             'completados' => Matricula::where('user_id', Auth::id())->where('estado', 'finalizado')->count(),
-            'disponibles' => $certificados->where('disponible', true)->count(),
+            'disponibles' => $certificados->count(),
         ];
 
         return view('student.certificados.index', [
@@ -41,25 +42,42 @@ class CertificadoEstController extends Controller
         ]);
     }
 
-    // Abrir el PDF en una pestaña nueva
-    public function ver(Certificado $certificado)
+    public function ver(Certificado $certificado): Response
     {
         $this->autorizar($certificado);
 
-        return $this->entregar($certificado->url_certificado, "certificado-{$certificado->codigo}.pdf", false);
+        return response()->view('components.certificado-vista', $this->datos($certificado, false));
     }
 
-    public function descargar(Certificado $certificado)
+    public function descargar(Certificado $certificado): Response
     {
         $this->autorizar($certificado);
 
-        return $this->entregar($certificado->url_certificado, "certificado-{$certificado->codigo}.pdf", true);
+        $html = view('components.certificado-vista', $this->datos($certificado, true))->render();
+
+        return response($html, 200, [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="certificado-' . $certificado->codigo . '.html"',
+        ]);
     }
 
-    // Solo el dueño puede ver o descargar su certificado
     private function autorizar(Certificado $certificado): void
     {
         abort_unless((int) $certificado->user_id === (int) Auth::id(), 403);
         abort_unless($certificado->estado === 'emitido', 404);
+    }
+
+    private function datos(Certificado $certificado, bool $esDescarga): array
+    {
+        $certificado->loadMissing(['user', 'curso']);
+
+        return [
+            'estudiante' => $certificado->user?->nombre_completo ?? 'Estudiante',
+            'curso' => $certificado->curso?->titulo ?? 'Curso',
+            'codigo' => $certificado->codigo,
+            'fecha' => $this->fechaLarga($certificado->fecha_emision),
+            'plantilla' => asset('images/certificado-base.png'),
+            'esDescarga' => $esDescarga,
+        ];
     }
 }
