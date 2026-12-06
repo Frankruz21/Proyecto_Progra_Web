@@ -59,7 +59,7 @@
                             <label class="form-label ui-label">Tipo de Lección</label>
                             <select name="tipo"
                                     class="form-select ui-field @error('tipo') is-invalid @enderror" required>
-                                @foreach(['video' => 'Video', 'lectura' => 'Lectura', 'examen' => 'Examen', 'taller' => 'Taller', 'codigo' => 'Código'] as $valor => $texto)
+                                @foreach(['video' => 'Video', 'lectura' => 'Lectura', 'examen' => 'Examen', 'taller' => 'Examen Final', 'codigo' => 'Código'] as $valor => $texto)
                                     <option value="{{ $valor }}" {{ old('tipo', $leccion->tipo ?? '') == $valor ? 'selected' : '' }}>{{ $texto }}</option>
                                 @endforeach
                             </select>

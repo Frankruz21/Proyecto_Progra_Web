@@ -14,6 +14,7 @@ use App\Http\Controllers\Student;
 use App\Http\Controllers\Api\AlumnosCursoController;
 use App\Http\Controllers\Manager;
 use App\Http\Controllers\Catalogo\DetalleCursoController;
+use App\Http\Controllers\Admin\EjercicioCodigoController;
 use App\Http\Controllers\Catalogo\CatalogoController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
@@ -168,11 +169,18 @@ Route::middleware('rol:Instructor')->prefix('admin')->name('admin.')->group(func
         ->except(['create'])
         ->parameters(['lecciones' => 'leccion']);
 
-    //aula
+    // EJERCICIOS DE CODIGO 
+    Route::get('lecciones/{leccion}/ejercicio-codigo', [EjercicioCodigoController::class, 'create'])
+        ->name('ejercicios-codigo.crear');
+
+    Route::post('lecciones/{leccion}/ejercicio-codigo', [EjercicioCodigoController::class, 'store'])
+        ->name('ejercicios-codigo.store');
+
+    //AULA
     Route::get('/aula/{curso_id}/{leccion_id?}', [AulaController::class, 'show'])
         ->name('aula.show');
 
-    // EXÁMENES crear y editar el examen de una lección
+    // EXAMENES 
     Route::get('lecciones/{leccion}/examen', function ($leccion) {
         $examen = Examen::where('leccion_id', $leccion)
             ->with([

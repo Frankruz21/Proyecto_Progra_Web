@@ -74,7 +74,6 @@
             </td>
         </tr>`;
 
-        // data-orden: las filas de examen no tienen botón de editar, así que el orden va en el <tr>
         return `
         <tr data-orden="${esc(l.orden)}">
             <td class="ps-3">${chevron}</td>
@@ -86,7 +85,7 @@
         </tr>${filaRecursos}`;
     };
 
-    // Cargar las lecciones de un módulo vía API y repintar su tabla
+    // Cargar las lecciones 
     function cargarLecciones(moduloId, tbody) {
         if (!tbody || !moduloId) return location.reload();
 
@@ -107,8 +106,6 @@
             });
     }
 
-    // ---------- Actualización local de la tabla (sin volver a pedir todo) ----------
-
     // Quita la lección y su fila de recursos; si no queda ninguna, muestra el mensaje vacío
     function quitarLeccion(btn) {
         const fila = btn.closest('tr');
@@ -118,7 +115,6 @@
         if (!tbody.querySelector(':scope > tr')) tbody.innerHTML = VACIO;
     }
 
-    // Orden de una fila: primero data-orden del <tr> (sirve para exámenes),
     // si no existe, se lee del botón de editar
     const ordenDe = (tr) => {
         if (tr.dataset.orden !== undefined && tr.dataset.orden !== '') {
@@ -131,7 +127,7 @@
         }
     };
 
-    // Inserta o reemplaza una lección y la deja en su posición según `orden`
+    // Inserta o reemplaza una lección 
     function guardarEnTabla(tbody, l, esEdicion) {
         if (esEdicion) {
             const vieja = tbody.querySelector(`:scope > tr .btn-eliminar-leccion[data-id="${l.id}"]`)?.closest('tr');
@@ -141,7 +137,7 @@
             }
         }
 
-        // Quitar el mensaje de "vacío" si era lo único que había
+        // Quitar el mensaje de vacio 
         if (!tbody.querySelector(':scope > tr .btn-eliminar-leccion')) tbody.innerHTML = '';
 
         const plantilla = document.createElement('template');
@@ -244,11 +240,11 @@
             bootstrap.Modal.getInstance(document.getElementById(MODAL_ID))?.hide();
             form.reset();
 
-            // Camino rápido: la API devolvió la lección de este mismo módulo
+            //  la API devolve la lección de este mismo modulo
             if (leccion?.id && tbodyActual && String(leccion.modulo_id) === String(moduloId)) {
                 guardarEnTabla(tbodyActual, leccion, esEdicion);
             } else {
-                // Respaldo: repintar desde el servidor, como antes
+                //  repintar desde el servidor, como antes
                 await cargarLecciones(moduloId, tbodyActual);
             }
         } catch (err) {
