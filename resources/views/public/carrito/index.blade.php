@@ -184,17 +184,36 @@
                         </h5>
 
                         {{-- Cupón: conectaremos su validación después --}}
-                        <label class="form-label fw-semibold">
-                            ¿Tienes un cupón de descuento?
-                        </label>
+                        @if ($cupon)
+                            <div class="d-flex justify-content-between align-items-center p-3 rounded-3 mb-2"
+                                style="background:#EDF5E5;">
+                                <div>
+                                    <small class="text-secondary d-block">Cupón aplicado</small>
+                                    <strong style="color:#143D60;">{{ $cupon->codigo }}</strong>
+                                </div>
+                                <form method="POST" action="{{ route('carrito.cupon.quitar') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-link btn-sm text-danger text-decoration-none p-0">
+                                        Quitar
+                                    </button>
+                                </form>
+                            </div>
+                        @else
+                            <form method="POST" action="{{ route('carrito.cupon.aplicar') }}">
+                                @csrf
+                                <label class="form-label fw-semibold">¿Tienes un cupón de descuento?</label>
+                                <div class="input-group mb-2">
+                                    <input type="text" name="codigo" class="form-control"
+                                        placeholder="Ingresa tu cupón" maxlength="50" required>
+                                    <button type="submit" class="btn btn-unilearning">Aplicar</button>
+                                </div>
+                            </form>
+                        @endif
 
-                        <div class="input-group mb-2">
-                            <input type="text" class="form-control"
-                                   placeholder="Ingresa tu cupón">
-                            <button type="button" class="btn btn-unilearning">
-                                Aplicar
-                            </button>
-                        </div>
+                        @if ($avisoCupon && $avisoCupon !== session('error'))
+                            <small class="text-danger d-block">{{ $avisoCupon }}</small>
+                        @endif
 
                         @if (session('error'))
                             <small class="text-danger d-block">

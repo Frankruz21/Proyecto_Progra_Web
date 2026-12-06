@@ -40,9 +40,15 @@ class CheckoutController extends Controller
             return redirect()->route('carrito.index')->with('error', 'Tu carrito está vacío.');
         }
 
+        $resumen = $this->carritos->resumenDelCarrito($carrito);
+
+        if ($resumen['aviso']) {
+            return redirect()->route('carrito.index')->with('error', $resumen['aviso']);
+        }
+
         return view('public.checkout.index', [
             'items' => $carrito->items,
-            'resumen' => $this->carritos->resumen($carrito->items),
+            'resumen' => $resumen,
             'usuario' => $request->user(),
         ]);
     }
