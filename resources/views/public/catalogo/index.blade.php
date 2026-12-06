@@ -1,5 +1,5 @@
 @extends(
-    auth()->user()->tieneRol('Instructor') ? 'layouts.tutor' : 'layouts.public'
+    auth()->user()?->tieneRol('Instructor') ? 'layouts.tutor' : 'layouts.public'
 )
 
 
