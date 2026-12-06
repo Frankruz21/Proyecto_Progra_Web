@@ -22,7 +22,6 @@
                 <div class="ui-modal-header d-flex align-items-start justify-content-between position-relative">
                     <div class="position-relative" style="z-index: 1;">
                         <span class="ui-code-badge mb-2">
-                            <span>&lt;/&gt;</span>
                             <span>NUEVO</span>
                         </span>
                         <h5 class="modal-title fw-bold fs-5 mb-0 text-white">
@@ -35,17 +34,6 @@
                 <!-- Body -->
                 <div class="modal-body p-4 bg-white">
                     <div class="row g-3">
-
-                        <!-- Instructor logueado (solo visual) -->
-                        <div class="col-md-12">
-                            <label class="form-label ui-label">Instructor</label>
-                            <input type="text"
-                                   value="{{ $nombreInstructor }}"
-                                   class="form-control ui-field"
-                                   style="background:#eef2f7; color:#475569;"
-                                   disabled>
-                            <input type="hidden" name="instructor_id" id="recurso_instructor_id" value="{{ $instructorId }}">
-                        </div>
 
                         <!-- Lección asignada -->
                         <div class="col-md-12">
