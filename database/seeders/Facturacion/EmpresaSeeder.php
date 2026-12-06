@@ -12,32 +12,20 @@ class EmpresaSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $rtn = '08019001122334';
-
-        $datos = [
-            'razon_social' => 'UniLearning S. de R.L.',
-            'rtn' => $rtn,
-            'direccion' => 'Bulevar Morazán, Torre Corporativa, Piso 6, Tegucigalpa, Francisco Morazán',
-            'telefono' => '+50422398877',
-            'correo' => 'unilearning@sistema.local',
-            'logo' => 'empresa/logo-principal.png',
-            'updated_at' => $now,
-        ];
-
-        $existente = DB::table('empresa')
-            ->where('rtn', $rtn)
-            ->first();
-
-        if ($existente) {
-            DB::table('empresa')
-                ->where('id', $existente->id)
-                ->update($datos);
-        } else {
-            DB::table('empresa')->insert($datos + [
-                'created_at' => $now,
-            ]);
-        }
+        DB::table('empresa')->insert(
+            [
+                [
+                    'id' => 1,
+                    'razon_social' => 'UniLearning Honduras - Empresa de demostración',
+                    'rtn' => '08011999000000',
+                    'direccion' => 'Tegucigalpa, Francisco Morazán, Honduras',
+                    'telefono' => '+504 2200-0000',
+                    'correo' => 'facturacion@unilearning.lat',
+                    'logo' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+            ]
+        );
     }
 }

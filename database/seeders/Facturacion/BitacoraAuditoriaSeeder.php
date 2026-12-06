@@ -12,114 +12,269 @@ class BitacoraAuditoriaSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $users = DB::table('users')->pluck('id', 'email');
-
-        $adminId = $users['admin@sistema.local'] ?? null;
-        $gabrielaId = $users['gabriela.portillo@sistema.local'] ?? null;
-        $robertoId = $users['roberto.paz@sistema.local'] ?? null;
-
-        $eventos = [];
-
-        $ordenes = DB::table('ordenes')->orderBy('id')->get();
-        foreach ($ordenes as $orden) {
-            $eventos[] = [
-                'user_id' => $gabrielaId ?? $adminId,
-                'accion' => 'crear_orden',
-                'tabla' => 'ordenes',
-                'registro_id' => $orden->id,
-                'datos_anteriores' => null,
-                'datos_nuevos' => json_encode([
-                    'numero' => $orden->numero,
-                    'carrito_id' => $orden->carrito_id,
-                    'total' => $orden->total,
-                    'estado' => $orden->estado,
-                ], JSON_UNESCAPED_UNICODE),
-                'ip' => '190.53.12.104',
-                'fecha' => $orden->fecha ?? $now->copy()->subDays(3)->format('Y-m-d H:i:s'),
-                'created_at' => $now->copy()->subDays(3),
-                'updated_at' => $now,
-            ];
-        }
-
-        $pagos = DB::table('pagos')->orderBy('id')->get();
-        foreach ($pagos as $pago) {
-            $eventos[] = [
-                'user_id' => $robertoId ?? $adminId,
-                'accion' => 'aprobar_pago',
-                'tabla' => 'pagos',
-                'registro_id' => $pago->id,
-                'datos_anteriores' => json_encode([
-                    'estado' => 'pendiente',
-                    'fecha_pago' => null,
-                ], JSON_UNESCAPED_UNICODE),
-                'datos_nuevos' => json_encode([
-                    'orden_id' => $pago->orden_id,
-                    'metodo' => $pago->metodo,
-                    'referencia' => $pago->referencia,
-                    'monto' => $pago->monto,
-                    'estado' => $pago->estado,
-                    'fecha_pago' => $pago->fecha_pago,
-                ], JSON_UNESCAPED_UNICODE),
-                'ip' => '190.53.12.118',
-                'fecha' => $pago->fecha_pago ?? $now->copy()->subDays(2)->format('Y-m-d H:i:s'),
-                'created_at' => $now->copy()->subDays(2),
-                'updated_at' => $now,
-            ];
-        }
-
-        $facturas = DB::table('facturas')->orderBy('id')->get();
-        foreach ($facturas as $factura) {
-            $eventos[] = [
-                'user_id' => $adminId,
-                'accion' => 'emitir_factura_sar',
-                'tabla' => 'facturas',
-                'registro_id' => $factura->id,
-                'datos_anteriores' => null,
-                'datos_nuevos' => json_encode([
-                    'orden_id' => $factura->orden_id,
-                    'cai_id' => $factura->cai_id,
-                    'correlativo' => $factura->correlativo,
-                    'rtn_cliente' => $factura->rtn_cliente,
-                    'total' => $factura->total,
-                    'estado' => $factura->estado,
-                ], JSON_UNESCAPED_UNICODE),
-                'ip' => '10.10.0.25',
-                'fecha' => $factura->fecha_emision ?? $now->copy()->subDays(2)->format('Y-m-d H:i:s'),
-                'created_at' => $now->copy()->subDays(2),
-                'updated_at' => $now,
-            ];
-        }
-
-        foreach ($eventos as $evento) {
-            $datos = [
-                'user_id' => $evento['user_id'],
-                'datos_anteriores' => $evento['datos_anteriores'],
-                'datos_nuevos' => $evento['datos_nuevos'],
-                'ip' => $evento['ip'],
-                'fecha' => $evento['fecha'],
-                'updated_at' => $evento['updated_at'],
-            ];
-
-            $existente = DB::table('bitacora_auditoria')
-                ->where('tabla', $evento['tabla'])
-                ->where('registro_id', $evento['registro_id'])
-                ->where('accion', $evento['accion'])
-                ->first();
-
-            if ($existente) {
-                DB::table('bitacora_auditoria')
-                    ->where('id', $existente->id)
-                    ->update($datos);
-            } else {
-                DB::table('bitacora_auditoria')->insert($datos + [
-                    'accion' => $evento['accion'],
-                    'tabla' => $evento['tabla'],
-                    'registro_id' => $evento['registro_id'],
-                    'created_at' => $evento['created_at'],
-                ]);
-            }
-        }
+        DB::table('bitacora_auditoria')->insert(
+            [
+                [
+                    'id' => 1,
+                    'user_id' => 1,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 1,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00001", "estado": "pagada"}',
+                    'ip' => '192.0.2.1',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'user_id' => 3,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 2,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00002", "estado": "pagada"}',
+                    'ip' => '192.0.2.2',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'user_id' => 4,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 3,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00003", "estado": "pagada"}',
+                    'ip' => '192.0.2.3',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'user_id' => 5,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 4,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00004", "estado": "pagada"}',
+                    'ip' => '192.0.2.4',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'user_id' => 20,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 5,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00005", "estado": "pagada"}',
+                    'ip' => '192.0.2.5',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'user_id' => 1,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 6,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00006", "estado": "pagada"}',
+                    'ip' => '192.0.2.6',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'user_id' => 3,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 7,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00007", "estado": "pagada"}',
+                    'ip' => '192.0.2.7',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'user_id' => 4,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 8,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00008", "estado": "pagada"}',
+                    'ip' => '192.0.2.8',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'user_id' => 5,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 9,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00009", "estado": "pagada"}',
+                    'ip' => '192.0.2.9',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'user_id' => 20,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 10,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00010", "estado": "pagada"}',
+                    'ip' => '192.0.2.10',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'user_id' => 1,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 11,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00011", "estado": "pagada"}',
+                    'ip' => '192.0.2.11',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'user_id' => 3,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 12,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00012", "estado": "pagada"}',
+                    'ip' => '192.0.2.12',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'user_id' => 4,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 13,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00013", "estado": "pagada"}',
+                    'ip' => '192.0.2.13',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'user_id' => 5,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 14,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00014", "estado": "pagada"}',
+                    'ip' => '192.0.2.14',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'user_id' => 20,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 15,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00015", "estado": "pagada"}',
+                    'ip' => '192.0.2.15',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'user_id' => 1,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 16,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00016", "estado": "pagada"}',
+                    'ip' => '192.0.2.16',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'user_id' => 3,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 17,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00017", "estado": "pagada"}',
+                    'ip' => '192.0.2.17',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'user_id' => 4,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 18,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00018", "estado": "pagada"}',
+                    'ip' => '192.0.2.18',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'user_id' => 5,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 19,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00019", "estado": "pagada"}',
+                    'ip' => '192.0.2.19',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'user_id' => 20,
+                    'accion' => 'registro_demostracion',
+                    'tabla' => 'ordenes',
+                    'registro_id' => 20,
+                    'datos_anteriores' => null,
+                    'datos_nuevos' => '{"orden": "ORD-DEMO-00020", "estado": "pagada"}',
+                    'ip' => '192.0.2.20',
+                    'fecha' => '2026-12-01 16:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+            ]
+        );
     }
 }

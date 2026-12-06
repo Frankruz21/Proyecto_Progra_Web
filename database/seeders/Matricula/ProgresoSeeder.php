@@ -12,91 +12,288 @@ class ProgresoSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $matriculas = DB::table('matriculas')
-            ->orderBy('id')
-            ->get();
-
-        if ($matriculas->isEmpty()) {
-            return;
-        }
-
-        $totalLeccionesPorCurso = [];
-        if (DB::getSchemaBuilder()->hasTable('modulos') && DB::getSchemaBuilder()->hasTable('lecciones')) {
-            $conteos = DB::table('lecciones')
-                ->join('modulos', 'lecciones.modulo_id', '=', 'modulos.id')
-                ->select('modulos.curso_id', DB::raw('COUNT(lecciones.id) as total'))
-                ->groupBy('modulos.curso_id')
-                ->pluck('total', 'modulos.curso_id');
-
-            $totalLeccionesPorCurso = $conteos->map(fn ($v) => (int) $v)->all();
-        }
-
-        $progresos = [];
-        $indice = 0;
-
-        foreach ($matriculas as $matricula) {
-            $totalLecciones = $totalLeccionesPorCurso[$matricula->curso_id] ?? 10;
-            $totalLecciones = max(0, $totalLecciones);
-
-            $esFinalizado = ($matricula->estado === 'finalizado');
-
-            if ($esFinalizado) {
-                $completadas = $totalLecciones;
-                $porcentaje = $totalLecciones > 0 ? 100.00 : 0.00;
-            } else {
-                if ($totalLecciones === 0) {
-                    $completadas = 0;
-                    $porcentaje = 0.00;
-                } else {
-                    $fraccion = (($indice % 3) + 1) / 4; // 25%, 50%, 75%
-                    $completadas = min($totalLecciones, max(1, (int) round($totalLecciones * $fraccion)));
-                    $porcentaje = round(($completadas / $totalLecciones) * 100, 2);
-                }
-            }
-
-            $fechaInicio = $matricula->fecha_matricula ?? $now->copy()->subDays(2);
-            $fechaCompletado = $esFinalizado
-                ? ($matricula->fecha_finalizacion ?? $now->copy()->subDay()->format('Y-m-d H:i:s'))
-                : null;
-            $fechaUltimoAvance = $completadas > 0
-                ? ($fechaCompletado ?? $now->copy()->subHours(6)->format('Y-m-d H:i:s'))
-                : null;
-
-            $progresos[$matricula->user_id.'-'.$matricula->curso_id] = [
-                'user_id' => $matricula->user_id,
-                'curso_id' => $matricula->curso_id,
-                'matricula_id' => $matricula->id,
-                'lecciones_completadas' => $completadas,
-                'total_lecciones' => $totalLecciones,
-                'porcentaje' => number_format($porcentaje, 2, '.', ''),
-                'fecha_inicio' => $fechaInicio,
-                'fecha_ultimo_avance' => $fechaUltimoAvance,
-                'fecha_completado' => $fechaCompletado,
-                'created_at' => $fechaInicio,
-                'updated_at' => $now,
-            ];
-
-            $indice++;
-        }
-
-        if ($progresos === []) {
-            return;
-        }
-
-        DB::table('progresos')->upsert(
-            array_values($progresos),
-            ['user_id', 'curso_id'],
+        DB::table('progresos')->insert(
             [
-                'matricula_id',
-                'lecciones_completadas',
-                'total_lecciones',
-                'porcentaje',
-                'fecha_inicio',
-                'fecha_ultimo_avance',
-                'fecha_completado',
-                'updated_at',
+                [
+                    'id' => 1,
+                    'user_id' => 2,
+                    'curso_id' => 1,
+                    'matricula_id' => 1,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'user_id' => 10,
+                    'curso_id' => 2,
+                    'matricula_id' => 2,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'user_id' => 11,
+                    'curso_id' => 3,
+                    'matricula_id' => 3,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'user_id' => 12,
+                    'curso_id' => 4,
+                    'matricula_id' => 4,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'user_id' => 13,
+                    'curso_id' => 5,
+                    'matricula_id' => 5,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'user_id' => 14,
+                    'curso_id' => 6,
+                    'matricula_id' => 6,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'user_id' => 15,
+                    'curso_id' => 7,
+                    'matricula_id' => 7,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'user_id' => 16,
+                    'curso_id' => 8,
+                    'matricula_id' => 8,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'user_id' => 17,
+                    'curso_id' => 9,
+                    'matricula_id' => 9,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'user_id' => 18,
+                    'curso_id' => 10,
+                    'matricula_id' => 10,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'user_id' => 19,
+                    'curso_id' => 11,
+                    'matricula_id' => 11,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'user_id' => 22,
+                    'curso_id' => 12,
+                    'matricula_id' => 12,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'user_id' => 6,
+                    'curso_id' => 13,
+                    'matricula_id' => 13,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'user_id' => 7,
+                    'curso_id' => 14,
+                    'matricula_id' => 14,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'user_id' => 8,
+                    'curso_id' => 15,
+                    'matricula_id' => 15,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'user_id' => 9,
+                    'curso_id' => 16,
+                    'matricula_id' => 16,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'user_id' => 21,
+                    'curso_id' => 17,
+                    'matricula_id' => 17,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'user_id' => 23,
+                    'curso_id' => 18,
+                    'matricula_id' => 18,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'user_id' => 24,
+                    'curso_id' => 19,
+                    'matricula_id' => 19,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'user_id' => 25,
+                    'curso_id' => 20,
+                    'matricula_id' => 20,
+                    'lecciones_completadas' => 2,
+                    'total_lecciones' => 2,
+                    'porcentaje' => '100.00',
+                    'fecha_inicio' => '2026-11-29 12:00:00',
+                    'fecha_ultimo_avance' => '2026-12-01 14:55:00',
+                    'fecha_completado' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
             ]
         );
     }

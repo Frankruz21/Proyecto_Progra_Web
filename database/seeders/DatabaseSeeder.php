@@ -54,6 +54,7 @@ use Database\Seeders\Facturacion\BitacoraAuditoriaSeeder;
 //Matricula
 use Database\Seeders\Matricula\MatriculaSeeder;
 use Database\Seeders\Matricula\ProgresoSeeder;
+use Database\Seeders\Matricula\ProgresoLeccionSeeder;
 use Database\Seeders\Matricula\CertificadoSeeder;
 
 class DatabaseSeeder extends Seeder
@@ -115,6 +116,7 @@ class DatabaseSeeder extends Seeder
             //Matricula
             MatriculaSeeder::class,
             ProgresoSeeder::class,
+            ProgresoLeccionSeeder::class,
             CertificadoSeeder::class,
 
         ]);

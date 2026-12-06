@@ -12,82 +12,289 @@ class DetalleFacturaSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $facturas = DB::table('facturas')
-            ->whereNotNull('orden_id')
-            ->get()
-            ->keyBy('orden_id');
-
-        if ($facturas->isEmpty()) {
-            return;
-        }
-
-        $detallesOrden = DB::table('orden__detalles')
-            ->whereIn('orden_id', $facturas->keys())
-            ->orderBy('id')
-            ->get()
-            ->groupBy('orden_id');
-
-        if ($detallesOrden->isEmpty()) {
-            return;
-        }
-
-        $cursosById = DB::table('cursos')
-            ->select('id', 'titulo')
-            ->get()
-            ->keyBy('id');
-
-        foreach ($detallesOrden as $ordenId => $detalles) {
-            $factura = $facturas[$ordenId] ?? null;
-
-            if (! $factura) {
-                continue;
-            }
-
-            foreach ($detalles as $detalleOrden) {
-                $curso = isset($cursosById[$detalleOrden->curso_id])
-                    ? $cursosById[$detalleOrden->curso_id]
-                    : null;
-
-                $descripcion = $curso
-                    ? 'Curso: '.$curso->titulo
-                    : 'Curso ID #'.$detalleOrden->curso_id;
-
-                $cantidad = 1.00;
-                $precioUnitario = round((float) $detalleOrden->precio, 2);
-                $descuento = round((float) $detalleOrden->descuento, 2);
-                $subtotal = round(max(0, ($precioUnitario * $cantidad) - $descuento), 2);
-
-                $datos = [
-                    'descripcion' => $descripcion,
-                    'cantidad' => number_format($cantidad, 2, '.', ''),
-                    'precio_unitario' => number_format($precioUnitario, 2, '.', ''),
-                    'descuento' => number_format($descuento, 2, '.', ''),
+        DB::table('factura_detalles')->insert(
+            [
+                [
+                    'id' => 1,
+                    'factura_id' => 1,
+                    'curso_id' => 1,
+                    'descripcion' => 'Introducción a la programación',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
                     'tipo_impuesto' => 'ISV',
-                    'porcentaje_isv' => number_format(15, 2, '.', ''),
-                    'subtotal' => number_format($subtotal, 2, '.', ''),
-                    'updated_at' => $now,
-                ];
-
-                $existente = DB::table('factura_detalles')
-                    ->where('factura_id', $factura->id)
-                    ->where('curso_id', $detalleOrden->curso_id)
-                    ->where('descripcion', $descripcion)
-                    ->first();
-
-                if ($existente) {
-                    DB::table('factura_detalles')
-                        ->where('id', $existente->id)
-                        ->update($datos);
-                } else {
-                    DB::table('factura_detalles')->insert($datos + [
-                        'factura_id' => $factura->id,
-                        'curso_id' => $detalleOrden->curso_id,
-                        'created_at' => $factura->fecha_emision ?? $now,
-                    ]);
-                }
-            }
-        }
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'factura_id' => 2,
+                    'curso_id' => 2,
+                    'descripcion' => 'Fundamentos de bases de datos',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'factura_id' => 3,
+                    'curso_id' => 3,
+                    'descripcion' => 'HTML y CSS desde cero',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'factura_id' => 4,
+                    'curso_id' => 4,
+                    'descripcion' => 'Programación móvil básica',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'factura_id' => 5,
+                    'curso_id' => 5,
+                    'descripcion' => 'Introducción a ciencia de datos',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'factura_id' => 6,
+                    'curso_id' => 6,
+                    'descripcion' => 'Fundamentos de inteligencia artificial',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'factura_id' => 7,
+                    'curso_id' => 7,
+                    'descripcion' => 'Principios de ciberseguridad',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'factura_id' => 8,
+                    'curso_id' => 8,
+                    'descripcion' => 'Redes de computadoras',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'factura_id' => 9,
+                    'curso_id' => 9,
+                    'descripcion' => 'Administración de Linux',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'factura_id' => 10,
+                    'curso_id' => 10,
+                    'descripcion' => 'Diseño UX/UI esencial',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'factura_id' => 11,
+                    'curso_id' => 11,
+                    'descripcion' => 'Diseño gráfico digital',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'factura_id' => 12,
+                    'curso_id' => 12,
+                    'descripcion' => 'Productividad con herramientas ofimáticas',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'factura_id' => 13,
+                    'curso_id' => 13,
+                    'descripcion' => 'Gestión ágil de proyectos',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'factura_id' => 14,
+                    'curso_id' => 14,
+                    'descripcion' => 'Marketing digital básico',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'factura_id' => 15,
+                    'curso_id' => 15,
+                    'descripcion' => 'Finanzas personales y empresariales',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'factura_id' => 16,
+                    'curso_id' => 16,
+                    'descripcion' => 'Emprendimiento desde cero',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'factura_id' => 17,
+                    'curso_id' => 17,
+                    'descripcion' => 'Introducción a Cloud Computing',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'factura_id' => 18,
+                    'curso_id' => 18,
+                    'descripcion' => 'Fundamentos de DevOps',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'factura_id' => 19,
+                    'curso_id' => 19,
+                    'descripcion' => 'Pruebas de software con buenas prácticas',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'factura_id' => 20,
+                    'curso_id' => 20,
+                    'descripcion' => 'Introducción al desarrollo de videojuegos',
+                    'cantidad' => '1.00',
+                    'precio_unitario' => '1000.00',
+                    'descuento' => '0.00',
+                    'tipo_impuesto' => 'ISV',
+                    'porcentaje_isv' => '15.00',
+                    'subtotal' => '1000.00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+            ]
+        );
     }
 }

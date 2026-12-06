@@ -12,43 +12,188 @@ class EjercicioCodigoSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $leccionLaravelId = DB::table('lecciones')
-            ->where('titulo', 'Estructura de carpetas y migraciones en Laravel')
-            ->value('id');
-
-        $leccionRedesId = DB::table('lecciones')
-            ->where('titulo', 'Tablas de enrutamiento y pruebas de conectividad')
-            ->value('id');
-
-        $ejercicios = [
+        DB::table('ejercicios_codigo')->insert(
             [
-                'leccion_id' => $leccionLaravelId,
-                'enunciado' => 'Implementa una función en PHP que filtre y ordene un arreglo de usuarios activos por su nombre.',
-                'lenguaje' => 'php',
-                'codigo_inicial' => "<?php\n\nfunction usuariosActivosOrdenados(array \$usuarios): array\n{\n    // Tu código aquí\n}\n",
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            [
-                'leccion_id' => $leccionRedesId,
-                'enunciado' => 'Escribe un script en Python que reciba una lista de prefijos IPv4 y devuelva los que pertenezcan a una red privada.',
-                'lenguaje' => 'python',
-                'codigo_inicial' => "import ipaddress\n\ndef filtrar_privadas(prefijos: list[str]) -> list[str]:\n    # Tu código aquí\n    pass\n",
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-        ];
-
-        DB::table('ejercicios_codigo')->upsert(
-            $ejercicios,
-            ['leccion_id'],
-            [
-                'enunciado',
-                'lenguaje',
-                'codigo_inicial',
-                'updated_at',
+                [
+                    'id' => 1,
+                    'leccion_id' => 2,
+                    'enunciado' => 'Realiza una solución básica relacionada con introducción a la programación.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'leccion_id' => 4,
+                    'enunciado' => 'Realiza una solución básica relacionada con fundamentos de bases de datos.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'leccion_id' => 6,
+                    'enunciado' => 'Realiza una solución básica relacionada con html y css desde cero.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'leccion_id' => 8,
+                    'enunciado' => 'Realiza una solución básica relacionada con programación móvil básica.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'leccion_id' => 10,
+                    'enunciado' => 'Realiza una solución básica relacionada con introducción a ciencia de datos.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'leccion_id' => 12,
+                    'enunciado' => 'Realiza una solución básica relacionada con fundamentos de inteligencia artificial.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'leccion_id' => 14,
+                    'enunciado' => 'Realiza una solución básica relacionada con principios de ciberseguridad.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'leccion_id' => 16,
+                    'enunciado' => 'Realiza una solución básica relacionada con redes de computadoras.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'leccion_id' => 18,
+                    'enunciado' => 'Realiza una solución básica relacionada con administración de linux.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'leccion_id' => 20,
+                    'enunciado' => 'Realiza una solución básica relacionada con diseño ux/ui esencial.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'leccion_id' => 22,
+                    'enunciado' => 'Realiza una solución básica relacionada con diseño gráfico digital.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'leccion_id' => 24,
+                    'enunciado' => 'Realiza una solución básica relacionada con productividad con herramientas ofimáticas.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'leccion_id' => 26,
+                    'enunciado' => 'Realiza una solución básica relacionada con gestión ágil de proyectos.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'leccion_id' => 28,
+                    'enunciado' => 'Realiza una solución básica relacionada con marketing digital básico.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'leccion_id' => 30,
+                    'enunciado' => 'Realiza una solución básica relacionada con finanzas personales y empresariales.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'leccion_id' => 32,
+                    'enunciado' => 'Realiza una solución básica relacionada con emprendimiento desde cero.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'leccion_id' => 34,
+                    'enunciado' => 'Realiza una solución básica relacionada con introducción a cloud computing.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'leccion_id' => 36,
+                    'enunciado' => 'Realiza una solución básica relacionada con fundamentos de devops.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'leccion_id' => 38,
+                    'enunciado' => 'Realiza una solución básica relacionada con pruebas de software con buenas prácticas.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'leccion_id' => 40,
+                    'enunciado' => 'Realiza una solución básica relacionada con introducción al desarrollo de videojuegos.',
+                    'lenguaje' => 'PHP',
+                    'codigo_inicial' => '<?php\n// Escribe tu solución aquí',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
             ]
         );
     }

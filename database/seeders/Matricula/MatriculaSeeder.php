@@ -10,89 +10,230 @@ class MatriculaSeeder extends Seeder
     /**
      * Run the database seeds.
      */
-    public function run(): void
+public function run(): void
     {
-        $now = now();
-
-        $ordenesPagadas = DB::table('ordenes')
-            ->where('estado', 'pagada')
-            ->orderBy('id')
-            ->get();
-
-        if ($ordenesPagadas->isEmpty()) {
-            return;
-        }
-
-        $carritosById = DB::table('carritos')
-            ->whereIn('id', $ordenesPagadas->pluck('carrito_id')->filter())
-            ->get()
-            ->keyBy('id');
-
-        $detallesPorOrden = DB::table('orden__detalles')
-            ->whereIn('orden_id', $ordenesPagadas->pluck('id'))
-            ->orderBy('id')
-            ->get()
-            ->groupBy('orden_id');
-
-        $itemsPorCarrito = DB::table('carrito__items')
-            ->whereIn('carrito_id', $ordenesPagadas->pluck('carrito_id')->filter())
-            ->orderBy('id')
-            ->get()
-            ->groupBy('carrito_id');
-
-        $matriculas = [];
-        $indice = 0;
-
-        foreach ($ordenesPagadas as $orden) {
-            $carrito = $carritosById[$orden->carrito_id] ?? null;
-            $userId = $carrito->user_id ?? null;
-
-            if (! $userId) {
-                continue;
-            }
-
-            $cursosIds = collect();
-
-            if (isset($detallesPorOrden[$orden->id])) {
-                $cursosIds = $detallesPorOrden[$orden->id]->pluck('curso_id');
-            } elseif ($carrito && isset($itemsPorCarrito[$carrito->id])) {
-                $cursosIds = $itemsPorCarrito[$carrito->id]->pluck('curso_id');
-            }
-
-            foreach ($cursosIds->filter()->unique() as $cursoId) {
-                $fechaMatricula = $orden->fecha ?? $now->copy()->subDays(2);
-                $esFinalizado = ($indice % 2 === 1);
-
-                $matriculas[$userId.'-'.$cursoId] = [
-                    'user_id' => $userId,
-                    'curso_id' => $cursoId,
-                    'orden_id' => $orden->id,
-                    'fecha_matricula' => $fechaMatricula,
-                    'estado' => $esFinalizado ? 'finalizado' : 'activo',
-                    'fecha_finalizacion' => $esFinalizado
-                        ? $now->copy()->subDay()->format('Y-m-d H:i:s')
-                        : null,
-                    'created_at' => $fechaMatricula,
-                    'updated_at' => $now,
-                ];
-
-                $indice++;
-            }
-        }
-
-        if ($matriculas === []) {
-            return;
-        }
-
-        DB::table('matriculas')->upsert(
-            array_values($matriculas),
-            ['user_id', 'curso_id'],
+     DB::table('matriculas')->insert(
             [
-                'orden_id',
-                'fecha_matricula',
-                'estado',
-                'fecha_finalizacion',
-                'updated_at',
+                [
+                    'id' => 1,
+                    'user_id' => 2,
+                    'curso_id' => 1,
+                    'orden_id' => 1,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'user_id' => 10,
+                    'curso_id' => 2,
+                    'orden_id' => 2,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'user_id' => 11,
+                    'curso_id' => 3,
+                    'orden_id' => 3,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'user_id' => 12,
+                    'curso_id' => 4,
+                    'orden_id' => 4,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'user_id' => 13,
+                    'curso_id' => 5,
+                    'orden_id' => 5,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'user_id' => 14,
+                    'curso_id' => 6,
+                    'orden_id' => 6,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'user_id' => 15,
+                    'curso_id' => 7,
+                    'orden_id' => 7,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'user_id' => 16,
+                    'curso_id' => 8,
+                    'orden_id' => 8,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'user_id' => 17,
+                    'curso_id' => 9,
+                    'orden_id' => 9,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'user_id' => 18,
+                    'curso_id' => 10,
+                    'orden_id' => 10,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'user_id' => 19,
+                    'curso_id' => 11,
+                    'orden_id' => 11,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'user_id' => 22,
+                    'curso_id' => 12,
+                    'orden_id' => 12,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'user_id' => 6,
+                    'curso_id' => 13,
+                    'orden_id' => 13,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'user_id' => 7,
+                    'curso_id' => 14,
+                    'orden_id' => 14,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'user_id' => 8,
+                    'curso_id' => 15,
+                    'orden_id' => 15,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'user_id' => 9,
+                    'curso_id' => 16,
+                    'orden_id' => 16,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'user_id' => 21,
+                    'curso_id' => 17,
+                    'orden_id' => 17,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'user_id' => 23,
+                    'curso_id' => 18,
+                    'orden_id' => 18,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'user_id' => 24,
+                    'curso_id' => 19,
+                    'orden_id' => 19,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'user_id' => 25,
+                    'curso_id' => 20,
+                    'orden_id' => 20,
+                    'fecha_matricula' => '2026-11-29 11:10:00',
+                    'estado' => 'finalizado',
+                    'fecha_finalizacion' => '2026-12-01 15:00:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
             ]
         );
     }

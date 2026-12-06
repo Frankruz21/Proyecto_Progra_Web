@@ -12,75 +12,249 @@ class PagoSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $emailByUserId = DB::table('users')->pluck('email', 'id');
-        $userIdByCarritoId = DB::table('carritos')->pluck('user_id', 'id');
-
-        $ordenesPagadas = DB::table('ordenes')
-            ->where('estado', 'pagada')
-            ->orderBy('id')
-            ->get();
-
-        if ($ordenesPagadas->isEmpty()) {
-            return;
-        }
-
-        $metodosPorEmail = [
-            'gabriela.portillo@sistema.local' => [
-                'metodo' => 'tarjeta',
-                'ultimos_4' => '4821',
-                'prefijo_ref' => 'TXN-CARD',
-            ],
-            'roberto.paz@sistema.local' => [
-                'metodo' => 'transferencia',
-                'ultimos_4' => null,
-                'prefijo_ref' => 'TRF-BANCO',
-            ],
-        ];
-
-        $indice = 1;
-
-        foreach ($ordenesPagadas as $orden) {
-            $userId = $userIdByCarritoId[$orden->carrito_id] ?? null;
-            $email = $userId ? ($emailByUserId[$userId] ?? null) : null;
-
-            $configPago = $email && isset($metodosPorEmail[$email])
-                ? $metodosPorEmail[$email]
-                : [
-                    'metodo' => 'paypal',
+        DB::table('pagos')->insert(
+            [
+                [
+                    'id' => 1,
+                    'orden_id' => 1,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00001',
+                    'ultimos_4' => '1001',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'orden_id' => 2,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00002',
                     'ultimos_4' => null,
-                    'prefijo_ref' => 'PP-ORD',
-                ];
-
-            $referencia = sprintf('%s-2026-%05d', $configPago['prefijo_ref'], $indice);
-            $fechaPago = $now->copy()->subDays(2)->addHours($indice);
-            $indice++;
-
-            $datos = [
-                'metodo' => $configPago['metodo'],
-                'referencia' => $referencia,
-                'ultimos_4' => $configPago['ultimos_4'],
-                'monto' => number_format((float) $orden->total, 2, '.', ''),
-                'estado' => 'aprobado',
-                'fecha_pago' => $fechaPago->format('Y-m-d H:i:s'),
-                'updated_at' => $now,
-            ];
-
-            $pagoExistente = DB::table('pagos')
-                ->where('orden_id', $orden->id)
-                ->first();
-
-            if ($pagoExistente) {
-                DB::table('pagos')
-                    ->where('id', $pagoExistente->id)
-                    ->update($datos);
-            } else {
-                DB::table('pagos')->insert($datos + [
-                    'orden_id' => $orden->id,
-                    'created_at' => $fechaPago,
-                ]);
-            }
-        }
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'orden_id' => 3,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00003',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'orden_id' => 4,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00004',
+                    'ultimos_4' => '1004',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'orden_id' => 5,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00005',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'orden_id' => 6,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00006',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'orden_id' => 7,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00007',
+                    'ultimos_4' => '1007',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'orden_id' => 8,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00008',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'orden_id' => 9,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00009',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'orden_id' => 10,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00010',
+                    'ultimos_4' => '1010',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'orden_id' => 11,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00011',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'orden_id' => 12,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00012',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'orden_id' => 13,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00013',
+                    'ultimos_4' => '1013',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'orden_id' => 14,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00014',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'orden_id' => 15,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00015',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'orden_id' => 16,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00016',
+                    'ultimos_4' => '1016',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'orden_id' => 17,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00017',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'orden_id' => 18,
+                    'metodo' => 'paypal',
+                    'referencia' => 'PAGO-DEMO-00018',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'orden_id' => 19,
+                    'metodo' => 'tarjeta',
+                    'referencia' => 'PAGO-DEMO-00019',
+                    'ultimos_4' => '1019',
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'orden_id' => 20,
+                    'metodo' => 'transferencia',
+                    'referencia' => 'PAGO-DEMO-00020',
+                    'ultimos_4' => null,
+                    'monto' => '1150.00',
+                    'estado' => 'aprobado',
+                    'fecha_pago' => '2026-11-29 11:05:00',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+            ]
+        );
     }
 }

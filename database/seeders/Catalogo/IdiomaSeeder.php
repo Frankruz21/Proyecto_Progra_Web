@@ -12,62 +12,31 @@ class IdiomaSeeder extends Seeder
      */
     public function run(): void
         {
-            $now = now();
-
-            $idiomas = [
+DB::table('idiomas')->insert(
+            [
                 [
+                    'id' => 1,
                     'nombre' => 'Español',
                     'codigo' => 'es',
-                    'created_at' => $now,
-                    'updated_at' => $now,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
                 ],
                 [
+                    'id' => 2,
                     'nombre' => 'Inglés',
                     'codigo' => 'en',
-                    'created_at' => $now,
-                    'updated_at' => $now,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
                 ],
                 [
+                    'id' => 3,
                     'nombre' => 'Portugués',
                     'codigo' => 'pt',
-                    'created_at' => $now,
-                    'updated_at' => $now,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
                 ],
-                [
-                    'nombre' => 'Francés',
-                    'codigo' => 'fr',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
-                [
-                    'nombre' => 'Alemán',
-                    'codigo' => 'de',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
-                [
-                    'nombre' => 'Italiano',
-                    'codigo' => 'it',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
-                [
-                    'nombre' => 'Japonés',
-                    'codigo' => 'ja',
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ],
-
-            ];
-
-            DB::table('idiomas')->upsert(
-                $idiomas,
-                ['codigo'],
-                [
-                    'nombre',
-                    'updated_at',
-                ]
-            );
+            ]
+        );
     }
 
 }

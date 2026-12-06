@@ -34,12 +34,6 @@ class RoleSeeder extends Seeder
                 'created_at' => $now,
                 'updated_at' => $now,
             ],
-            [
-                'nombre' => 'Gestor Academico',
-                'descripcion' => 'Acceso estándar a la gestion y supervision de los cursos publicados',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
         ];
         
         DB::table('roles')->upsert(

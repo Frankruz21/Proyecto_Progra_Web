@@ -12,79 +12,248 @@ class CertificadoSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $matriculasFinalizadas = DB::table('matriculas')
-            ->where('estado', 'finalizado')
-            ->orderBy('id')
-            ->get();
-
-        if ($matriculasFinalizadas->isEmpty()) {
-            return;
-        }
-
-        $progresosByKey = collect();
-        if (DB::getSchemaBuilder()->hasTable('progresos')) {
-            $progresosByKey = DB::table('progresos')
-                ->whereIn('user_id', $matriculasFinalizadas->pluck('user_id')->unique())
-                ->whereIn('curso_id', $matriculasFinalizadas->pluck('curso_id')->unique())
-                ->get()
-                ->keyBy(fn ($p) => $p->user_id.'-'.$p->curso_id);
-        }
-
-        $certificados = [];
-
-        foreach ($matriculasFinalizadas as $matricula) {
-            $clave = $matricula->user_id.'-'.$matricula->curso_id;
-            $progreso = $progresosByKey[$clave] ?? null;
-
-            // Si existe registro de progreso, aseguramos coherencia de finalización
-            if ($progreso !== null && (float) $progreso->porcentaje < 100.00 && $progreso->fecha_completado === null) {
-                continue;
-            }
-
-            $existente = DB::table('certificados')
-                ->where('user_id', $matricula->user_id)
-                ->where('curso_id', $matricula->curso_id)
-                ->first();
-
-            $codigo = $existente->codigo ?? sprintf(
-                'UL-%04d-C%04d-U%04d',
-                (int) $now->format('Y'),
-                (int) $matricula->curso_id,
-                (int) $matricula->user_id
-            );
-
-            $fechaEmision = $matricula->fecha_finalizacion
-                ?? ($progreso->fecha_completado ?? $now->copy()->subDay()->format('Y-m-d H:i:s'));
-
-            $certificados[$clave] = [
-                'user_id' => $matricula->user_id,
-                'curso_id' => $matricula->curso_id,
-                'matricula_id' => $matricula->id,
-                'codigo' => $codigo,
-                'fecha_emision' => $fechaEmision,
-                'url_certificado' => 'certificados/'.$codigo.'.pdf',
-                'estado' => $existente->estado ?? 'emitido',
-                'created_at' => $existente->created_at ?? $fechaEmision,
-                'updated_at' => $now,
-            ];
-        }
-
-        if ($certificados === []) {
-            return;
-        }
-
-        DB::table('certificados')->upsert(
-            array_values($certificados),
-            ['user_id', 'curso_id'],
+       DB::table('certificados')->insert(
             [
-                'matricula_id',
-                'codigo',
-                'fecha_emision',
-                'url_certificado',
-                'estado',
-                'updated_at',
+                [
+                    'id' => 1,
+                    'user_id' => 2,
+                    'curso_id' => 1,
+                    'matricula_id' => 1,
+                    'codigo' => 'UNI-CERT-DEMO-00001',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'user_id' => 10,
+                    'curso_id' => 2,
+                    'matricula_id' => 2,
+                    'codigo' => 'UNI-CERT-DEMO-00002',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'user_id' => 11,
+                    'curso_id' => 3,
+                    'matricula_id' => 3,
+                    'codigo' => 'UNI-CERT-DEMO-00003',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'user_id' => 12,
+                    'curso_id' => 4,
+                    'matricula_id' => 4,
+                    'codigo' => 'UNI-CERT-DEMO-00004',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'user_id' => 13,
+                    'curso_id' => 5,
+                    'matricula_id' => 5,
+                    'codigo' => 'UNI-CERT-DEMO-00005',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'user_id' => 14,
+                    'curso_id' => 6,
+                    'matricula_id' => 6,
+                    'codigo' => 'UNI-CERT-DEMO-00006',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'user_id' => 15,
+                    'curso_id' => 7,
+                    'matricula_id' => 7,
+                    'codigo' => 'UNI-CERT-DEMO-00007',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'user_id' => 16,
+                    'curso_id' => 8,
+                    'matricula_id' => 8,
+                    'codigo' => 'UNI-CERT-DEMO-00008',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'user_id' => 17,
+                    'curso_id' => 9,
+                    'matricula_id' => 9,
+                    'codigo' => 'UNI-CERT-DEMO-00009',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'user_id' => 18,
+                    'curso_id' => 10,
+                    'matricula_id' => 10,
+                    'codigo' => 'UNI-CERT-DEMO-00010',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'user_id' => 19,
+                    'curso_id' => 11,
+                    'matricula_id' => 11,
+                    'codigo' => 'UNI-CERT-DEMO-00011',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'user_id' => 22,
+                    'curso_id' => 12,
+                    'matricula_id' => 12,
+                    'codigo' => 'UNI-CERT-DEMO-00012',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'user_id' => 6,
+                    'curso_id' => 13,
+                    'matricula_id' => 13,
+                    'codigo' => 'UNI-CERT-DEMO-00013',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'user_id' => 7,
+                    'curso_id' => 14,
+                    'matricula_id' => 14,
+                    'codigo' => 'UNI-CERT-DEMO-00014',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'user_id' => 8,
+                    'curso_id' => 15,
+                    'matricula_id' => 15,
+                    'codigo' => 'UNI-CERT-DEMO-00015',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'user_id' => 9,
+                    'curso_id' => 16,
+                    'matricula_id' => 16,
+                    'codigo' => 'UNI-CERT-DEMO-00016',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'user_id' => 21,
+                    'curso_id' => 17,
+                    'matricula_id' => 17,
+                    'codigo' => 'UNI-CERT-DEMO-00017',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'user_id' => 23,
+                    'curso_id' => 18,
+                    'matricula_id' => 18,
+                    'codigo' => 'UNI-CERT-DEMO-00018',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'user_id' => 24,
+                    'curso_id' => 19,
+                    'matricula_id' => 19,
+                    'codigo' => 'UNI-CERT-DEMO-00019',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'user_id' => 25,
+                    'curso_id' => 20,
+                    'matricula_id' => 20,
+                    'codigo' => 'UNI-CERT-DEMO-00020',
+                    'fecha_emision' => '2026-12-01 15:05:00',
+                    'url_certificado' => 'curriculums/instructores/ae20f175c27f324b7fe28b464ce7357a.pdf',
+                    'estado' => 'emitido',
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
             ]
         );
     }

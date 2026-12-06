@@ -12,242 +12,469 @@ class FacturaSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
-
-        $rangoActivo = DB::table('cai_rangos')
-            ->where('activo', true)
-            ->orderBy('id')
-            ->first();
-
-        if (! $rangoActivo) {
-            return;
-        }
-
-        $ordenesPagadas = DB::table('ordenes')
-            ->where('estado', 'pagada')
-            ->orderBy('id')
-            ->get();
-
-        if ($ordenesPagadas->isEmpty()) {
-            return;
-        }
-
-        $carritosById = DB::table('carritos')
-            ->whereIn('id', $ordenesPagadas->pluck('carrito_id'))
-            ->get()
-            ->keyBy('id');
-
-        $usersById = DB::table('users')
-            ->select(
-                'id',
-                'primer_nombre',
-                'segundo_nombre',
-                'primer_apellido',
-                'segundo_apellido',
-                'email'
-            )
-            ->get()
-            ->keyBy('id');
-
-        $datosFiscalesByUserId = DB::table('datos_fiscales')
-            ->get()
-            ->keyBy('user_id');
-
-        $facturas = [];
-        $secuencia = (int) $rangoActivo->rango_inicial;
-        $ultimoNumeroUsado = (int) $rangoActivo->correlativo_actual;
-
-        foreach ($ordenesPagadas as $orden) {
-            $facturaExistente = DB::table('facturas')
-                ->where('orden_id', $orden->id)
-                ->first();
-
-            if ($facturaExistente) {
-                $correlativo = $facturaExistente->correlativo;
-            } else {
-                $numeroCorrelativo = max($secuencia, $ultimoNumeroUsado > 0 ? $ultimoNumeroUsado + 1 : $secuencia);
-                $correlativo8 = str_pad((string) $numeroCorrelativo, 8, '0', STR_PAD_LEFT);
-                $correlativo = $rangoActivo->establecimiento
-                    .$rangoActivo->punto_emision
-                    .$rangoActivo->tipo_documento
-                    .$correlativo8;
-
-                $ultimoNumeroUsado = $numeroCorrelativo;
-                $secuencia = $numeroCorrelativo + 1;
-            }
-
-            $carrito = $carritosById[$orden->carrito_id] ?? null;
-            $user = ($carrito && isset($usersById[$carrito->user_id]))
-                ? $usersById[$carrito->user_id]
-                : null;
-            $fiscal = ($user && isset($datosFiscalesByUserId[$user->id]))
-                ? $datosFiscalesByUserId[$user->id]
-                : null;
-
-            $nombreUsuario = null;
-            if ($user) {
-                $partesNombre = array_filter([
-                    $user->primer_nombre ?? null,
-                    $user->segundo_nombre ?? null,
-                    $user->primer_apellido ?? null,
-                    $user->segundo_apellido ?? null,
-                ]);
-                $nombreUsuario = $partesNombre !== [] ? implode(' ', $partesNombre) : null;
-            }
-
-            $rtnCliente = $fiscal->rtn ?? '08011999012345';
-            $nombreCliente = $fiscal->nombre_razon_social
-                ?? $nombreUsuario
-                ?? 'Consumidor Final';
-            $direccionCliente = $fiscal->direccion ?? 'Tegucigalpa, Francisco Morazán';
-
-            $importeExento = 0.00;
-            $importeGravado15 = round((float) $orden->gravado_15, 2);
-            $isv15 = round((float) $orden->isv_15, 2);
-            $descuento = round((float) $orden->descuento, 2);
-            $total = round((float) $orden->total, 2);
-
-            $fechaEmision = $now->copy()->subDays(2);
-
-            $facturas[] = [
-                'orden_id' => $orden->id,
-                'cai_id' => $rangoActivo->id,
-                'correlativo' => $correlativo,
-                'fecha_emision' => $fechaEmision->format('Y-m-d H:i:s'),
-                'rtn_cliente' => substr($rtnCliente, 0, 14),
-                'nombre_cliente' => $nombreCliente,
-                'direccion_cliente' => $direccionCliente,
-                'importe_exento' => number_format($importeExento, 2, '.', ''),
-                'importe_gravado_15' => number_format($importeGravado15, 2, '.', ''),
-                'isv_15' => number_format($isv15, 2, '.', ''),
-                'descuento' => number_format($descuento, 2, '.', ''),
-                'total' => number_format($total, 2, '.', ''),
-                'total_letras' => $this->montoEnLetras($total),
-                'estado' => 'emitida',
-                'pdf_ruta' => 'facturas/'.$correlativo.'.pdf',
-                'created_at' => $fechaEmision,
-                'updated_at' => $now,
-            ];
-        }
-
-        if ($facturas === []) {
-            return;
-        }
-
-        DB::table('facturas')->upsert(
-            $facturas,
-            ['correlativo'],
+         DB::table('facturas')->insert(
             [
-                'orden_id',
-                'cai_id',
-                'fecha_emision',
-                'rtn_cliente',
-                'nombre_cliente',
-                'direccion_cliente',
-                'importe_exento',
-                'importe_gravado_15',
-                'isv_15',
-                'descuento',
-                'total',
-                'total_letras',
-                'estado',
-                'pdf_ruta',
-                'updated_at',
+                [
+                    'id' => 1,
+                    'orden_id' => 1,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000001',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000001',
+                    'nombre_cliente' => 'Valeria Flores Reyes',
+                    'direccion_cliente' => 'Dirección de demostración 1, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 2,
+                    'orden_id' => 2,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000002',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000002',
+                    'nombre_cliente' => 'Gabriela Nicole Portillo Cálix',
+                    'direccion_cliente' => 'Dirección de demostración 2, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 3,
+                    'orden_id' => 3,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000003',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000003',
+                    'nombre_cliente' => 'Fernando José Alvarado Gómez',
+                    'direccion_cliente' => 'Dirección de demostración 3, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 4,
+                    'orden_id' => 4,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000004',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000004',
+                    'nombre_cliente' => 'Paola Andrea Suazo Bueso',
+                    'direccion_cliente' => 'Dirección de demostración 4, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 5,
+                    'orden_id' => 5,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000005',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000005',
+                    'nombre_cliente' => 'Héctor Mauricio Turcios Lanza',
+                    'direccion_cliente' => 'Dirección de demostración 5, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 6,
+                    'orden_id' => 6,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000006',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000006',
+                    'nombre_cliente' => 'Natalia Sofía Zúniga Maradiaga',
+                    'direccion_cliente' => 'Dirección de demostración 6, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 7,
+                    'orden_id' => 7,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000007',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000007',
+                    'nombre_cliente' => 'Óscar René Escobar Delgado',
+                    'direccion_cliente' => 'Dirección de demostración 7, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 8,
+                    'orden_id' => 8,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000008',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000008',
+                    'nombre_cliente' => 'Lucía Elena Cáceres Montoya',
+                    'direccion_cliente' => 'Dirección de demostración 8, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 9,
+                    'orden_id' => 9,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000009',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000009',
+                    'nombre_cliente' => 'Kevin Alejandro Amaya Valladares',
+                    'direccion_cliente' => 'Dirección de demostración 9, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 10,
+                    'orden_id' => 10,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000010',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000010',
+                    'nombre_cliente' => 'Claudia Patricia Rivas Galeas',
+                    'direccion_cliente' => 'Dirección de demostración 10, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 11,
+                    'orden_id' => 11,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000011',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000011',
+                    'nombre_cliente' => 'Diego Fernando Córdova Barahona',
+                    'direccion_cliente' => 'Dirección de demostración 11, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 12,
+                    'orden_id' => 12,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000012',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000012',
+                    'nombre_cliente' => 'Melissa Johanna Irías Fúnez',
+                    'direccion_cliente' => 'Dirección de demostración 12, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 13,
+                    'orden_id' => 13,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000013',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000013',
+                    'nombre_cliente' => 'Diana Carolina Lagos Zelaya',
+                    'direccion_cliente' => 'Dirección de demostración 13, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 14,
+                    'orden_id' => 14,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000014',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000014',
+                    'nombre_cliente' => 'Roberto Antonio Paz Sánchez',
+                    'direccion_cliente' => 'Dirección de demostración 14, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 15,
+                    'orden_id' => 15,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000015',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000015',
+                    'nombre_cliente' => 'Sofía Alejandra Ramos Núñez',
+                    'direccion_cliente' => 'Dirección de demostración 15, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 16,
+                    'orden_id' => 16,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000016',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000016',
+                    'nombre_cliente' => 'Daniel Enrique Mejía Osorto',
+                    'direccion_cliente' => 'Dirección de demostración 16, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 17,
+                    'orden_id' => 17,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000017',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000017',
+                    'nombre_cliente' => 'Mario Alberto Salgado Bárcenas',
+                    'direccion_cliente' => 'Dirección de demostración 17, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 18,
+                    'orden_id' => 18,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000018',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000018',
+                    'nombre_cliente' => 'Esteban Adrián Pineda Flores',
+                    'direccion_cliente' => 'Dirección de demostración 18, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 19,
+                    'orden_id' => 19,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000019',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000019',
+                    'nombre_cliente' => 'Camila Fernanda Reyes Molina',
+                    'direccion_cliente' => 'Dirección de demostración 19, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
+                [
+                    'id' => 20,
+                    'orden_id' => 20,
+                    'cai_id' => 1,
+                    'correlativo' => '000-001-01-00000020',
+                    'fecha_emision' => '2026-11-29 11:10:00',
+                    'rtn_cliente' => '08011999000020',
+                    'nombre_cliente' => 'José Manuel Rivera Castro',
+                    'direccion_cliente' => 'Dirección de demostración 20, Tegucigalpa, Honduras',
+                    'importe_exento' => '0.00',
+                    'importe_gravado_15' => '1000.00',
+                    'isv_15' => '150.00',
+                    'descuento' => '0.00',
+                    'total' => '1150.00',
+                    'total_letras' => 'MIL CIENTO CINCUENTA LEMPIRAS EXACTOS - DOCUMENTO DE DEMOSTRACIÓN',
+                    'estado' => 'emitida',
+                    'pdf_ruta' => null,
+                    'motivo_anulacion' => null,
+                    'anulada_at' => null,
+                    'anulada_por' => null,
+                    'created_at' => '2026-12-01 09:00:00',
+                    'updated_at' => '2026-12-01 09:00:00',
+                ],
             ]
         );
-
-        if ($ultimoNumeroUsado > (int) $rangoActivo->correlativo_actual) {
-            DB::table('cai_rangos')
-                ->where('id', $rangoActivo->id)
-                ->update([
-                    'correlativo_actual' => str_pad((string) $ultimoNumeroUsado, 8, '0', STR_PAD_LEFT),
-                    'updated_at' => $now,
-                ]);
-        }
-    }
-
-    private function montoEnLetras(float $monto): string
-    {
-        $entero = (int) floor($monto);
-        $centavos = (int) round(($monto - $entero) * 100);
-
-        if ($centavos === 100) {
-            $entero++;
-            $centavos = 0;
-        }
-
-        $unidades = [
-            0 => 'CERO', 1 => 'UNO', 2 => 'DOS', 3 => 'TRES', 4 => 'CUATRO',
-            5 => 'CINCO', 6 => 'SEIS', 7 => 'SIETE', 8 => 'OCHO', 9 => 'NUEVE',
-            10 => 'DIEZ', 11 => 'ONCE', 12 => 'DOCE', 13 => 'TRECE', 14 => 'CATORCE',
-            15 => 'QUINCE', 16 => 'DIECISÉIS', 17 => 'DIECISIETE', 18 => 'DIECIOCHO', 19 => 'DIECINUEVE',
-            20 => 'VEINTE', 21 => 'VEINTIUNO', 22 => 'VEINTIDÓS', 23 => 'VEINTITRÉS', 24 => 'VEINTICUATRO',
-            25 => 'VEINTICINCO', 26 => 'VEINTISÉIS', 27 => 'VEINTISIETE', 28 => 'VEINTIOCHO', 29 => 'VEINTINUEVE',
-        ];
-
-        $decenas = [
-            30 => 'TREINTA', 40 => 'CUARENTA', 50 => 'CINCUENTA',
-            60 => 'SESENTA', 70 => 'SETENTA', 80 => 'OCHENTA', 90 => 'NOVENTA',
-        ];
-
-        $centenas = [
-            100 => 'CIEN', 200 => 'DOSCIENTOS', 300 => 'TRESCIENTOS', 400 => 'CUATROCIENTOS',
-            500 => 'QUINIENTOS', 600 => 'SEISCIENTOS', 700 => 'SETECIENTOS', 800 => 'OCHOCIENTOS',
-            900 => 'NOVECIENTOS',
-        ];
-
-        $convertirMenorMil = function (int $n) use ($unidades, $decenas, $centenas): string {
-            if ($n < 30) {
-                return $unidades[$n];
-            }
-
-            if ($n < 100) {
-                $d = (int) (floor($n / 10) * 10);
-                $u = $n % 10;
-
-                return $u === 0 ? $decenas[$d] : $decenas[$d].' Y '.$unidades[$u];
-            }
-
-            $c = (int) (floor($n / 100) * 100);
-            $resto = $n % 100;
-
-            if ($c === 100) {
-                $textoCentena = $resto === 0 ? 'CIEN' : 'CIENTO';
-            } else {
-                $textoCentena = $centenas[$c];
-            }
-
-            if ($resto === 0) {
-                return $textoCentena;
-            }
-
-            $d = (int) (floor($resto / 10) * 10);
-            $u = $resto % 10;
-
-            if ($resto < 30) {
-                $textoResto = $unidades[$resto];
-            } elseif ($u === 0) {
-                $textoResto = $decenas[$d];
-            } else {
-                $textoResto = $decenas[$d].' Y '.$unidades[$u];
-            }
-
-            return $textoCentena.' '.$textoResto;
-        };
-
-        if ($entero === 0) {
-            $textoEntero = 'CERO';
-        } elseif ($entero < 1000) {
-            $textoEntero = $convertirMenorMil($entero);
-        } elseif ($entero < 1000000) {
-            $miles = (int) floor($entero / 1000);
-            $resto = $entero % 1000;
-            $textoMiles = $miles === 1 ? 'MIL' : $convertirMenorMil($miles).' MIL';
-            $textoEntero = $resto === 0 ? $textoMiles : $textoMiles.' '.$convertirMenorMil($resto);
-        } else {
-            $textoEntero = (string) $entero;
-        }
-
-        return sprintf('%s LEMPIRAS CON %02d/100', $textoEntero, $centavos);
     }
 }
