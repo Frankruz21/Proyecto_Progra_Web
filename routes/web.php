@@ -20,6 +20,7 @@ use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\RecursoController;
 use App\Http\Controllers\Tutor;
+use App\Http\Controllers\HomeController;
 
 //Rutas Administrador (Manager)
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
@@ -268,9 +269,8 @@ Route::middleware('auth')->prefix('estudiante')->name('student.')->group(functio
 });
 
 //Home Publico
-Route::get('/', function () {
-    return view('public.home');
-})->name('public.home');
+Route::get('/', [HomeController::class, 'index'])
+    ->name('public.home');
 
 // Login
 Route::get('/login', [LoginController::class, 'showLogin'])->name('login');

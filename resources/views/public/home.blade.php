@@ -171,34 +171,33 @@
 
             <div class="search-box">
 
-                <div class="row align-items-center">
+                <form method="GET" action="{{ route('public.home') }}">
+                    <div class="row align-items-center">
 
-                    <div class="col-lg-9">
+                        <div class="col-lg-9">
+                            <div class="input-group search-input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-search"></i>
+                                </span>
 
-                        <div class="input-group search-input-group">
+                                <input type="search"
+                                       name="buscar"
+                                       class="form-control"
+                                       value="{{ $buscar }}"
+                                       placeholder="¿Qué te gustaría aprender?"
+                                       aria-label="Buscar cursos"
+                                       maxlength="100">
+                            </div>
+                        </div>
 
-                            <span class="input-group-text">
-                                <i class="bi bi-search"></i>
-                            </span>
-
-                            <input type="text"
-                                   class="form-control"
-                                   placeholder="¿Qué te gustaría aprender?">
-
+                        <div class="col-lg-3 mt-3 mt-lg-0">
+                            <button type="submit" class="btn btn-unilearning w-100">
+                                Buscar cursos
+                            </button>
                         </div>
 
                     </div>
-
-                    <div class="col-lg-3 mt-3 mt-lg-0">
-
-                        <a href="#cursos"
-                           class="btn btn-unilearning w-100">
-                            Buscar cursos
-                        </a>
-
-                    </div>
-
-                </div>
+                </form>
 
             </div>
 
@@ -206,238 +205,119 @@
     </section>
 
 
-    {{-- ================= CURSOS DESTACADOS ================= --}}
+    {{-- ================= CURSOS DESTACADOS / RESULTADOS ================= --}}
     <section class="courses-section py-5" id="cursos">
         <div class="container py-3">
 
             <div class="section-heading text-center mb-5">
 
-                <span class="section-eyebrow">
-                    APRENDE ALGO NUEVO
-                </span>
-
-                <h2 class="section-title mt-2">
-                    Cursos destacados
-                </h2>
-
-                <p class="section-description">
-                    Descubre cursos diseñados para ayudarte a desarrollar
-                    habilidades y alcanzar tus objetivos.
-                </p>
+                @if ($buscar !== '')
+                    <span class="section-eyebrow">RESULTADOS DE BÚSQUEDA</span>
+                    <h2 class="section-title mt-2">
+                        Resultados para "{{ $buscar }}"
+                    </h2>
+                    <p class="section-description">
+                        Estos son los cursos publicados que coinciden con tu búsqueda.
+                    </p>
+                @else
+                    <span class="section-eyebrow">APRENDE ALGO NUEVO</span>
+                    <h2 class="section-title mt-2">Cursos destacados</h2>
+                    <p class="section-description">
+                        Descubre cursos diseñados para ayudarte a desarrollar
+                        habilidades y alcanzar tus objetivos.
+                    </p>
+                @endif
 
             </div>
 
             <div class="row">
+                @forelse ($cursos as $curso)
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="course-card h-100">
 
-                {{-- Curso 1 --}}
-                <div class="col-lg-4 col-md-6 mb-4">
-
-                    <div class="course-card h-100">
-
-                        <div class="course-image course-image-blue">
-
-                            <div class="course-image-content">
-                                <i class="bi bi-code-slash"></i>
-                                <span>DESARROLLO</span>
-                            </div>
-
-                            <span class="course-category">
-                                Tecnología
-                            </span>
-
-                        </div>
-
-                        <div class="course-card-body">
-
-                            <div class="course-rating mb-2">
-                                <i class="bi bi-star-fill"></i>
-                                4.9
-                                <span>(120 opiniones)</span>
-                            </div>
-
-                            <h5>Desarrollo Web desde Cero</h5>
-
-                            <p>
-                                Aprende HTML, CSS y JavaScript para crear
-                                tus primeras páginas web.
-                            </p>
-
-                            <div class="course-meta">
-
-                                <span>
-                                    <i class="bi bi-clock me-1"></i>
-                                    20 horas
-                                </span>
-
-                                <span>
-                                    <i class="bi bi-play-circle me-1"></i>
-                                    25 lecciones
-                                </span>
-
-                            </div>
-
-                            <div class="course-card-footer">
-
-                                <div>
-                                    <small>Instructor</small>
-                                    <strong>Equipo UniLearning</strong>
+                            <div class="course-image {{ $loop->iteration % 3 === 1 ? 'course-image-blue' : ($loop->iteration % 3 === 2 ? 'course-image-green' : 'course-image-petroleum') }}">
+                                <div class="course-image-content">
+                                    <i class="bi bi-mortarboard-fill"></i>
+                                    <span>{{ strtoupper($curso->categoria_nombre) }}</span>
                                 </div>
 
-                                <div class="course-price">
-                                    $25.00
-                                </div>
-
+                                <span class="course-category">
+                                    {{ $curso->categoria_nombre }}
+                                </span>
                             </div>
 
-                        </div>
+                            <div class="course-card-body">
 
+                                @if ((int) $curso->opiniones_count > 0)
+                                    <div class="course-rating mb-2">
+                                        <i class="bi bi-star-fill"></i>
+                                        {{ number_format((float) $curso->calificacion_promedio, 1) }}
+                                        <span>({{ $curso->opiniones_count }} opiniones)</span>
+                                    </div>
+                                @else
+                                    <div class="course-rating course-rating-empty mb-2">
+                                        <span>Sin opiniones todavía</span>
+                                    </div>
+                                @endif
+
+                                <h5>
+                                    <a href="{{ route('catalogo.show', $curso->slug) }}" class="course-title-link">
+                                        {{ $curso->titulo }}
+                                    </a>
+                                </h5>
+
+                                <p>{{ $curso->descripcion_corta }}</p>
+
+                                <div class="course-meta">
+                                    <span>
+                                        <i class="bi bi-clock me-1"></i>
+                                        {{ number_format((float) $curso->duracion_horas, 1) }} horas
+                                    </span>
+
+                                    <span>
+                                        <i class="bi bi-play-circle me-1"></i>
+                                        {{ $curso->lecciones_count }} lecciones
+                                    </span>
+                                </div>
+
+                                <div class="course-card-footer">
+                                    <div>
+                                        <small>Instructor</small>
+                                        <strong>{{ $curso->instructor_nombre }}</strong>
+                                    </div>
+
+                                    <div class="course-price">
+                                        L {{ '$' . number_format((float) $curso->precio, 2) }}
+                                    </div>
+                                </div>
+
+                                <a href="{{ route('catalogo.show', $curso->slug) }}" class="btn btn-unilearning-outline btn-sm w-100 mt-3">
+                                    Ver curso
+                                    <i class="bi bi-arrow-right ms-2"></i>
+                                </a>
+
+                            </div>
+                        </div>
                     </div>
-
-                </div>
-
-
-                {{-- Curso 2 --}}
-                <div class="col-lg-4 col-md-6 mb-4">
-
-                    <div class="course-card h-100">
-
-                        <div class="course-image course-image-green">
-
-                            <div class="course-image-content">
-                                <i class="bi bi-graph-up-arrow"></i>
-                                <span>NEGOCIOS</span>
-                            </div>
-
-                            <span class="course-category">
-                                Marketing
-                            </span>
-
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border text-center py-4">
+                            @if ($buscar !== '')
+                                No encontramos cursos publicados que coincidan con tu búsqueda.
+                                Prueba con otros términos.
+                            @else
+                                Todavía no hay cursos destacados disponibles.
+                            @endif
                         </div>
-
-                        <div class="course-card-body">
-
-                            <div class="course-rating mb-2">
-                                <i class="bi bi-star-fill"></i>
-                                4.8
-                                <span>(95 opiniones)</span>
-                            </div>
-
-                            <h5>Marketing Digital</h5>
-
-                            <p>
-                                Conoce las estrategias digitales para
-                                impulsar marcas y negocios.
-                            </p>
-
-                            <div class="course-meta">
-
-                                <span>
-                                    <i class="bi bi-clock me-1"></i>
-                                    15 horas
-                                </span>
-
-                                <span>
-                                    <i class="bi bi-play-circle me-1"></i>
-                                    18 lecciones
-                                </span>
-
-                            </div>
-
-                            <div class="course-card-footer">
-
-                                <div>
-                                    <small>Instructor</small>
-                                    <strong>Equipo UniLearning</strong>
-                                </div>
-
-                                <div class="course-price">
-                                    $30.00
-                                </div>
-
-                            </div>
-
-                        </div>
-
                     </div>
-
-                </div>
-
-
-                {{-- Curso 3 --}}
-                <div class="col-lg-4 col-md-6 mb-4">
-
-                    <div class="course-card h-100">
-
-                        <div class="course-image course-image-petroleum">
-
-                            <div class="course-image-content">
-                                <i class="bi bi-database"></i>
-                                <span>TECNOLOGÍA</span>
-                            </div>
-
-                            <span class="course-category">
-                                Datos
-                            </span>
-
-                        </div>
-
-                        <div class="course-card-body">
-
-                            <div class="course-rating mb-2">
-                                <i class="bi bi-star-fill"></i>
-                                4.9
-                                <span>(87 opiniones)</span>
-                            </div>
-
-                            <h5>Introducción a Bases de Datos</h5>
-
-                            <p>
-                                Aprende los fundamentos de las bases de datos
-                                y cómo gestionar información.
-                            </p>
-
-                            <div class="course-meta">
-
-                                <span>
-                                    <i class="bi bi-clock me-1"></i>
-                                    18 horas
-                                </span>
-
-                                <span>
-                                    <i class="bi bi-play-circle me-1"></i>
-                                    22 lecciones
-                                </span>
-
-                            </div>
-
-                            <div class="course-card-footer">
-
-                                <div>
-                                    <small>Instructor</small>
-                                    <strong>Equipo UniLearning</strong>
-                                </div>
-
-                                <div class="course-price">
-                                    $28.00
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+                @endforelse
             </div>
 
             <div class="text-center mt-3">
-
                 <a href="{{ route('catalogo.index') }}" class="btn btn-unilearning-outline">
                     Ver todos los cursos
                     <i class="bi bi-arrow-right ms-2"></i>
                 </a>
-
             </div>
 
         </div>
@@ -628,133 +508,46 @@
         <div class="container py-3">
 
             <div class="section-heading text-center mb-5">
-
-                <span class="section-eyebrow">
-                    EXPERIENCIAS
-                </span>
-
-                <h2 class="section-title mt-2">
-                    Lo que dicen nuestros estudiantes
-                </h2>
-
+                <span class="section-eyebrow">EXPERIENCIAS</span>
+                <h2 class="section-title mt-2">Lo que dicen nuestros estudiantes</h2>
                 <p class="section-description">
                     El aprendizaje es una experiencia que transforma.
                 </p>
-
             </div>
 
             <div class="row">
+                @forelse ($testimonios as $testimonio)
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="testimonial-card h-100">
 
-                {{-- Testimonio 1 --}}
-                <div class="col-lg-4 mb-4">
-
-                    <div class="testimonial-card h-100">
-
-                        <div class="testimonial-stars">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-
-                        <p>
-                            "La plataforma me permitió aprender
-                            nuevas habilidades y organizar mejor
-                            mi tiempo de estudio."
-                        </p>
-
-                        <div class="testimonial-user">
-
-                            <div class="testimonial-avatar">
-                                <i class="bi bi-person-fill"></i>
+                            <div class="testimonial-stars" aria-label="Calificación: {{ $testimonio->calificacion }} de 5">
+                                @for ($estrella = 1; $estrella <= 5; $estrella++)
+                                    <i class="bi {{ $estrella <= (int) $testimonio->calificacion ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                @endfor
                             </div>
 
-                            <div>
-                                <strong>Estudiante UniLearning</strong>
-                                <small>Estudiante</small>
+                            <p>"{{ $testimonio->texto }}"</p>
+
+                            <div class="testimonial-user">
+                                <div class="testimonial-avatar {{ $loop->iteration % 3 === 2 ? 'green' : ($loop->iteration % 3 === 0 ? 'petroleum' : '') }}">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+
+                                <div>
+                                    <strong>{{ $testimonio->estudiante_nombre }}</strong>
+                                    <small>{{ $testimonio->curso_titulo }}</small>
+                                </div>
                             </div>
 
                         </div>
-
                     </div>
-
-                </div>
-
-
-                {{-- Testimonio 2 --}}
-                <div class="col-lg-4 mb-4">
-
-                    <div class="testimonial-card h-100">
-
-                        <div class="testimonial-stars">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border text-center py-4">
+                            Todavía no hay testimonios aprobados para mostrar.
                         </div>
-
-                        <p>
-                            "Los contenidos son fáciles de seguir
-                            y puedo avanzar desde cualquier lugar.
-                            Me gusta mucho la experiencia."
-                        </p>
-
-                        <div class="testimonial-user">
-
-                            <div class="testimonial-avatar green">
-                                <i class="bi bi-person-fill"></i>
-                            </div>
-
-                            <div>
-                                <strong>Estudiante UniLearning</strong>
-                                <small>Estudiante</small>
-                            </div>
-
-                        </div>
-
                     </div>
-
-                </div>
-
-
-                {{-- Testimonio 3 --}}
-                <div class="col-lg-4 mb-4">
-
-                    <div class="testimonial-card h-100">
-
-                        <div class="testimonial-stars">
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-
-                        <p>
-                            "Es una excelente oportunidad para
-                            continuar formándome y aprender
-                            cosas nuevas de manera flexible."
-                        </p>
-
-                        <div class="testimonial-user">
-
-                            <div class="testimonial-avatar petroleum">
-                                <i class="bi bi-person-fill"></i>
-                            </div>
-
-                            <div>
-                                <strong>Estudiante UniLearning</strong>
-                                <small>Estudiante</small>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+                @endforelse
             </div>
 
         </div>

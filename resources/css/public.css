@@ -873,5 +873,91 @@ img {
     .about-main-card h3 {
         font-size: 1.6rem;
     }
+    
+}
 
+/* =========================================================
+   BOTONES GENERALES DE LA LANDING PAGE
+   ========================================================= */
+
+.btn-unilearning {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--unilearning-blue);
+    color: #ffffff;
+    border: 1px solid var(--unilearning-blue);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.btn-unilearning:hover,
+.btn-unilearning:focus-visible {
+    background-color: var(--unilearning-petroleum);
+    border-color: var(--unilearning-petroleum);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.btn-unilearning-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffffff;
+    color: var(--unilearning-blue);
+    border: 1px solid var(--unilearning-blue);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+}
+
+.btn-unilearning-outline:hover,
+.btn-unilearning-outline:focus-visible {
+    background-color: var(--unilearning-blue);
+    border-color: var(--unilearning-blue);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* Contraste para el botón ubicado sobre el fondo oscuro del CTA final. */
+.cta-card .btn-unilearning {
+    background-color: var(--unilearning-light-green);
+    border-color: var(--unilearning-light-green);
+    color: var(--unilearning-blue);
+}
+
+.cta-card .btn-unilearning:hover,
+.cta-card .btn-unilearning:focus-visible {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--unilearning-blue);
+}
+
+.course-title-link {
+    color: var(--unilearning-blue);
+    transition: color 0.2s ease;
+}
+
+.course-title-link:hover {
+    color: var(--unilearning-petroleum);
+}
+
+.course-rating-empty {
+    color: #8a94a3;
+    font-weight: 400;
+}
+.btn-unilearning.btn-lg,
+.btn-unilearning-outline.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.125rem;
+}
+
+.btn-unilearning.btn-sm,
+.btn-unilearning-outline.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
 }
