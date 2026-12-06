@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\EjercicioCodigoController;
 use App\Http\Controllers\Catalogo\CatalogoController;
 use App\Http\Controllers\CarritoController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Admin\RecursoController;
 
 //Rutas Administrador (Manager)
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
@@ -214,6 +215,8 @@ Route::middleware('rol:Instructor')->prefix('admin')->name('admin.')->group(func
 
         return view('admin.examenes.crear', ['leccionId' => $leccion, 'examen' => $examen]);
     })->name('examenes.crear');
+
+    Route::resource('recursos', RecursoController::class)->only(['index', 'store', 'destroy']);
 });
 
 Route::middleware('auth')->prefix('estudiante')->name('student.')->group(function () {

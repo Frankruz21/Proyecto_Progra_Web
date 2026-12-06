@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\RecursoApiController;
+use App\Http\Controllers\Admin\RecursoController;
 use App\Http\Controllers\Api\LeccionController;
 
 use App\Http\Controllers\Api\CursoEstudianteController;
@@ -20,9 +20,9 @@ Route::get('/user', function (Request $request) {
 Route::apiResource('lecciones', LeccionController::class)
     ->parameters(['lecciones' => 'leccion']);
 
-Route::get('/lecciones/{leccion_id}/recursos', [RecursoApiController::class, 'index']);
-Route::post('/recursos', [RecursoApiController::class, 'store']);
-Route::delete('/recursos/{id}', [RecursoApiController::class, 'destroy']);
+Route::get('/lecciones/{leccion_id}/recursos', [RecursoController::class, 'porLeccion']);
+Route::post('/recursos', [RecursoController::class, 'store']);
+Route::delete('/recursos/{recurso}', [RecursoController::class, 'destroy']);
 
 
 Route::get('/estudiante/cursos', [CursoEstudianteController::class, 'index']);
