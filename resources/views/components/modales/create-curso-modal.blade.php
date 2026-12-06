@@ -92,7 +92,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label ui-label">Precio (L.)</label>
+                            <label class="form-label ui-label">Precio (L.) (La plataforma se queda con el 20%)</label>
                             <input type="number" name="precio" value="{{ old('precio') }}" class="form-control ui-field" step="0.01" min="0" required>
                         </div>
 

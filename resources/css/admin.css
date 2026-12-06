@@ -14,7 +14,6 @@ body {
     font-family: 'Poppins', sans-serif !important;
 }
 
-/* Sobrescribir colores de AdminLTE con los de tu marca */
 .bg-primary, .btn-primary {
     background-color: var(--unilearning-primary) !important;
     border-color: var(--unilearning-primary) !important;

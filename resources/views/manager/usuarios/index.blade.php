@@ -112,15 +112,11 @@
                     </label>
 
                     <select name="estado" class="form-select manager-filter-control">
-                        <option value="" @selected(request('estado', '1') === '')>
-                            Todos
-                        </option>
-
-                        <option value="1" @selected(request('estado', '1') === '1')>
+                        <option value="1" @selected($estado === '1')>
                             Habilitados
                         </option>
 
-                        <option value="0" @selected(request('estado') === '0')>
+                        <option value="0" @selected($estado === '0')>
                             Inhabilitados
                         </option>
                     </select>

@@ -35,12 +35,14 @@ class UsuarioController extends Controller
             $consulta->where('rol_id', $request->rol);
         }
 
-        // Filtro por estado 
+        // Filtro por estado (habilitados por defecto).
         $estado = $request->input('estado', '1');
 
-        if ($estado !== '') {
-            $consulta->where('activo', $estado === '1');
+        if (!in_array($estado, ['0', '1'], true)) {
+            $estado = '1';
         }
+
+        $consulta->where('activo', $estado === '1');
 
         $usuarios = $consulta
             ->orderByDesc('created_at')
@@ -51,7 +53,8 @@ class UsuarioController extends Controller
 
         return view('manager.usuarios.index', compact(
             'usuarios',
-            'roles'
+            'roles',
+            'estado'
         ));
     }
 

@@ -205,7 +205,7 @@
     </section>
 
 
-    {{-- ================= CURSOS DESTACADOS / RESULTADOS ================= --}}
+    {{--  CURSOS DESTACADOS / RESULTADOS  --}}
     <section class="courses-section py-5" id="cursos">
         <div class="container py-3">
 
@@ -287,7 +287,7 @@
                                     </div>
 
                                     <div class="course-price">
-                                        L {{ '$' . number_format((float) $curso->precio, 2) }}
+                                        L {{  number_format((float) $curso->precio, 2) }}
                                     </div>
                                 </div>
 
@@ -324,7 +324,7 @@
     </section>
 
 
-    {{-- ================= BENEFICIOS ================= --}}
+    {{-- BENEFICIOS --}}
     <section class="benefits-section py-5" id="beneficios">
         <div class="container py-3">
 
@@ -436,7 +436,7 @@
     </section>
 
 
-    {{-- ================= NOSOTROS ================= --}}
+    {{--  NOSOTROS  --}}
     <section class="about-section py-5" id="nosotros">
         <div class="container py-3">
 
@@ -503,7 +503,7 @@
     </section>
 
 
-    {{-- ================= TESTIMONIOS ================= --}}
+    {{-- TESTIMONIOS --}}
     <section class="testimonials-section py-5">
         <div class="container py-3">
 
@@ -554,7 +554,7 @@
     </section>
 
 
-    {{-- ================= CTA FINAL ================= --}}
+    {{-- CTA FINAL --}}
     <section class="cta-section py-5">
         <div class="container">
 

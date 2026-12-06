@@ -17,7 +17,6 @@
         ?: 'Estudiante';
 @endphp
 
-{{-- Paleta: azul #173e63 / #0f2b3c, lima #a3d977, fondo blanco y gris #f5f7fb --}}
 <div class="min-h-screen bg-white text-slate-700 p-4 md:p-6 rounded-3xl border border-slate-200 space-y-5" style="font-family: 'Poppins', sans-serif;">
 
     {{--video --}}
