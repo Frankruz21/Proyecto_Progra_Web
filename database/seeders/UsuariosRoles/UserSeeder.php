@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Hash;
 class UserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * contrasena administradores e instructores Admin1234*
+     * coontrasena Usuarios Usuario1234*
+     * 
      */
     public function run(): void
         {

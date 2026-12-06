@@ -21,7 +21,7 @@ class CaiRangoSeeder extends Seeder
                     'punto_emision' => '001',
                     'tipo_documento' => '01',
                     'rango_inicial' => '00000001',
-                    'rango_final' => '00000020',
+                    'rango_final' => '00001000',
                     'correlativo_actual' => '00000020',
                     'fecha_limite_emision' => '2026-12-31',
                     'activo' => true,
