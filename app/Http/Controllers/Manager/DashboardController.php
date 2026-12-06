@@ -28,6 +28,7 @@ class DashboardController extends Controller
                 ->count(),
         ];
 
+        // Usuarios registrados por rol
         $usuariosPorRol = [
             'usuarios' => User::whereHas('rol', function ($query) {
                 $query->where('nombre', 'Usuario');
@@ -63,14 +64,43 @@ class DashboardController extends Controller
         $cursosBorrador = Curso::whereNull('fecha_publicacion')
             ->count();
 
+        // Top 5 de cursos más vendidos.
+        // Solo se consideran órdenes pagadas con pagos aprobados.
+        $topCursosVendidos = Curso::query()
+            ->select('cursos.id', 'cursos.titulo')
+            ->selectRaw('COUNT(orden__detalles.id) AS total_ventas')
+            ->join(
+                'orden__detalles',
+                'orden__detalles.curso_id',
+                '=',
+                'cursos.id'
+            )
+            ->join(
+                'ordenes',
+                'ordenes.id',
+                '=',
+                'orden__detalles.orden_id'
+            )
+            ->where('ordenes.estado', 'pagada')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('pagos')
+                    ->whereColumn('pagos.orden_id', 'ordenes.id')
+                    ->where('pagos.estado', 'aprobado');
+            })
+            ->groupBy('cursos.id', 'cursos.titulo')
+            ->orderByDesc('total_ventas')
+            ->limit(5)
+            ->get();
+
         return view('manager.dashboard', compact(
             'estadisticas',
             'ultimosUsuarios',
             'ultimosCursos',
             'ultimasPostulaciones',
             'cursosBorrador',
-            'usuariosPorRol'
+            'usuariosPorRol',
+            'topCursosVendidos'
         ));
     }
 }
-

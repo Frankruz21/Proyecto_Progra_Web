@@ -471,7 +471,7 @@
 
             <div class="admin-menu-label">ADMINISTRACIÓN</div>
 
-            <a href="#" class="admin-nav-link">
+            <a href="{{ route('manager.cupones.index') }}" class="admin-nav-link">
                 <i class="bi bi-ticket-perforated-fill"></i>
                 Cupones
             </a>
