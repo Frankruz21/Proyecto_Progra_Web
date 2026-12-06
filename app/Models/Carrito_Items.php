@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Carrito_Items extends Model
 {
-    // Con el guion bajo en el nombre, Laravel inferiría "carrito__items"
-    protected $table = 'carrito_items';
+    protected $table = 'carrito__items';
 
     protected $fillable = [
         'carrito_id',

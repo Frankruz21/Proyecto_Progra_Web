@@ -7,12 +7,12 @@
 @section('content')
 
 @php
-    // Datos demostrativos para el diseño
-    $subtotal = 2075.00;
-    $descuento = 0.00;
-    $gravado = $subtotal - $descuento;
-    $isv = $gravado * 0.15;
-    $total = $gravado + $isv;
+    // Totales calculados por CarritoService::resumen() a partir del carrito del usuario.
+    $subtotal = $resumen['subtotal'];
+    $descuento = $resumen['descuento'];
+    $gravado = $resumen['gravado_15'];
+    $isv = $resumen['isv_15'];
+    $total = $resumen['total'];
 @endphp
 
 <section class="py-5" style="background:#F5F7FA; min-height:75vh;">
@@ -66,8 +66,12 @@
             {{-- Formulario --}}
             <div class="col-lg-8">
 
-                <form action="#" method="POST">
+                <form id="form-checkout" action="{{ route('checkout.store') }}" method="POST" novalidate>
                     @csrf
+
+                    @if (session('error'))
+                        <div class="alert alert-danger rounded-4">{{ session('error') }}</div>
+                    @endif
 
                     {{-- Datos fiscales --}}
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
@@ -91,26 +95,33 @@
                                     Nombre o razón social
                                 </label>
                                 <input type="text" name="nombre_razon_social"
-                                       class="form-control"
+                                       value="{{ old('nombre_razon_social', $usuario->nombre_completo ?? '') }}"
+                                       class="form-control @error('nombre_razon_social') is-invalid @enderror"
+                                       maxlength="255" required
                                        placeholder="Ingresa tu nombre completo">
+                                @error('nombre_razon_social') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">
-                                    RTN
+                                    RTN <span class="text-muted fw-normal">(opcional)</span>
                                 </label>
-                                <input type="text" name="rtn"
-                                       class="form-control"
-                                       placeholder="Ingresa tu RTN">
+                                <input type="text" name="rtn" inputmode="numeric" maxlength="20"
+                                       value="{{ old('rtn') }}"
+                                       class="form-control @error('rtn') is-invalid @enderror"
+                                       placeholder="14 dígitos">
+                                @error('rtn') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="form-text">Si lo dejas vacío, se factura como consumidor final.</div>
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">
                                     Dirección fiscal
                                 </label>
-                                <textarea name="direccion" class="form-control"
-                                          rows="2"
-                                          placeholder="Ingresa tu dirección fiscal"></textarea>
+                                <textarea name="direccion" rows="2" maxlength="255" required
+                                          class="form-control @error('direccion') is-invalid @enderror"
+                                          placeholder="Ingresa tu dirección fiscal">{{ old('direccion') }}</textarea>
+                                @error('direccion') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
 
                             <div class="row g-3">
@@ -118,18 +129,22 @@
                                     <label class="form-label fw-semibold">
                                         Correo electrónico
                                     </label>
-                                    <input type="email" name="correo"
-                                           class="form-control"
+                                    <input type="email" name="correo" maxlength="255" required
+                                           value="{{ old('correo', $usuario->email ?? '') }}"
+                                           class="form-control @error('correo') is-invalid @enderror"
                                            placeholder="correo@ejemplo.com">
+                                    @error('correo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">
                                         Teléfono
                                     </label>
-                                    <input type="tel" name="telefono"
-                                           class="form-control"
+                                    <input type="tel" name="telefono" maxlength="20"
+                                           value="{{ old('telefono', $usuario->telefono ?? '') }}"
+                                           class="form-control @error('telefono') is-invalid @enderror"
                                            placeholder="9999-9999">
+                                    @error('telefono') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
                             </div>
 
@@ -157,8 +172,8 @@
 
                                 <div class="col-md-4">
                                     <label class="border rounded-3 p-3 w-100 h-100">
-                                        <input type="radio" name="metodo"
-                                               value="tarjeta" checked>
+                                        <input type="radio" name="metodo" value="tarjeta"
+                                               @checked(old('metodo', 'tarjeta') === 'tarjeta')>
                                         <div class="text-center mt-2">
                                             <i class="bi bi-credit-card-2-front fs-2"
                                                style="color:#27667B;"></i>
@@ -174,8 +189,8 @@
 
                                 <div class="col-md-4">
                                     <label class="border rounded-3 p-3 w-100 h-100">
-                                        <input type="radio" name="metodo"
-                                               value="transferencia">
+                                        <input type="radio" name="metodo" value="transferencia"
+                                               @checked(old('metodo') === 'transferencia')>
                                         <div class="text-center mt-2">
                                             <i class="bi bi-bank fs-2"
                                                style="color:#27667B;"></i>
@@ -191,8 +206,8 @@
 
                                 <div class="col-md-4">
                                     <label class="border rounded-3 p-3 w-100 h-100">
-                                        <input type="radio" name="metodo"
-                                               value="paypal">
+                                        <input type="radio" name="metodo" value="paypal"
+                                               @checked(old('metodo') === 'paypal')>
                                         <div class="text-center mt-2">
                                             <i class="bi bi-paypal fs-2"
                                                style="color:#27667B;"></i>
@@ -207,6 +222,10 @@
                                 </div>
 
                             </div>
+
+                            @error('metodo')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
 
                             <div class="alert mt-4 mb-0"
                                  style="background:#EAF2F6;color:#27667B;">
@@ -231,9 +250,18 @@
                             Resumen de compra
                         </h5>
 
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="text-secondary">Cursos (3)</span>
-                            <strong>L 2,075.00</strong>
+                        @foreach ($items as $item)
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                <span class="small" style="color:#143D60;">{{ $item->curso->titulo }}</span>
+                                <span class="small fw-semibold text-nowrap">L {{ number_format($item->precio_unitario, 2) }}</span>
+                            </div>
+                        @endforeach
+
+                        <div class="d-flex justify-content-between mt-3 mb-3 pt-3 border-top">
+                            <span class="text-secondary">
+                                Subtotal ({{ $resumen['cantidad'] }} {{ $resumen['cantidad'] === 1 ? 'curso' : 'cursos' }})
+                            </span>
+                            <strong>L {{ number_format($subtotal, 2) }}</strong>
                         </div>
 
                         <div class="d-flex justify-content-between mb-3">
@@ -266,7 +294,7 @@
                             </strong>
                         </div>
 
-                        <button type="button"
+                        <button type="submit" form="form-checkout" id="btn-confirmar"
                                 class="btn btn-unilearning w-100 py-3">
                             Confirmar compra
                             <i class="bi bi-arrow-right ms-2"></i>
@@ -293,5 +321,13 @@
 
     </div>
 </section>
+
+<script>
+        // Evita enviar dos veces el formulario con doble clic.
+        document.getElementById('form-checkout')?.addEventListener('submit', () => {
+            const btn = document.getElementById('btn-confirmar');
+            if (btn) { btn.disabled = true; btn.textContent = 'Procesando...'; }
+        });
+</script>
 
 @endsection

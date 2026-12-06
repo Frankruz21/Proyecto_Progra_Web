@@ -15,6 +15,9 @@ use App\Http\Controllers\Api\AlumnosCursoController;
 use App\Http\Controllers\Manager;
 use App\Http\Controllers\Catalogo\DetalleCursoController;
 use App\Http\Controllers\Admin\EjercicioCodigoController;
+use App\Http\Controllers\Catalogo\CatalogoController;
+use App\Http\Controllers\CarritoController;
+use App\Http\Controllers\CheckoutController;
 
 //Rutas Administrador (Manager)
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
@@ -252,28 +255,34 @@ Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->
 // VISTAS DE PRUEBA DEL CATÁLOGO PÚBLICO
 // ========================================
 
-Route::get('/catalogo', function () {
-    return view('public.catalogo.index');
-})->name('catalogo.demo');
+// Catálogo público: las tarjetas se cargan por la API; el controlador marca los cursos del usuario.
+Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 
-Route::get('/catalogo/demo', function () {
-    return view('public.catalogo.show');
-})->name('catalogo.show.demo');
+// Alias de las antiguas vistas de prueba (se conservan los nombres por si algún enlace los usa).
+Route::redirect('/catalogo-demo', '/catalogo')->name('catalogo.demo');
+Route::redirect('/catalogo/demo', '/catalogo')->name('catalogo.show.demo');
 
-// Carrito de compras
-Route::get('/carrito', function () {
-    return view('public.carrito.index');
-})->name('carrito.index');
+// Carrito de compras (solo con sesión iniciada)
+Route::middleware('auth')->prefix('carrito')->name('carrito.')->group(function () {
+    Route::get('/', [CarritoController::class, 'index'])->name('index');
+    Route::get('/continuar', [CarritoController::class, 'continuar'])->name('continuar');
+    Route::post('/cursos/{curso}', [CarritoController::class, 'agregar'])->whereNumber('curso')->name('agregar');
+    Route::delete('/items/{item}', [CarritoController::class, 'quitar'])->whereNumber('item')->name('quitar');
+    Route::delete('/', [CarritoController::class, 'vaciar'])->name('vaciar');
+});
 
-// Checkout
-Route::get('/checkout', function () {
-    return view('public.checkout.index');
-})->name('checkout.index');
+// Checkout (requiere sesión)
+Route::middleware('auth')->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('checkout.store');
 
-// Confirmación de compra
-Route::get('/confirmacion', function () {
-    return view('public.checkout.confirmation');
-})->name('checkout.confirmation');
+    // Confirmación de compra (de una orden concreta)
+    Route::get('/confirmacion/{orden}', [CheckoutController::class, 'confirmacion'])
+        ->whereNumber('orden')
+        ->name('checkout.confirmation');
+});
 
 Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publicar'])
     ->name('admin.cursos.publicar');
@@ -282,10 +291,6 @@ Route::patch('/admin/cursos/{curso}/publicar', [CursoController::class, 'publica
 Route::get('/perfil', function () {
     return view('tutor.perfil');
 })->name('tutor.perfil');
-
-Route::get('/catalogo', function () {
-    return view('public.catalogo.index');
-})->name('catalogo.index');
 
 // Ruta del detalle del curso
 Route::get('/catalogo/{slug}', DetalleCursoController::class)->name('catalogo.show');

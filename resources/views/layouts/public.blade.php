@@ -75,17 +75,7 @@
                 </ul>
 
                 {{-- Botones de acceso --}}
-                <div class="d-flex flex-column flex-lg-row gap-2">
-
-                    <a href="{{ route('login') }}" class="btn btn-unilearning-outline">
-                        Iniciar sesión
-                    </a>
-
-                    <a href="{{ route('register') }}" class="btn btn-unilearning">
-                        Registrarse
-                    </a>
-
-                </div>
+                <x-nav-usuario />
 
             </div>
 

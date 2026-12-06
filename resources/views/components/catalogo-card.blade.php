@@ -2,6 +2,8 @@
     'curso' => null,
     'nivelNombre' => null,
     'urlCurso' => '#',
+    // activo | finalizado | en_carrito | null  (estado del curso para el usuario logueado)
+    'estado' => null,
 ])
 
 @php
@@ -30,6 +32,12 @@
         'precio_formateado',
         'L ' . number_format($precio, fmod($precio, 1) > 0 ? 2 : 0, '.', ',')
     );
+
+    $textosEstado = [
+        'activo' => 'Ya lo tienes',
+        'finalizado' => 'Completado',
+        'en_carrito' => 'En tu carrito',
+    ];
 
     $portadaUrl =$portada
         ? (str_starts_with($portada, 'http') ? $portada : asset('storage/' . ltrim($portada, '/')))
@@ -96,6 +104,25 @@
         padding: 5px 13px;
         border-radius: 999px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .ul-curso-estado-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        background: #DDEB9D;
+        color: #143D60;
+        font-size: 0.78rem;
+        font-weight: 800;
+        padding: 5px 13px;
+        border-radius: 999px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .ul-curso-estado-badge[data-estado="en_carrito"] {
+        background: #ffffff;
+        color: #27667B;
     }
 
     .ul-curso-body {
@@ -248,6 +275,10 @@
         </svg>
 
         <span data-card-nivel class="ul-curso-nivel-badge">{{ $nivelTexto }}</span>
+
+        <span data-card-estado
+              data-estado="{{ $estado }}"
+              class="ul-curso-estado-badge {{ $estado ? '' : 'd-none' }}">{{ $textosEstado[$estado] ?? '' }}</span>
     </div>
 
     <div class="ul-curso-body">
