@@ -35,7 +35,7 @@ class CarritoController extends Controller
             'subtotal' => $resumen['subtotal'],
             'descuento' => $resumen['descuento'],
             'isv' => $resumen['isv_15'],
-            'total' => $resumen['total'],
+            'total' => $resumen['gravado_15'],
             'cupon' => $resumen['cupon'] ?? null,
             'avisoCupon' => $resumen['aviso'] ?? null,
             'quitados' => $quitados,
