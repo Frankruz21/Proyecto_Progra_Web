@@ -489,6 +489,8 @@
 
         <div class="sidebar-bottom">
 
+            {{-- Un instructor o administrador ya enseña/administra: no se le ofrece postularse --}}
+            @if (auth()->user()->tieneRol('Usuario'))
             <div class="help-card">
                 <div class="help-card-title">
                     <i class="bi bi-mortarboard me-1"></i>
@@ -506,6 +508,7 @@
                     <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
+            @endif
 
             <a href="#" class="student-nav-link" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="bi bi-box-arrow-left"></i>
@@ -600,6 +603,9 @@
 
     </div>
     @include('components.modales.postulacion-instructor')
+
+    {{-- Solo para Instructor/Administrador: vuelve a su panel (admin.* o manager.* según el rol) --}}
+    <x-volver-a-panel />
 
     <!-- JAVASCRIPT -->
     <script>
