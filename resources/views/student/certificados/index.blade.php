@@ -418,20 +418,19 @@
 
                     <div class="certificate-actions">
                         @if ($c['disponible'])
-                            <a href="{{ route('student.certificados.ver', $c['id']) }}" target="_blank"
-                               class="btn btn-certificate-primary">
+                            <button type="button"
+                                    class="btn btn-certificate-primary btn-ver-certificado"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalCertificado"
+                                    data-estudiante="{{ $estudiante }}"
+                                    data-curso="{{ $c['curso'] }}"
+                                    data-codigo="{{ $c['codigo'] }}"
+                                    data-fecha="{{ $c['fecha'] }}">
                                 <i class="bi bi-eye me-1"></i> Ver
-                            </a>
-                            <a href="{{ route('student.certificados.descargar', $c['id']) }}"
-                               class="btn btn-certificate-outline">
-                                <i class="bi bi-download me-1"></i> Descargar
-                            </a>
+                            </button>
                         @else
                             <button type="button" class="btn btn-certificate-primary" disabled>
                                 <i class="bi bi-eye me-1"></i> Ver
-                            </button>
-                            <button type="button" class="btn btn-certificate-outline" disabled>
-                                <i class="bi bi-download me-1"></i> Descargar
                             </button>
                         @endif
                     </div>
@@ -440,12 +439,10 @@
             </div>
         </div>
         @endforeach
-    
-
     </div>
 
     {{-- ESTADO VACÍO --}}
-    <div class="certificate-empty-state" id="certificateEmpty"@if ($certificados->isEmpty()) style="display:block"@endif>
+    <div class="certificate-empty-state" id="certificateEmpty" @if ($certificados->isEmpty()) style="display:block" @endif>
         <i class="bi bi-search"></i>
         <h4>No encontramos certificados</h4>
         <p class="text-muted">
@@ -454,6 +451,9 @@
     </div>
 
 </div>
+
+{{-- modales --}}
+<x-modales.certificado-modal />
 
 @endsection
 
@@ -484,22 +484,14 @@
 
         if (filterValue === 'reciente') {
             const items = Array.from(certificateItems);
-
             items.sort((a, b) => new Date(b.dataset.date) - new Date(a.dataset.date));
-
-            items.forEach(item => {
-                document.getElementById('certificatesContainer').appendChild(item);
-            });
+            items.forEach(item => document.getElementById('certificatesContainer').appendChild(item));
         }
 
         if (filterValue === 'antiguo') {
             const items = Array.from(certificateItems);
-
             items.sort((a, b) => new Date(a.dataset.date) - new Date(b.dataset.date));
-
-            items.forEach(item => {
-                document.getElementById('certificatesContainer').appendChild(item);
-            });
+            items.forEach(item => document.getElementById('certificatesContainer').appendChild(item));
         }
 
         certificateEmpty.style.display = visibleCount === 0 ? 'block' : 'none';
@@ -508,5 +500,16 @@
     certificateSearch.addEventListener('input', filterCertificates);
     certificateFilter.addEventListener('change', filterCertificates);
 
-    </script>
+    // Llenar el modal al hacer darle ver
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.btn-ver-certificado');
+        if (!btn) return;
+
+        document.getElementById('modalCertEstudiante').textContent = btn.dataset.estudiante || '';
+        document.getElementById('modalCertCurso').textContent = btn.dataset.curso || '';
+        document.getElementById('modalCertCodigo').textContent = btn.dataset.codigo || '';
+        document.getElementById('modalCertFecha').textContent = btn.dataset.fecha || '';
+        document.getElementById('modalBtnDescargarCertificado').href = btn.dataset.descargarUrl || '#';
+    });
+</script>
 @endpush

@@ -1,6 +1,6 @@
 @extends('layouts.tutor')
 @section('title', 'Crear examen')
-@section('page-title', 'Modulos')
+@section('page-title', 'Examenes')
 @section('content')
 
 @php
