@@ -26,7 +26,7 @@
 <body>
 
     {{-- ================= NAVBAR PÚBLICO ================= --}}
-    <nav class="navbar navbar-expand navbar-light public-navbar sticky-top">
+    <nav class="navbar navbar-expand-lg navbar-light public-navbar sticky-top">
         <div class="container">
 
             {{-- Logo y nombre --}}
@@ -48,7 +48,7 @@
             </button>
 
             {{-- Menú de navegación --}}
-            <div class="navbar-collapse" id="publicNavbar">
+            <div class="collapse navbar-collapse" id="publicNavbar">
 
                 <ul class="navbar-nav mx-auto">
 
