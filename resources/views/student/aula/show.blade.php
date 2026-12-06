@@ -37,8 +37,10 @@
 
             {{-- modulos y lecciones --}}
             <div class="px-5 pt-4 pb-3 border-b border-slate-200">
-                <a href="{{ route('student.cursos') }}" class="text-xs text-slate-400 hover:text-[#173e63] transition inline-flex items-center gap-1 mb-2">
-                    <i class="bi bi-arrow-left"></i> Volver a Mis Cursos
+                <a href="{{ route('student.cursos') }}"
+                class="mb-3 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#143D60] shadow-2xs transition hover:border-[#27667B]/40 hover:bg-[#f5f7fb] hover:text-[#27667B]">
+                    <i class="bi bi-arrow-left text-sm text-[#27667B]"></i>
+                    <span>Volver a Mis Cursos</span>
                 </a>
                 <h2 class="text-[#0f2b3c] font-bold text-base leading-snug">{{ $curso->titulo }}</h2>
 
