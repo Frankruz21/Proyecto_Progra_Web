@@ -110,6 +110,60 @@
 
 </div>
 
+
+{{-- TOP 5 DE CURSOS MÁS VENDIDOS --}}
+<div class="manager-card mb-4">
+
+    <div class="manager-card-header d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="manager-section-title mb-1">
+                Top 5 de cursos más vendidos
+            </h3>
+
+            <p class="manager-section-description mb-0">
+                Cursos con mayor cantidad de ventas confirmadas.
+            </p>
+        </div>
+
+        <i class="bi bi-trophy-fill manager-header-icon"></i>
+    </div>
+
+    <div class="manager-card-body">
+
+        @forelse ($topCursosVendidos as $index => $curso)
+            <div class="manager-activity-item">
+
+                <div class="manager-activity-icon
+                    {{ $index === 0 ? 'activity-yellow' : 'activity-blue' }}">
+                    @if ($index === 0)
+                        <i class="bi bi-trophy-fill"></i>
+                    @else
+                        <strong>#{{ $index + 1 }}</strong>
+                    @endif
+                </div>
+
+                <div class="manager-activity-information">
+                    <h6>{{ $curso->titulo }}</h6>
+                    <p>Posición {{ $index + 1 }} del ranking</p>
+                </div>
+
+                <span class="manager-status-badge status-published">
+                    {{ $curso->total_ventas }}
+                    {{ $curso->total_ventas == 1 ? 'venta' : 'ventas' }}
+                </span>
+
+            </div>
+        @empty
+            <div class="manager-empty-state">
+                <i class="bi bi-bar-chart"></i>
+                <p>Aún no hay ventas confirmadas de cursos.</p>
+            </div>
+        @endforelse
+
+    </div>
+</div>
+
+
 {{-- CONTENIDO PRINCIPAL --}}
 <div class="row g-4">
 

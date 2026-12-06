@@ -16,4 +16,14 @@ class Cupones extends Model
         'usos_actuales',
         'activo'
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'fecha_inicio' => 'date',
+            'fecha_fin' => 'date',
+            'valor' => 'decimal:2',
+            'activo' => 'boolean',
+        ];
+    }
 }

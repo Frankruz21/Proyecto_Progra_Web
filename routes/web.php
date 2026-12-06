@@ -24,6 +24,22 @@ use App\Http\Controllers\Admin\RecursoController;
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
         Route::get('/dashboard', [Manager\DashboardController::class, 'index'])
             ->name('dashboard');
+        Route::get('/cupones', [\App\Http\Controllers\CuponesController::class, 'index'])
+            ->name('cupones.index');
+        Route::get('/cupones/crear', [\App\Http\Controllers\CuponesController::class, 'create'])
+            ->name('cupones.create');
+
+        Route::post('/cupones', [\App\Http\Controllers\CuponesController::class, 'store'])
+            ->name('cupones.store');
+
+        Route::get('/cupones/{cupones}/editar', [\App\Http\Controllers\CuponesController::class, 'edit'])
+            ->name('cupones.edit');
+
+        Route::put('/cupones/{cupones}', [\App\Http\Controllers\CuponesController::class, 'update'])
+            ->name('cupones.update');
+
+        Route::patch('/cupones/{cupones}/estado', [\App\Http\Controllers\CuponesController::class, 'toggleEstado'])
+            ->name('cupones.estado');
         
         Route::get('/aula/{curso}/{leccion?}', [Manager\AulaController::class, 'show'])
             ->name('aula');
