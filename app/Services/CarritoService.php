@@ -16,13 +16,10 @@ class CarritoService
     /** Carrito abierto del usuario (el más reciente sin orden). Con $crear, lo crea si no existe. */
     public function carritoAbierto(User $usuario, bool $crear = false): ?Carrito
     {
-        $carrito = Carrito::abiertos()
-            ->where('user_id', $usuario->id)
-            ->latest('id')
-            ->first();
+        $carrito = Carrito::where('user_id', $usuario->id)->first();
 
         if (! $carrito && $crear) {
-            $carrito = Carrito::create(['user_id' => $usuario->id]);
+            $carrito = Carrito::createOrFirst(['user_id' => $usuario->id]);
         }
 
         return $carrito;
@@ -52,7 +49,7 @@ class CarritoService
     public function idsCursosEnCarrito(User $usuario): array
     {
         return Carrito_Items::query()
-            ->whereHas('carrito', fn ($q) => $q->abiertos()->where('user_id', $usuario->id))
+            ->whereHas('carrito', fn ($q) => $q->where('user_id', $usuario->id))
             ->pluck('curso_id')
             ->all();
     }
@@ -65,7 +62,7 @@ class CarritoService
     public function cantidadItems(User $usuario): int
     {
         return Carrito_Items::query()
-            ->whereHas('carrito', fn ($q) => $q->abiertos()->where('user_id', $usuario->id))
+            ->whereHas('carrito', fn ($q) => $q->where('user_id', $usuario->id))
             ->count();
     }
 

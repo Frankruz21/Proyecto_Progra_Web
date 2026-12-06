@@ -10,19 +10,14 @@ use Illuminate\Support\Str;
 
 class OrdenService
 {
-    // Estados con los que nace cada registro. Ajústalos si tus enums usan otros valores.
     public const ESTADO_ORDEN = 'pendiente';
     public const ESTADO_PAGO = 'pendiente';
-    public const ESTADO_CARRITO_CERRADO = 'convertido';
 
     public function __construct(private CarritoService $carritos)
     {
     }
 
     /**
-     * Convierte el carrito en orden + detalles + pago, todo en una transacción.
-     * Los totales se recalculan aquí; nunca se toman del formulario.
-     *
      * @param  array{nombre_razon_social:string, rtn:?string, direccion:string, correo:string, telefono:?string, metodo:string}  $datos
      */
     public function crearDesdeCarrito(Carrito $carrito, array $datos): Ordenes
@@ -30,10 +25,6 @@ class OrdenService
         return DB::transaction(function () use ($carrito, $datos) {
             // Bloqueo para que un doble clic no genere dos órdenes del mismo carrito.
             $carrito = Carrito::whereKey($carrito->getKey())->lockForUpdate()->firstOrFail();
-
-            if ($carrito->estado === self::ESTADO_CARRITO_CERRADO) {
-                throw new DomainException('Este carrito ya fue procesado.');
-            }
 
             $carrito->load('items.curso');
 
@@ -78,7 +69,8 @@ class OrdenService
                 'referencia' => 'PAG-' . strtoupper(Str::random(10)),
             ]);
 
-            $carrito->update(['estado' => self::ESTADO_CARRITO_CERRADO]);
+            $carrito->items()->delete();
+            $carrito->update(['cupon_id' => null]);
 
             return $orden;
         });
