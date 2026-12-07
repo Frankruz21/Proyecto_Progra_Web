@@ -21,6 +21,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\RecursoController;
 use App\Http\Controllers\Tutor;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Tutor\PerfilController;
 
 //Rutas Administrador (Manager)
 Route::middleware('rol:Administrador')->prefix('manager')->name('manager.')->group(function () {
@@ -168,6 +169,9 @@ Route::middleware('rol:Instructor')->prefix('admin')->name('admin.')->group(func
     Route::get('mis-cursos', [CursoController::class, 'index'])->name('cursos.instructor');
     Route::patch('cursos/{curso}/publicar', [CursoController::class, 'publicar'])->name('cursos.publicar');
 
+    // perfil del instructor
+    Route::get('/perfil', [PerfilController::class, 'index'])->name('tutor.perfil');  
+      
     //matriculados
     Route::middleware('auth')->group(function () {
         Route::get('cursos/{curso}/estudiantes', [CursoController::class, 'estudiantes'])
