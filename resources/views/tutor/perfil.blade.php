@@ -147,5 +147,3 @@
     </div>
 </div>
 @endsection
-
-Como esta vista conserva "Años de experiencia" y "Sitio Web", y esas columnas no existen en tu tabla, seguirán mostrando 0 años y No registrado. Si quieres, las quito.
